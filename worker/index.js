@@ -12,7 +12,8 @@
 //       (a) "0 8 * * 1"     weekly → enqueue the SAFER re-ingest batch onto the
 //                            MP_FMCSA_INGEST queue (producer) for every cached carrier.
 //       (b) "*/15 * * * *"  every 15 min → scan D1 `alerts` WHERE send_at <= now AND
-//                            status='scheduled', dispatch SMS and update status. When
+//                            status='scheduled'. With a provider, mark alerts more than
+//                            15 minutes late 'missed' and send the rest. When
 //                            SMS_PROVIDER_KEY is unset nothing is sent and the alert
 //                            stays 'scheduled' (it is never marked sent).
 //
@@ -21,12 +22,13 @@
 // same FMCSA parsing / D1 / usage-metering code runs here and in Pages Functions + tests.
 
 import { fetchAndCacheFmcsa } from '../functions/lib/fmcsa.js';
-import { all, run, id, now } from '../functions/lib/db.js';
+import { all, one, run, id, now } from '../functions/lib/db.js';
 import { incrementApiUsage } from '../functions/lib/usage.js';
 
 // Cron identifiers (must match worker/wrangler.toml [triggers] crons).
 export const WEEKLY_CRON = '0 8 * * 1'; // Mondays 08:00 UTC — SAFER re-ingest
 export const ALERTS_CRON = '*/15 * * * *'; // every 15 min — SMS alert dispatch
+const ALERT_GRACE_MS = 15 * 60 * 1000;
 
 const FMCSA_USDOT_KV_PREFIX = 'fmcsa:usdot:';
 
@@ -246,36 +248,40 @@ export async function sendSms(env, phone, message) {
 }
 
 /**
- * 15-minute cron: select alerts due for dispatch (send_at <= now AND status='scheduled'),
- * send each, and mark it 'sent' or 'failed'. Only 'scheduled' rows at/behind `nowIso` are
- * touched — future, already-sent, and cancelled rows are left untouched. When no SMS
- * provider is configured a due alert is held: no UPDATE, it stays 'scheduled' and is
- * counted in `held`.
+ * Without a provider, due alerts stay scheduled. With a provider, mark reminders
+ * more than 15 minutes late missed and send those in the inclusive grace window.
  * @param {object} env
  * @param {string} [nowIso=now()] injectable "now" for deterministic tests
- * @returns {Promise<{dispatched:number,sent:number,failed:number,held:number}>}
+ * @returns {Promise<{dispatched:number,sent:number,failed:number,held:number,missed:number}>}
  */
 export async function dispatchDueAlerts(env, nowIso = now()) {
+  if (!env.SMS_PROVIDER_KEY) {
+    const { held } = await one(
+      env, `SELECT COUNT(*) AS held FROM alerts WHERE send_at <= ? AND status = 'scheduled'`, nowIso
+    );
+    return { dispatched: held, sent: 0, failed: 0, held, missed: 0 };
+  }
+
+  const cutoff = new Date(Date.parse(nowIso) - ALERT_GRACE_MS).toISOString();
+  const expired = await run(
+    env, `UPDATE alerts SET status = 'missed' WHERE status = 'scheduled' AND send_at < ?`, cutoff
+  );
+  const missed = expired.meta.changes;
+  console.info('SMS alerts marked missed', { missed });
   const due = await all(
     env,
     `SELECT id, task_title, phone, send_at, status
        FROM alerts
-      WHERE send_at <= ? AND status = 'scheduled'`,
-    nowIso
+      WHERE send_at <= ? AND status = 'scheduled' AND send_at >= ?`,
+    nowIso, cutoff
   );
 
   let sent = 0;
   let failed = 0;
-  let held = 0;
   for (const alert of due) {
     let status;
     try {
-      const result = await sendSms(env, alert.phone, buildAlertMessage(alert));
-      if (!result.sent) {
-        // No provider: nothing went out, so the row stays 'scheduled' (not marked sent).
-        held += 1;
-        continue;
-      }
+      await sendSms(env, alert.phone, buildAlertMessage(alert));
       status = 'sent';
       sent += 1;
     } catch (e) {
@@ -284,7 +290,7 @@ export async function dispatchDueAlerts(env, nowIso = now()) {
     }
     await run(env, `UPDATE alerts SET status = ? WHERE id = ?`, status, alert.id);
   }
-  return { dispatched: due.length, sent, failed, held };
+  return { dispatched: due.length + missed, sent, failed, held: 0, missed };
 }
 
 /**
