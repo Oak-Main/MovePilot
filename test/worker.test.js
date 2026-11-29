@@ -5,10 +5,12 @@
 // D1 / KV / SMS (and a mocked global fetch for the FMCSA_WEBKEY path). No live internet
 // is touched (§9.4). Two behaviours are asserted:
 //   (a) a fmcsa_refresh message writes the parsed record to KV and updates ingest_log;
-//   (b) the 15-minute cron scan selects EXACTLY the due 'scheduled' alerts, sends them
-//       when a provider is configured, and otherwise holds them as 'scheduled'.
+//   (b) due alerts are held without a provider. With a provider, the cron sends
+//       those up to 15 minutes late and marks older reminders missed.
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import worker, {
   consumeQueueBatch,
   handleFmcsaRefresh,
@@ -104,6 +106,11 @@ function mockD1(tables = {}) {
           }
           return { meta: {} };
         }
+        if (/UPDATE alerts SET status = 'missed'/i.test(sql)) {
+          const expired = t.alerts.filter(r => r.status === 'scheduled' && r.send_at < params[0]);
+          for (const alert of expired) alert.status = 'missed';
+          return { meta: { changes: expired.length } };
+        }
         if (/UPDATE alerts SET status/i.test(sql)) {
           const [status, aid] = params;
           const a = t.alerts.find((r) => r.id === aid);
@@ -126,9 +133,9 @@ function mockD1(tables = {}) {
       async all() {
         calls.push({ sql, params });
         if (/FROM alerts/i.test(sql)) {
-          const [nowIso] = params;
+          const [nowIso, cutoff] = params;
           const results = t.alerts.filter(
-            (r) => r.send_at <= nowIso && r.status === 'scheduled'
+            (r) => r.send_at <= nowIso && r.send_at >= cutoff && r.status === 'scheduled'
           );
           return { results };
         }
@@ -136,6 +143,9 @@ function mockD1(tables = {}) {
       },
       async first() {
         calls.push({ sql, params });
+        if (/COUNT\(\*\) AS held FROM alerts/i.test(sql)) {
+          return { held: t.alerts.filter(r => r.status === 'scheduled' && r.send_at <= params[0]).length };
+        }
         return null;
       },
     };
@@ -342,7 +352,10 @@ describe('scheduled cron — SMS alert dispatch (§2, §4.4)', () => {
 
   function alertRows() {
     return [
-      { id: 'a-due', task_title: 'Confirm carrier', phone: '+15550001', send_at: '2026-07-19T11:00:00.000Z', status: 'scheduled' },
+      { id: 'a-due', task_title: 'Confirm carrier', phone: '+15550001', send_at: '2026-07-19T11:45:00.001Z', status: 'scheduled' },
+      { id: 'a-boundary', task_title: 'Load', phone: '+15550006', send_at: '2026-07-19T11:45:00.000Z', status: 'scheduled' },
+      { id: 'a-just-missed', task_title: 'Call', phone: '+15550007', send_at: '2026-07-19T11:44:59.999Z', status: 'scheduled' },
+      { id: 'a-backlog', task_title: 'Book', phone: '+15550008', send_at: '2026-07-18T12:00:00.000Z', status: 'scheduled' },
       { id: 'a-exactly-now', task_title: 'Pack', phone: '+15550002', send_at: NOW, status: 'scheduled' },
       { id: 'a-future', task_title: 'Move week', phone: '+15550003', send_at: '2026-07-20T12:00:00.000Z', status: 'scheduled' },
       { id: 'a-sent', task_title: 'Old', phone: '+15550004', send_at: '2026-07-18T12:00:00.000Z', status: 'sent' },
@@ -350,20 +363,79 @@ describe('scheduled cron — SMS alert dispatch (§2, §4.4)', () => {
     ];
   }
 
-  it('dispatches exactly the due scheduled alerts and marks them sent (provider set)', async () => {
+  it('migrates existing alerts and dispatches against the updated SQL constraint', async () => {
+    const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite');
+    const db = new DatabaseSync(':memory:');
+    const migration = name => readFileSync(new URL('../migrations/' + name, import.meta.url), 'utf8');
+    try {
+      db.exec(migration('0001_init.sql'));
+      db.exec(`INSERT INTO users (id, email, email_lower, password_hash, created_at, updated_at)
+               VALUES ('u', '', '', zeroblob(0), '', '')`);
+      const insert = db.prepare(`INSERT INTO alerts (id, user_id, task_title, phone, send_at, status, created_at)
+                                 VALUES (?, 'u', ?, ?, ?, ?, '')`);
+      for (const row of alertRows()) insert.run(row.id, row.task_title, row.phone, row.send_at, row.status);
+      insert.run('a-failed', 'Previous failure', '', NOW, 'failed');
+      const rows = () => db.prepare('SELECT * FROM alerts ORDER BY id').all();
+      const before = rows();
+      const references = () => db.prepare('PRAGMA foreign_key_list(alerts)').all();
+      const oldReferences = references();
+      expect(() => db.exec("UPDATE alerts SET status = 'missed'")).toThrow(/CHECK/);
+      db.exec(migration('0004_alerts_missed.sql'));
+      expect(rows()).toEqual(before);
+      expect(references()).toEqual(oldReferences);
+      expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+      expect(db.prepare('PRAGMA index_info(idx_alerts_user)').get().name).toBe('user_id');
+      expect(() => db.exec("UPDATE alerts SET status = 'invalid'")).toThrow(/CHECK/);
+
+      const MP_DB = {
+        prepare(sql) {
+          const stmt = db.prepare(sql);
+          return { bind: (...args) => ({
+            first: () => stmt.get(...args),
+            all: () => ({ results: stmt.all(...args) }),
+            run: () => ({ meta: stmt.run(...args) }),
+          }) };
+        },
+      };
+      const heldAt = '2026-07-19T11:59:59.999Z';
+      expect((await dispatchDueAlerts({ MP_DB }, heldAt)).held).toBe(4);
+      expect(rows()).toEqual(before);
+      expect(globalThis.fetch).not.toHaveBeenCalled();
+      globalThis.fetch.mockResolvedValue(new Response(null, { status: 200 }));
+      const result = await dispatchDueAlerts({ MP_DB, SMS_PROVIDER_KEY: true }, NOW);
+      expect(result).toEqual({ dispatched: 5, sent: 3, failed: 0, held: 0, missed: 2 });
+      expect(Object.fromEntries(rows().map(r => [r.id, r.status]))).toEqual({
+        'a-just-missed': 'missed', 'a-backlog': 'missed', 'a-boundary': 'sent', 'a-due': 'sent',
+        'a-exactly-now': 'sent', 'a-sent': 'sent', 'a-cancelled': 'cancelled',
+        'a-failed': 'failed', 'a-future': 'scheduled',
+      });
+      expect(globalThis.fetch).toHaveBeenCalledTimes(3);
+    } finally {
+      db.close();
+    }
+  });
+
+  it('sends through exactly 15 minutes late and marks older reminders missed once', async () => {
     const MP_DB = mockD1({ alerts: alertRows() });
     const env = { MP_DB, SMS_PROVIDER_KEY: 'sk' };
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 200 }));
 
     const result = await dispatchDueAlerts(env, NOW);
 
-    expect(result).toEqual({ dispatched: 2, sent: 2, failed: 0, held: 0 });
+    expect(result).toEqual({ dispatched: 5, sent: 3, failed: 0, held: 0, missed: 2 });
     const byId = Object.fromEntries(MP_DB._tables.alerts.map((a) => [a.id, a.status]));
     expect(byId['a-due']).toBe('sent');
+    expect(byId['a-boundary']).toBe('sent');
+    expect(byId['a-just-missed']).toBe('missed');
+    expect(byId['a-backlog']).toBe('missed');
     expect(byId['a-exactly-now']).toBe('sent'); // send_at == now is due (<=)
     expect(byId['a-future']).toBe('scheduled'); // untouched
     expect(byId['a-sent']).toBe('sent'); // untouched (already sent)
     expect(byId['a-cancelled']).toBe('cancelled'); // untouched
+    expect(globalThis.fetch.mock.calls.map(([, init]) => JSON.parse(init.body).to).sort())
+      .toEqual(['+15550001', '+15550002', '+15550006']);
+    expect(await dispatchDueAlerts(env, NOW)).toEqual({ dispatched: 0, sent: 0, failed: 0, held: 0, missed: 0 });
+    expect(globalThis.fetch).toHaveBeenCalledTimes(3);
   });
 
   it('keeps due alerts scheduled and never marks them sent when no SMS provider key is set', async () => {
@@ -373,7 +445,7 @@ describe('scheduled cron — SMS alert dispatch (§2, §4.4)', () => {
 
     const result = await dispatchDueAlerts(env, NOW);
 
-    expect(result).toEqual({ dispatched: 2, sent: 0, failed: 0, held: 2 });
+    expect(result).toEqual({ dispatched: 5, sent: 0, failed: 0, held: 5, missed: 0 });
     const byId = Object.fromEntries(MP_DB._tables.alerts.map((a) => [a.id, a.status]));
     expect(byId['a-due']).toBe('scheduled');
     expect(byId['a-exactly-now']).toBe('scheduled');
@@ -384,30 +456,33 @@ describe('scheduled cron — SMS alert dispatch (§2, §4.4)', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(MP_DB._tables.api_usage.find((r) => r.provider === 'sms')).toBeUndefined();
 
-    // A later run with the provider configured still finds and sends them.
+    // Restore the provider with reminders on both sides of the cutoff.
+    const log = vi.spyOn(console, 'info').mockImplementation(() => {});
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 200 }));
     const later = await dispatchDueAlerts({ ...env, SMS_PROVIDER_KEY: 'sk' }, NOW);
-    expect(later).toEqual({ dispatched: 2, sent: 2, failed: 0, held: 0 });
+    expect(later).toEqual({ dispatched: 5, sent: 3, failed: 0, held: 0, missed: 2 });
+    expect(log).toHaveBeenCalledWith('SMS alerts marked missed', { missed: 2 });
+    expect(MP_DB._tables.api_usage.find(r => r.provider === 'sms').calls).toBe(3);
   });
 
   it('marks an alert failed when the SMS provider errors', async () => {
     const MP_DB = mockD1({
       alerts: [
-        { id: 'a1', task_title: 'x', phone: '+1', send_at: '2026-07-19T00:00:00.000Z', status: 'scheduled' },
+        { id: 'a1', task_title: 'x', phone: '+1', send_at: NOW, status: 'scheduled' },
       ],
     });
     const env = { MP_DB, SMS_PROVIDER_KEY: 'sk' };
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('nope', { status: 500 }));
 
     const result = await dispatchDueAlerts(env, NOW);
-    expect(result).toEqual({ dispatched: 1, sent: 0, failed: 1, held: 0 });
+    expect(result).toEqual({ dispatched: 1, sent: 0, failed: 1, held: 0, missed: 0 });
     expect(MP_DB._tables.alerts[0].status).toBe('failed');
   });
 
   it('sends via provider + meters usage when SMS_PROVIDER_KEY is set', async () => {
     const MP_DB = mockD1({
       alerts: [
-        { id: 'a1', task_title: 'x', phone: '+1', send_at: '2026-07-19T00:00:00.000Z', status: 'scheduled' },
+        { id: 'a1', task_title: 'x', phone: '+1', send_at: NOW, status: 'scheduled' },
       ],
     });
     const env = { MP_DB, SMS_PROVIDER_KEY: 'sk' };
@@ -416,7 +491,7 @@ describe('scheduled cron — SMS alert dispatch (§2, §4.4)', () => {
       .mockResolvedValue(new Response('{}', { status: 200 }));
 
     const result = await dispatchDueAlerts(env, NOW);
-    expect(result).toEqual({ dispatched: 1, sent: 1, failed: 0, held: 0 });
+    expect(result).toEqual({ dispatched: 1, sent: 1, failed: 0, held: 0, missed: 0 });
     expect(fetchSpy).toHaveBeenCalledOnce();
     const smsUsage = MP_DB._tables.api_usage.find((r) => r.provider === 'sms');
     expect(smsUsage.calls).toBe(1);
