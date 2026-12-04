@@ -58,7 +58,7 @@ import {
 /* ==========================================================================
    Landing — the full marketing page (Blueprint §3.1 + §5 Split-Proof Hero).
    Dark cockpit theme (set by routes.tsx theme:'dark'). Every number on this
-   page is fetched from /api/* — the hero/teaser estimators call
+   page is fetched from /api/* — the hero estimator calls
    POST /api/calc/estimate, the spotlight calls GET /api/fmcsa/lookup. No
    fabricated data: pending -> skeleton, 422 -> inline prompt, error -> "—".
    ========================================================================== */
@@ -170,7 +170,7 @@ function Contours({ className, opacity = 0.06 }: { className?: string; opacity?:
 }
 
 // ---------------------------------------------------------------------------
-// Live mini-estimator — the hero proof object + section-2 teaser.
+// Live mini-estimator — the hero proof object.
 // Single source of numbers: POST /api/calc/estimate.
 // ---------------------------------------------------------------------------
 
@@ -188,7 +188,7 @@ const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
 type EstStatus = 'loading' | 'ok' | 'error' | 'unresolved';
 
-function MiniEstimator({ title = 'Instant estimate — no signup' }: { title?: string }) {
+function MiniEstimator() {
   const [catalog, setCatalog] = useState<CatalogResult | null>(null);
   const [catalogFailed, setCatalogFailed] = useState(false);
 
@@ -274,17 +274,25 @@ function MiniEstimator({ title = 'Instant estimate — no signup' }: { title?: s
   const loading = status === 'loading';
   const verdictIcon =
     result?.recommendation === 'full_service' ? <Truck /> : <PackageCheck />;
+  const secondaryTileClass =
+    'min-w-0 !border-white/10 !bg-white/[0.05] !px-3 [overflow-wrap:anywhere] ' +
+    '[&>span]:!text-[#8193A8] [&>p]:flex-wrap [&>p]:!text-h4 [&>p]:!text-[#EAF1F7] ' +
+    '[&>p>span+span]:!text-body-sm [&>p>span+span]:!text-[#A6B6C9] [&>.skeleton]:max-w-full';
 
   return (
     <Card
+      id="moving-estimate"
       variant="frosted"
-      padding="lg"
-      className="mx-auto w-full max-w-md"
+      padding="none"
+      className="mx-auto w-full max-w-md scroll-mt-20 p-4 sm:p-6 lg:p-8"
       as="section"
       aria-label="Instant moving estimate"
+      tabIndex={-1}
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-h4 font-medium text-[#EAF1F7]">{title}</h2>
+        <h2 className="font-display text-h4 font-medium text-[#EAF1F7]">
+          Instant estimate — no signup
+        </h2>
         <Sparkles size={18} aria-hidden="true" className="shrink-0 text-[#2FD3C1]" />
       </div>
 
@@ -301,7 +309,7 @@ function MiniEstimator({ title = 'Instant estimate — no signup' }: { title?: s
             ariaLabel="Home size"
             size="sm"
             block
-            className="!bg-white/[0.06] !border-white/10"
+            className="!bg-white/[0.06] !border-white/10 [&>button]:!px-1"
           />
         ) : catalogFailed ? (
           <p className="text-body-sm text-[#8193A8]">
@@ -313,7 +321,7 @@ function MiniEstimator({ title = 'Instant estimate — no signup' }: { title?: s
       </div>
 
       {/* Route ZIPs — resolved to coordinates server-side by /api/calc/estimate */}
-      <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2">
         <Input
           label="From ZIP"
           value={fromZip}
@@ -321,7 +329,7 @@ function MiniEstimator({ title = 'Instant estimate — no signup' }: { title?: s
           inputMode="numeric"
           autoComplete="postal-code"
           placeholder="10001"
-          className="!text-[#EAF1F7]"
+          className="min-w-0 !text-[#EAF1F7]"
           containerClassName="[&_label]:text-[#A6B6C9]"
         />
         <div className="pb-3 text-[#2FD3C1]" aria-hidden="true">
@@ -334,24 +342,22 @@ function MiniEstimator({ title = 'Instant estimate — no signup' }: { title?: s
           inputMode="numeric"
           autoComplete="postal-code"
           placeholder="30301"
-          className="!text-[#EAF1F7]"
+          className="min-w-0 !text-[#EAF1F7]"
           containerClassName="[&_label]:text-[#A6B6C9]"
         />
       </div>
 
       {/* Live output tiles — every figure from the one estimate response */}
       <div
-        className="mt-6 grid grid-cols-3 gap-2"
+        className="mt-6 grid grid-cols-2 gap-2"
         aria-live="polite"
         aria-atomic="true"
       >
-        <StatTile
-          label="Cubic feet"
-          value={status === 'ok' ? result?.total_cuft ?? null : null}
+        <CostRangeTile
+          low={status === 'ok' ? result?.cost_low_usd : undefined}
+          high={status === 'ok' ? result?.cost_high_usd : undefined}
           loading={loading}
-          unit="cu ft"
-          emptyNote={status === 'error' ? 'estimate unavailable' : undefined}
-          className="!bg-white/[0.05] !border-white/10 [&_*]:!text-[#EAF1F7] [&_span:first-child]:!text-[#8193A8]"
+          error={status === 'error'}
         />
         <StatTile
           label="Weight"
@@ -361,13 +367,15 @@ function MiniEstimator({ title = 'Instant estimate — no signup' }: { title?: s
           ariaLabel={
             result ? `${Math.round(result.est_weight_lbs).toLocaleString()} pounds` : undefined
           }
-          className="!bg-white/[0.05] !border-white/10 [&_*]:!text-[#EAF1F7] [&_span:first-child]:!text-[#8193A8]"
+          className={secondaryTileClass}
         />
-        <CostRangeTile
-          low={status === 'ok' ? result?.cost_low_usd : undefined}
-          high={status === 'ok' ? result?.cost_high_usd : undefined}
+        <StatTile
+          label="Cubic feet"
+          value={status === 'ok' ? result?.total_cuft ?? null : null}
           loading={loading}
-          error={status === 'error'}
+          unit="cu ft"
+          emptyNote={status === 'error' ? 'estimate unavailable' : undefined}
+          className={secondaryTileClass}
         />
       </div>
 
@@ -421,19 +429,19 @@ function CostRangeTile({
 }) {
   const hasValue = typeof low === 'number' && typeof high === 'number';
   return (
-    <div className="flex flex-col gap-1 rounded-md border border-white/10 bg-white/[0.05] px-4 py-3">
-      <span className="text-caption font-semibold uppercase tracking-[0.08em] text-[#8193A8]">
+    <div className="col-span-2 flex min-w-0 flex-col gap-1 rounded-md border border-[#2FD3C1]/30 bg-[#2FD3C1]/10 px-4 py-3">
+      <span className="text-caption font-semibold uppercase tracking-[0.08em] text-[#2FD3C1]">
         Cost range
       </span>
       {loading ? (
         <Skeleton className="mt-1 h-8 w-20 !bg-white/[0.06]" />
       ) : hasValue ? (
         <p
-          className="data-hero text-h4 font-semibold leading-tight text-[#EAF1F7]"
+          className="data-hero text-h3 font-semibold leading-tight text-[#EAF1F7] [overflow-wrap:anywhere]"
           aria-label={`${money(low as number)} to ${money(high as number)}`}
         >
           {money(low as number)}
-          <span className="text-[#8193A8]">–</span>
+          <span className="text-[#8193A8]"> – </span>
           {money(high as number)}
         </p>
       ) : (
@@ -1191,7 +1199,7 @@ function FinalCta() {
 }
 
 // ---------------------------------------------------------------------------
-// Section 2 — Live tool teaser (frosted estimator on ink, no scroll gap)
+// Section 2 — Live tool teaser
 // ---------------------------------------------------------------------------
 
 function LiveTeaser() {
@@ -1205,12 +1213,21 @@ function LiveTeaser() {
             Change the home size or the route. The numbers move — live.
           </h2>
           <p className="mt-4 max-w-prose text-body-lg text-[#A6B6C9]">
-            This is the real estimator, not a screenshot. Every figure is computed by the backend
-            the instant you change an input — no signup, no fabricated numbers.
+            Get a live estimate as you update your home size or ZIP codes. No signup needed.
           </p>
         </Reveal>
         <Reveal>
-          <MiniEstimator title="Live estimate" />
+          <a
+            href="#moving-estimate"
+            className="group inline-flex items-center gap-2 text-body font-semibold text-[#2FD3C1] hover:underline"
+          >
+            Open the live estimate
+            <ArrowRight
+              size={18}
+              aria-hidden="true"
+              className="transition-transform duration-fast group-hover:translate-x-0.5"
+            />
+          </a>
         </Reveal>
       </div>
     </section>
