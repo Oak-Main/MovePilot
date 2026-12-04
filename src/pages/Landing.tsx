@@ -1,8 +1,6 @@
 import {
-  useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -200,9 +198,6 @@ function MiniEstimator() {
   const [result, setResult] = useState<EstimateResult | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const abortRef = useRef<AbortController | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   // Populate the segmented control from the catalog (do NOT hardcode presets).
   useEffect(() => {
     const ctrl = new AbortController();
@@ -223,53 +218,44 @@ function MiniEstimator() {
     }));
   }, [catalog]);
 
-  const runEstimate = useCallback(() => {
+  useEffect(() => {
+    setResult(null);
     if (!ZIP_RE.test(fromZip) || !ZIP_RE.test(toZip)) {
       setStatus('unresolved');
-      setResult(null);
       setMessage('Enter a 5-digit ZIP for both origin and destination.');
       return;
     }
-    abortRef.current?.abort();
+
+    // Each input combination owns its timer and request. An edit immediately
+    // retires the previous request, including when the new ZIP is incomplete.
     const ctrl = new AbortController();
-    abortRef.current = ctrl;
     setStatus('loading');
-    api.calc
-      .estimate(
-        { bedrooms, origin: { zip: fromZip }, destination: { zip: toZip } },
-        ctrl.signal,
-      )
-      .then((data) => {
+    setMessage(null);
+    const timer = setTimeout(async () => {
+      try {
+        const data = await api.calc.estimate(
+          { bedrooms, origin: { zip: fromZip }, destination: { zip: toZip } },
+          ctrl.signal,
+        );
+        if (ctrl.signal.aborted) return;
         setResult(data);
-        setMessage(null);
         setStatus('ok');
-      })
-      .catch((e) => {
-        if ((e as Error)?.name === 'AbortError') return;
-        setResult(null);
+      } catch (e) {
+        if (ctrl.signal.aborted) return;
         if (e instanceof ApiError && e.code === 'UNRESOLVED_LOCATION') {
+          setMessage(e.message || 'Enter a supported metro ZIP or use the full calculator.');
           setStatus('unresolved');
-          setMessage(
-            e.message ||
-              'Enter a supported metro ZIP or use the full calculator.',
-          );
         } else {
           setStatus('error');
-          setMessage('estimate unavailable');
         }
-      });
-  }, [bedrooms, fromZip, toZip]);
+      }
+    }, 350);
 
-  // Debounced fetch on any input change (fires on first paint too).
-  useEffect(() => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(runEstimate, 350);
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+      clearTimeout(timer);
+      ctrl.abort();
     };
-  }, [runEstimate]);
-
-  useEffect(() => () => abortRef.current?.abort(), []);
+  }, [bedrooms, fromZip, toZip]);
 
   const loading = status === 'loading';
   const verdictIcon =

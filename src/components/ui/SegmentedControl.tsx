@@ -40,8 +40,9 @@ export function SegmentedControl<T extends string = string>({
   );
   const n = options.length;
 
-  const move = (dir: 1 | -1) => {
+  const move = (dir: 1 | -1, group: HTMLDivElement) => {
     const next = (activeIndex + dir + n) % n;
+    group.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus();
     onChange(options[next].value);
   };
 
@@ -59,10 +60,10 @@ export function SegmentedControl<T extends string = string>({
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
           e.preventDefault();
-          move(1);
+          move(1, e.currentTarget);
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
           e.preventDefault();
-          move(-1);
+          move(-1, e.currentTarget);
         }
       }}
     >
