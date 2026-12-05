@@ -245,7 +245,7 @@ export function Vault() {
   return (
     <div className="container-mp py-12 md:py-20">
       <header className="flex flex-col gap-3">
-        <Eyebrow className="!text-copper">Relocation Vault</Eyebrow>
+        <Eyebrow className="!text-copper-ink">Relocation Vault</Eyebrow>
         <h1 className="flex items-center gap-2.5 font-display text-h2 font-medium text-text">
           <VaultIcon size={28} aria-hidden="true" className="text-copper" />
           Quote radar
@@ -305,7 +305,7 @@ export function Vault() {
             <button
               type="button"
               onClick={() => setShowText((s) => !s)}
-              className="flex items-center gap-1.5 self-start text-body-sm font-medium text-accent-ink underline-offset-4 hover:underline dark:text-accent"
+              className="flex items-center gap-1.5 self-start text-body-sm font-medium text-accent-text underline-offset-4 hover:underline dark:text-accent"
             >
               <FileText size={15} aria-hidden="true" />
               {showText ? 'Hide' : 'Paste'} quote text (optional)
@@ -318,7 +318,7 @@ export function Vault() {
                   onChange={(e) => setForm((f) => ({ ...f, extracted_text: e.target.value }))}
                   rows={4}
                   placeholder="Paste the raw text from a PDF or email quote — we keep it with the record for reference."
-                  className="w-full rounded-sm border-[1.5px] border-[color:var(--border-strong)] bg-surface px-3 py-2.5 text-body-sm text-text outline-none placeholder:text-text-faint focus:border-[color:var(--accent)]"
+                  className="w-full rounded-sm border-[1.5px] border-[color:var(--border-strong)] bg-surface px-3 py-2.5 text-body-sm text-text outline-none placeholder:text-text-faint focus:border-[color:var(--accent)] focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--surface)]"
                 />
               </label>
             )}

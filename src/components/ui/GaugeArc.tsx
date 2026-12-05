@@ -77,9 +77,9 @@ export function GaugeArc({
     <div
       className={cn('relative inline-flex items-center justify-center', className)}
       style={{ width: size, height: size }}
-      role="meter"
-      aria-valuemin={0}
-      aria-valuemax={100}
+      role={hasValue ? 'meter' : 'img'}
+      aria-valuemin={hasValue ? 0 : undefined}
+      aria-valuemax={hasValue ? 100 : undefined}
       aria-valuenow={hasValue ? target : undefined}
       aria-label={ariaLabel}
     >

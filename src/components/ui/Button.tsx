@@ -26,7 +26,7 @@ export type ButtonProps = BaseProps &
 const base =
   'inline-flex items-center justify-center gap-2 font-medium select-none ' +
   'transition-[transform,box-shadow,background-color,color] duration-fast ease-standard ' +
-  'focus-visible:outline-none disabled:opacity-60 disabled:pointer-events-none ' +
+  'disabled:opacity-60 disabled:pointer-events-none ' +
   'active:scale-[0.97] [&_svg]:shrink-0';
 
 const sizes: Record<ButtonSize, string> = {
@@ -47,9 +47,9 @@ const variants: Record<ButtonVariant, string> = {
     'bg-transparent text-text border border-white/[0.28] hover:bg-white/[0.06]',
   // Premium / Vault only.
   copper:
-    'bg-copper text-white shadow-e2 hover:-translate-y-0.5 hover:shadow-e3',
+    'bg-copper text-[#04241f] shadow-e2 hover:-translate-y-0.5 hover:shadow-e3',
   link:
-    'bg-transparent text-accent-ink dark:text-accent px-0 h-auto underline-offset-4 hover:underline',
+    'bg-transparent text-accent-text dark:text-accent px-0 h-auto underline-offset-4 hover:underline',
 };
 
 /**
