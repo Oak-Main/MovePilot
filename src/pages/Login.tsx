@@ -54,7 +54,7 @@ function AuthShell({
           <div aria-hidden="true" className="mb-8 max-w-sm">
             <RouteLine className="h-24" animate />
           </div>
-          <h2 className="font-display text-h2 font-medium text-[#EAF1F7]">Welcome back.</h2>
+          <p className="font-display text-h2 font-medium text-[#EAF1F7]">Welcome back.</p>
           <p className="mt-4 text-body-lg text-[#A6B6C9]">
             No spam, ever. We never sell your info. Sign in to pick your move back up exactly where
             you left it.
@@ -199,7 +199,7 @@ export function Login() {
 
       <p className="mt-8 text-body-sm text-text-muted">
         New to MovePilot?{' '}
-        <Link to="/join" className="font-semibold text-accent-ink dark:text-accent">
+        <Link to="/join" className="tap-target font-semibold text-accent-text dark:text-accent">
           Create a free account
         </Link>
       </p>

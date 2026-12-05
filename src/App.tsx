@@ -14,12 +14,12 @@ function RouteView({ theme, bare, children }: { theme?: Theme; bare?: boolean; c
   useRouteTheme(theme ?? 'light');
 
   if (bare) {
-    return <main id="main">{children}</main>;
+    return <main id="main" tabIndex={-1} className="focus:outline-none">{children}</main>;
   }
   return (
     <div className="flex min-h-dvh flex-col">
       <Header />
-      <main id="main" className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
       <Footer />

@@ -51,8 +51,7 @@ function ToolCard({ tool }: { tool: ToolDef }) {
   return (
     <Link
       to={tool.to}
-      className="group relative block rounded-lg focus-visible:outline-none"
-      aria-label={`${tool.name} — ${tool.jtbd}`}
+      className="group relative block rounded-lg"
     >
       <Card
         as="article"
@@ -73,7 +72,7 @@ function ToolCard({ tool }: { tool: ToolDef }) {
             <h2 className="font-sans text-h4 font-semibold text-text">{tool.name}</h2>
             <p className="text-body text-text-muted">{tool.jtbd}</p>
           </div>
-          <span className="mt-auto inline-flex items-center gap-1.5 text-body-sm font-semibold text-accent-ink transition-transform duration-fast group-hover:translate-x-0.5 dark:text-accent">
+          <span className="mt-auto inline-flex items-center gap-1.5 text-body-sm font-semibold text-accent-text transition-transform duration-fast group-hover:translate-x-0.5 dark:text-accent">
             Try it
             <ArrowRight size={16} aria-hidden="true" />
           </span>

@@ -543,7 +543,7 @@ export function Admin() {
                 onChange={(e) => setUsdots(e.target.value)}
                 rows={3}
                 placeholder="Comma- or space-separated, e.g. 1523421, 2894110"
-                className="w-full rounded-sm border-[1.5px] border-[color:var(--border-strong)] bg-surface px-3 py-2.5 data-raw text-body-sm text-text outline-none placeholder:text-text-faint focus:border-[color:var(--accent)]"
+                className="w-full rounded-sm border-[1.5px] border-[color:var(--border-strong)] bg-surface px-3 py-2.5 data-raw text-body-sm text-text outline-none placeholder:text-text-faint focus:border-[color:var(--accent)] focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--surface)]"
               />
             </label>
             <div className="flex items-center gap-3">

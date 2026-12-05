@@ -48,6 +48,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           'border-[1.5px] transition-colors duration-fast',
           error ? 'border-[color:var(--danger)]' : 'border-[color:var(--border-strong)]',
           'focus-within:border-[color:var(--accent)]',
+          'focus-within:ring-2 focus-within:ring-[color:var(--focus-ring)] focus-within:ring-offset-2 focus-within:ring-offset-[color:var(--surface)]',
         )}
       >
         {prefix && <span className="text-text-faint shrink-0">{prefix}</span>}

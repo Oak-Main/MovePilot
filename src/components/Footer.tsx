@@ -65,7 +65,7 @@ export function Footer() {
                   <li key={link.label}>
                     <Link
                       to={link.to}
-                      className="text-body-sm text-[#A6B6C9] transition-colors hover:text-[#EAF1F7]"
+                      className="tap-target text-body-sm text-[#A6B6C9] transition-colors hover:text-[#EAF1F7]"
                     >
                       {link.label}
                     </Link>

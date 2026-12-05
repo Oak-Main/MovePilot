@@ -212,3 +212,16 @@ npm run deploy    # wrangler pages deploy
 ```
 
 Bindings for `D1` (accounts, inventory, timeline), `KV` (FMCSA cache, static lookups), and the `MP_FMCSA_INGEST` queue **producer** are configured in the Pages `wrangler.toml`; the **companion Worker** (`worker/wrangler.toml`) holds the queue **consumer** and the cron triggers, and is deployed alongside Pages. Third-party credentials (NCOALink provider, HireAHelper, SMS) are supplied as Pages/Worker secrets, never committed.
+
+## Accessibility verification (Task D1)
+
+`npm run a11y:check` runs the Playwright + axe gate in `scripts/a11y-check.mjs` against the production build. Build first, then run the check:
+
+```bash
+npm run build
+npm run a11y:check
+```
+
+The gate covers `/`, `/trust`, `/tools/carrier-check`, `/tools`, `/login`, and `/pricing` with direct loads at 390×844 and 1440×900, plus client-side transitions from `/` to the other five routes. It exits non-zero on any axe violation. Set `A11Y_OUTPUT_DIR` to save JSON evidence and `A11Y_CHROME_PATH` to use an installed Chrome executable. CI runs typecheck, build, installs Chromium, and then runs this gate.
+
+Task D1 corrected semantic list markup, meter required attributes, visible-label/name mismatches, themed text contrast, focus visibility, and skip-link target focus. The verified Task D1 evidence records zero axe violations across 17 scans and a Lighthouse accessibility score of 1.00 on all six routes; the evidence summary is maintained in the D1 workspace at `evidence/relocationstation.app/summary.md` (outside this repo).

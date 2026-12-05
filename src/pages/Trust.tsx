@@ -18,11 +18,15 @@ import { inViewOnce, revealUp, usePrefersReducedMotion } from '@/lib/motion';
    (top-nav + footer), not a footnote. Static content. Plain, honest voice.
    ========================================================================== */
 
-function Reveal({ children, className }: { children: ReactNode; className?: string }) {
+function Reveal({ children, className, as = 'div' }: { children: ReactNode; className?: string; as?: 'div' | 'li' }) {
   const reduced = usePrefersReducedMotion();
-  if (reduced) return <div className={className}>{children}</div>;
+  if (reduced) {
+    const Plain = as as 'div';
+    return <Plain className={className}>{children}</Plain>;
+  }
+  const Comp = m[as] as typeof m.div;
   return (
-    <m.div
+    <Comp
       className={className}
       variants={revealUp}
       initial="hidden"
@@ -30,7 +34,7 @@ function Reveal({ children, className }: { children: ReactNode; className?: stri
       viewport={inViewOnce}
     >
       {children}
-    </m.div>
+    </Comp>
   );
 }
 
@@ -134,20 +138,22 @@ export function Trust() {
         </Reveal>
         <ol className="mx-auto max-w-4xl space-y-6">
           {STEPS.map((s) => (
-            <Reveal key={s.step}>
-              <li className="flex gap-5 rounded-lg border border-[color:var(--border)] bg-surface p-6 shadow-e2">
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent-ink dark:text-accent [&_svg]:h-6 [&_svg]:w-6"
-                >
-                  {s.icon}
-                </span>
-                <div>
-                  <Eyebrow>{s.step}</Eyebrow>
-                  <h3 className="mt-1 font-sans text-h5 font-semibold text-text">{s.title}</h3>
-                  <p className="mt-2 text-body text-text-muted">{s.body}</p>
-                </div>
-              </li>
+            <Reveal
+              key={s.step}
+              as="li"
+              className="flex gap-5 rounded-lg border border-[color:var(--border)] bg-surface p-6 shadow-e2"
+            >
+              <span
+                aria-hidden="true"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent-ink dark:text-accent [&_svg]:h-6 [&_svg]:w-6"
+              >
+                {s.icon}
+              </span>
+              <div>
+                <Eyebrow>{s.step}</Eyebrow>
+                <h3 className="mt-1 font-sans text-h5 font-semibold text-text">{s.title}</h3>
+                <p className="mt-2 text-body text-text-muted">{s.body}</p>
+              </div>
             </Reveal>
           ))}
         </ol>

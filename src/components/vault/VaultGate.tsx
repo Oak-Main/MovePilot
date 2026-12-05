@@ -82,7 +82,7 @@ export function PremiumGate({
   return (
     <div className="container-mp py-12 md:py-20">
       <header className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
-        <Eyebrow className="!text-copper">Relocation Vault · Premium</Eyebrow>
+        <Eyebrow className="!text-copper-ink">Relocation Vault · Premium</Eyebrow>
         <h1 className="font-display text-h2 font-medium text-text">{title}</h1>
         <p className="max-w-prose text-body-lg text-text-muted">{description}</p>
       </header>
@@ -93,7 +93,7 @@ export function PremiumGate({
         className="relative mx-auto mt-10 max-w-3xl overflow-hidden border-copper/60"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-body-sm font-semibold text-copper">
+          <div className="flex items-center gap-2 text-body-sm font-semibold text-copper-ink">
             <ShieldCheck size={18} aria-hidden="true" />
             Preview
           </div>
@@ -116,7 +116,7 @@ export function PremiumGate({
               <ArrowRight size={16} aria-hidden="true" />
             </Button>
           )}
-          <span className="text-body-sm font-semibold text-copper">
+          <span className="text-body-sm font-semibold text-copper-ink">
             $19.99–$29.99 one-time — no subscription
           </span>
           {error && (
@@ -125,7 +125,7 @@ export function PremiumGate({
               {error}
             </p>
           )}
-          <Button variant="link" to="/pricing" className="text-copper">
+          <Button variant="link" to="/pricing" className="text-copper-ink">
             See everything the Pass unlocks
           </Button>
         </div>

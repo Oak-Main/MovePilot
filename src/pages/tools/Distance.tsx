@@ -187,7 +187,7 @@ function EndpointField({
             status === 'ok'
               ? 'flex items-center gap-1.5 text-body-sm text-[color:var(--success)]'
               : status === 'notfound'
-                ? 'flex items-start gap-1.5 text-body-sm text-[color:var(--warn)]'
+                ? 'flex items-start gap-1.5 text-body-sm text-warn-text'
                 : 'flex items-start gap-1.5 text-body-sm text-[color:var(--danger)]'
           }
         >

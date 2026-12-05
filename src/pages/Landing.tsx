@@ -388,7 +388,7 @@ function MiniEstimator() {
       <div className="mt-6 border-t border-white/10 pt-4">
         <Link
           to="/tools/volume"
-          className="group inline-flex items-center gap-1.5 text-body-sm font-semibold text-[#2FD3C1]"
+          className="tap-target group inline-flex items-center gap-1.5 text-body-sm font-semibold text-[#2FD3C1]"
         >
           See the full breakdown
           <ArrowRight
@@ -625,7 +625,7 @@ function ToolsBento() {
                     </span>
                     <h3 className="mt-4 font-sans text-h4 font-semibold text-text">{t.name}</h3>
                     <p className="mt-2 max-w-prose text-body text-text-muted">{t.jtbd}</p>
-                    <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-body-sm font-semibold text-accent-ink dark:text-accent">
+                    <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-body-sm font-semibold text-accent-text dark:text-accent">
                       Try it
                       <ArrowRight
                         size={16}
@@ -1037,7 +1037,7 @@ function VaultTeaser() {
           >
             <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr_auto] md:items-center">
               <div>
-                <Eyebrow className="!text-copper">Relocation Vault · Premium</Eyebrow>
+                <Eyebrow className="!text-copper-ink">Relocation Vault · Premium</Eyebrow>
                 <h2 className="mt-3 font-display text-h2 font-medium text-text">
                   Normalize every quote. Catch the padded ones.
                 </h2>
@@ -1060,7 +1060,7 @@ function VaultTeaser() {
                   <Button to="/pricing" variant="copper" size="lg">
                     Unlock the Vault
                   </Button>
-                  <span className="text-body font-semibold text-copper">
+                  <span className="text-body font-semibold text-copper-ink">
                     $19.99–$29.99 one-time — no subscription
                   </span>
                 </div>
@@ -1075,7 +1075,7 @@ function VaultTeaser() {
                     <Radar />
                   </span>
                 </div>
-                <p className="mt-4 text-center text-caption uppercase tracking-[0.08em] text-copper">
+                <p className="mt-4 text-center text-caption uppercase tracking-[0.08em] text-copper-ink">
                   Anomaly radar
                 </p>
               </div>
@@ -1205,7 +1205,7 @@ function LiveTeaser() {
         <Reveal>
           <a
             href="#moving-estimate"
-            className="group inline-flex items-center gap-2 text-body font-semibold text-[#2FD3C1] hover:underline"
+            className="tap-target group inline-flex items-center gap-2 text-body font-semibold text-[#2FD3C1] hover:underline"
           >
             Open the live estimate
             <ArrowRight

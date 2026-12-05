@@ -221,7 +221,7 @@ function TaskNode({
             onClick={onToggle}
             className={cn(
               'mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-[1.5px] transition-colors',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent-bright)]',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)]',
               done
                 ? 'border-accent bg-accent text-[#04241f]'
                 : 'border-[color:var(--border-strong)] text-transparent hover:border-accent',
@@ -421,7 +421,7 @@ export function Timeline() {
                   </p>
                   <Link
                     to="/tools/volume"
-                    className="text-body-sm font-semibold text-accent-ink dark:text-accent"
+                    className="text-body-sm font-semibold text-accent-text dark:text-accent"
                   >
                     Or size your move first →
                   </Link>
