@@ -186,7 +186,7 @@ function InventoryRow({
         <span className="tabular text-text-muted">{row.total_cbm.toFixed(2)} m³</span>
         <Link
           to="/tools/volume"
-          className="ml-auto inline-flex items-center gap-1 text-body-sm font-semibold text-accent-ink underline-offset-4 hover:underline dark:text-accent"
+          className="ml-auto inline-flex items-center gap-1 text-body-sm font-semibold text-accent-text underline-offset-4 hover:underline dark:text-accent"
         >
           Open in calculator
           <ArrowRight size={14} aria-hidden="true" />
@@ -463,7 +463,7 @@ export function Dashboard() {
             </div>
             <Link
               to="/dashboard/vault"
-              className="inline-flex items-center gap-1 text-body-sm font-semibold text-copper underline-offset-4 hover:underline"
+              className="inline-flex items-center gap-1 text-body-sm font-semibold text-copper-ink underline-offset-4 hover:underline"
             >
               Open
               <ArrowRight size={14} aria-hidden="true" />

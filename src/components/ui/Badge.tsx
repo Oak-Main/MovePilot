@@ -21,29 +21,29 @@ interface BadgeProps {
 
 const soft: Record<BadgeTone, string> = {
   neutral: 'bg-surface-sunk text-text-muted border-[color:var(--border)]',
-  accent: 'bg-accent/10 text-accent-ink dark:text-accent border-accent/30',
+  accent: 'bg-accent/10 text-accent-text dark:text-accent border-accent/30',
   success: 'bg-[color:var(--success)]/12 text-[color:var(--success)] border-[color:var(--success)]/35',
-  warn: 'bg-[color:var(--warn)]/12 text-[color:var(--warn)] border-[color:var(--warn)]/35',
+  warn: 'bg-[color:var(--warn)]/12 text-warn-text border-[color:var(--warn)]/35',
   danger: 'bg-[color:var(--danger)]/12 text-[color:var(--danger)] border-[color:var(--danger)]/35',
-  copper: 'bg-copper/12 text-copper border-copper/35',
+  copper: 'bg-copper/12 text-copper-ink border-copper/35',
 };
 
 const solid: Record<BadgeTone, string> = {
   neutral: 'bg-text-muted text-bg border-transparent',
   accent: 'bg-accent text-[#04241f] border-transparent',
-  success: 'bg-[color:var(--success)] text-white border-transparent',
-  warn: 'bg-[color:var(--warn)] text-white border-transparent',
-  danger: 'bg-[color:var(--danger)] text-white border-transparent',
-  copper: 'bg-copper text-white border-transparent',
+  success: 'bg-[color:var(--success)] text-white dark:text-navy-900 border-transparent',
+  warn: 'bg-[color:var(--warn)] text-navy-900 border-transparent',
+  danger: 'bg-[color:var(--danger)] text-white dark:text-navy-900 border-transparent',
+  copper: 'bg-copper text-[#04241f] border-transparent',
 };
 
 const outline: Record<BadgeTone, string> = {
   neutral: 'bg-transparent text-text-muted border-[color:var(--border-strong)]',
-  accent: 'bg-transparent text-accent-ink dark:text-accent border-accent/50',
+  accent: 'bg-transparent text-accent-text dark:text-accent border-accent/50',
   success: 'bg-transparent text-[color:var(--success)] border-[color:var(--success)]/50',
-  warn: 'bg-transparent text-[color:var(--warn)] border-[color:var(--warn)]/50',
+  warn: 'bg-transparent text-warn-text border-[color:var(--warn)]/50',
   danger: 'bg-transparent text-[color:var(--danger)] border-[color:var(--danger)]/50',
-  copper: 'bg-transparent text-copper border-copper/50',
+  copper: 'bg-transparent text-copper-ink border-copper/50',
 };
 
 /**

@@ -176,7 +176,7 @@ export function Alerts() {
   return (
     <div className="container-mp py-12 md:py-20">
       <header className="flex flex-col gap-3">
-        <Eyebrow className="!text-copper">Relocation Vault</Eyebrow>
+        <Eyebrow className="!text-copper-ink">Relocation Vault</Eyebrow>
         <h1 className="flex items-center gap-2.5 font-display text-h2 font-medium text-text">
           <BellRing size={28} aria-hidden="true" className="text-copper" />
           SMS reminders
@@ -215,7 +215,7 @@ export function Alerts() {
                 type="datetime-local"
                 value={sendAt}
                 onChange={(e) => setSendAt(e.target.value)}
-                className="rounded-sm border-[1.5px] border-[color:var(--border-strong)] bg-surface px-3 py-2.5 text-body text-text outline-none focus:border-[color:var(--accent)]"
+                className="rounded-sm border-[1.5px] border-[color:var(--border-strong)] bg-surface px-3 py-2.5 text-body text-text outline-none focus:border-[color:var(--accent)] focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--surface)]"
               />
             </label>
             <Button type="submit" block loading={submitting}>

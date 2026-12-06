@@ -5,7 +5,7 @@
 
 **Current stage:** Stage 5 — Verify + Deploy complete
 **Blocking gate:** None
-**Last updated:** 2026-07-31
+**Last updated:** 2026-12-04
 
 | Stage | Owner | Gate | Status | Artifact |
 |-------|-------|------|--------|----------|
@@ -19,7 +19,9 @@
 
 ## Build evidence (verified with real runs)
 - **`npm run build`** exits 0 → `dist/index.html` + hashed JS/CSS + `_redirects` + favicon.
-- **`npm test`** (Vitest) → **84/84** passing across 14 files.
+- **`npm test`** (Vitest) → **115/115** passing across 15 files.
+- **`npm run typecheck`** exits 0.
+- **`npm run a11y:check`** (Playwright + axe) → **17 scans, 0 violations** across six routes at mobile and desktop widths, including five SPA transitions.
 - 18 pages / 19 routes wired in `src/routes.tsx` + `App.tsx`; SPA `_redirects` present.
 - **Zero mock data**: all data flows through `src/lib/api.ts`; the anonymous hero/estimator calls `POST /api/calc/estimate` (never any `/api/vault/*`); "sample data" appears only inside labeled 402 premium-gate previews.
 - Backend intact: 33 endpoint route files (full documented API surface — several serve multiple HTTP methods), 17 shared libs, the companion Worker (queue consumer + cron), migrations + seed.
@@ -42,4 +44,10 @@ to replace the documented deterministic/cache-only/no-op fallbacks. See
 ## Post-launch change: site claims (2026-11-17)
 
 Not a pipeline stage. On the owner's instruction, the live claims now match the code. `/trust` and `/pricing` no longer promise one-click deletion of everything; they say what the Settings control deletes and that account deletion is by email. `/pricing` says no payment is taken yet. The volume calculator's "Packing supplies" link pointed at a placeholder partner domain and is removed, so no page renders a partner link, and `/privacy` and `/terms` use the legal kit's no-affiliate wording, effective November 17, 2026. `npm test` is **113/113**: `test/legal-pages.test.js` adds three tests, one of which reads the page sources and fails if any page wires a partner link.
+
+## Post-launch accessibility remediation (Task D1, 2026-12-04)
+
+Not a pipeline stage. Task D1 added a repeatable Playwright + axe accessibility gate (`npm run a11y:check`) and wired it into CI after typecheck and build. The gate covers `/`, `/trust`, `/tools/carrier-check`, `/tools`, `/login`, and `/pricing` at 390×844 and 1440×900, plus client-side navigation from home to the other five routes.
+
+Remediation restored valid ordered-list semantics on `/trust`, supplied required meter values, removed accessible-name/visible-label mismatches, introduced AA-safe themed text tokens, and made keyboard focus and the skip-link target explicit. Verified results: **17 axe scans with 0 violations**, Lighthouse accessibility **1.00 on all six routes**, **115/115 Vitest tests passing**, and clean typecheck/build. The full route-selection, before/after scores, screenshot, command, and changed-file evidence is in `evidence/relocationstation.app/summary.md` in the D1 workspace (outside this repo).
 

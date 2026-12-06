@@ -23,10 +23,12 @@ const config: Config = {
           DEFAULT: 'var(--accent)',
           bright: 'var(--accent-bright)',
           ink: 'var(--accent-ink)',
+          text: 'var(--accent-text)',
         },
         copper: {
           DEFAULT: 'var(--copper)',
           tint: 'var(--copper-tint)',
+          ink: 'var(--copper-ink)',
         },
         // Themed surfaces + text
         bg: 'var(--bg)',
@@ -45,7 +47,10 @@ const config: Config = {
           faint: 'var(--text-faint)',
         },
         success: 'var(--success)',
-        warn: 'var(--warn)',
+        warn: {
+          DEFAULT: 'var(--warn)',
+          text: 'var(--warn-text)',
+        },
         danger: 'var(--danger)',
       },
       fontFamily: {

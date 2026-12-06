@@ -41,7 +41,7 @@ export function LegalList({ items }: { items: ReactNode[] }) {
   );
 }
 
-const linkClass = 'text-accent-ink underline-offset-4 hover:underline dark:text-accent';
+const linkClass = 'tap-target text-accent-text underline-offset-4 hover:underline dark:text-accent';
 
 /** mailto link to the legal contact address. */
 export function LegalEmail() {

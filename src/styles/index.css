@@ -16,8 +16,11 @@
   --navy-900: #061826;
   --accent: #14b8a6; /* VERIFIED teal — the one signal color */
   --accent-bright: #3fe0cf; /* glows, route-lines, focus ring, strokes on DARK only */
-  --accent-ink: #0e8f7e; /* teal-as-TEXT/links on light surfaces (AA-safe) */
+  --accent-ink: #0e8f7e; /* teal for icons/focus on light surfaces; not body text */
+  --accent-text: var(--success); /* nearest existing AA-safe shade on ivory */
+  --focus-ring: var(--accent-ink);
   --copper: #b7793f; /* PREMIUM / Vault only */
+  --copper-ink: var(--text-faint); /* nearest existing AA-safe text shade on ivory */
   --copper-tint: #f4e7d6;
 
   /* Light "Ivory" surfaces + text */
@@ -32,6 +35,7 @@
   --text-faint: #6e665b;
   --success: #1e7a54;
   --warn: #b0740f;
+  --warn-text: var(--text-faint); /* nearest existing AA-safe text shade on ivory */
   --danger: #c0392b;
 
   /* Elevation (navy-tinted) */
@@ -98,9 +102,13 @@
   --text-faint: #8193a8;
   --navy: #4fa3e0; /* brightens to sky-blue for legibility on ink */
   --accent: #2fd3c1;
+  --accent-text: var(--accent);
+  --copper-ink: var(--warn); /* nearest existing AA-safe amber shade on cockpit tints */
   --success: #4ade9e;
   --warn: #f0b24a;
+  --warn-text: var(--warn);
   --danger: #ff6b5e;
+  --focus-ring: var(--accent-bright);
 
   /* Dark shadows deepen; lean on the accent glow for lift */
   --e1: 0 1px 2px rgba(0, 0, 0, 0.5);
@@ -159,10 +167,10 @@
     text-decoration: none;
   }
 
-  /* Designed focus ring (:focus-visible only). Ink halo added on dark/photo via
-     the .focus-halo helper where needed so the ring clears >=3:1 on any bg. */
+  /* Designed focus ring (:focus-visible only). The token resolves to teal ink on
+     ivory and bright teal on cockpit surfaces so the ring clears 3:1. */
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 3px solid var(--accent-bright);
+    outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -192,6 +200,11 @@
   /* Prose measure for editorial pages */
   .prose-mp {
     max-width: 68ch;
+  }
+
+  .tap-target {
+    padding-block: 3px;
+    margin-block: -3px;
   }
 
   /* Skeleton shimmer (gated behind 200ms by consumers). transform-only. */

@@ -171,7 +171,7 @@ export function Pricing() {
             >
               <div className="bg-[color:var(--copper-tint)] px-8 pb-5 pt-6 dark:bg-[rgba(183,121,63,0.14)]">
                 <div className="flex items-center justify-between gap-3">
-                  <Eyebrow className="!text-copper">Project Pass</Eyebrow>
+                  <Eyebrow className="!text-copper-ink">Project Pass</Eyebrow>
                   <Badge tone="copper" icon={<ShieldCheck />}>
                     Premium
                   </Badge>
@@ -179,7 +179,7 @@ export function Pricing() {
                 <p className="mt-3 font-display text-h1 font-medium text-text">
                   $19.99–$29.99
                 </p>
-                <p className="text-body font-semibold text-copper">
+                <p className="text-body font-semibold text-copper-ink">
                   one-time — no subscription
                 </p>
               </div>
@@ -216,7 +216,7 @@ export function Pricing() {
         {/* Gated-feature previews with sample data */}
         <div className="mx-auto mt-20 max-w-4xl">
           <Reveal className="mb-8 text-center">
-            <Eyebrow className="!text-copper">Inside the Vault</Eyebrow>
+            <Eyebrow className="!text-copper-ink">Inside the Vault</Eyebrow>
             <h2 className="mt-3 font-display text-h3 font-medium text-text">
               A preview of what the Pass unlocks.
             </h2>
@@ -255,7 +255,7 @@ export function Pricing() {
             <Button to={unlockTo} variant="copper">
               {unlockLabel}
             </Button>
-            <span className="text-body-sm font-semibold text-copper">
+            <span className="text-body-sm font-semibold text-copper-ink">
               $19.99–$29.99 one-time — no subscription
             </span>
           </div>

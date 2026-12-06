@@ -198,7 +198,7 @@ export function CarrierCheck() {
               <div className="flex items-start gap-3 rounded-md border border-[color:var(--warn)]/40 bg-[color:var(--warn)]/12 p-4">
                 <CloudOff size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-[color:var(--warn)]" />
                 <div className="flex flex-col gap-1">
-                  <p className="text-body-sm font-semibold text-[color:var(--warn)]">
+                  <p className="text-body-sm font-semibold text-warn-text">
                     FMCSA source temporarily unavailable
                   </p>
                   <p className="text-body-sm text-text-muted">{staleInfo}</p>

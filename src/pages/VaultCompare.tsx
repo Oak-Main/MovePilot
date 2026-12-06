@@ -115,7 +115,7 @@ function ScenarioTable({ data }: { data: ScenarioResult }) {
                   key={s.name}
                   className={
                     'py-3 px-3 text-right text-body font-bold tabular ' +
-                    (isRec ? 'bg-accent/10 text-accent-ink dark:text-accent' : 'text-text')
+                    (isRec ? 'bg-accent/10 text-accent-text dark:text-accent' : 'text-text')
                   }
                 >
                   {usd(s.total_usd)}
@@ -214,7 +214,7 @@ export function VaultCompare() {
   return (
     <div className="container-mp py-12 md:py-20">
       <header className="flex flex-col gap-3">
-        <Eyebrow className="!text-copper">Relocation Vault</Eyebrow>
+        <Eyebrow className="!text-copper-ink">Relocation Vault</Eyebrow>
         <h1 className="flex items-center gap-2.5 font-display text-h2 font-medium text-text">
           <Scale size={28} aria-hidden="true" className="text-copper" />
           Compare your options

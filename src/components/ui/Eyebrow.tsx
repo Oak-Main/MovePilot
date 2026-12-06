@@ -12,14 +12,15 @@ interface EyebrowProps {
 }
 
 const tones = {
-  accent: 'text-accent-ink dark:text-accent',
+  accent: 'text-accent-text dark:text-accent',
   muted: 'text-text-muted',
   faint: 'text-text-faint',
 };
 
 /**
  * Eyebrow / Overline — uppercase +0.08em label ("VERIFIED CARRIER", "STEP 3 OF 8",
- * "8 WEEKS OUT"). Teal on both themes uses the AA-safe ink value on light.
+ * "8 WEEKS OUT"). Teal on cockpit surfaces; the nearest existing AA-safe ink
+ * shade on ivory surfaces.
  */
 export function Eyebrow({ children, tone = 'accent', chip, as, className }: EyebrowProps) {
   const Comp = (as ?? (chip ? 'span' : 'p')) as ElementType;

@@ -62,9 +62,9 @@ export function AuthShell({
           <div aria-hidden="true" className="mb-8 max-w-sm">
             <RouteLine className="h-24" animate />
           </div>
-          <h2 className="font-display text-h2 font-medium text-[#EAF1F7]">
+          <p className="font-display text-h2 font-medium text-[#EAF1F7]">
             Your work stays yours.
-          </h2>
+          </p>
           <p className="mt-4 text-body-lg text-[#A6B6C9]">
             No spam, ever. We never sell your info. An account just keeps your inventory, estimates,
             and move timeline in sync across devices.
@@ -245,7 +245,7 @@ export function Join() {
 
       <p className="mt-8 text-body-sm text-text-muted">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-accent-ink dark:text-accent">
+        <Link to="/login" className="tap-target font-semibold text-accent-text dark:text-accent">
           Sign in
         </Link>
       </p>
