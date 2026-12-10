@@ -9,8 +9,8 @@
 //   - per-route <title>, meta description, og:title and og:url
 //     (/tools, /pricing, /timeline, /trust, /privacy, /terms, /move/{from}_{to})
 //   - a robots meta tag when the page has none
-// The output must stay byte-identical to what the proxy served, so keep these string
-// replacements as they are.
+// Preserve the existing route copy and application markup. Owned SEO tags are
+// inserted or updated idempotently; scripts, styles, and the body are untouched.
 
 export const CANONICAL_ORIGIN = 'https://relocationstation.app';
 export const WWW_HOST = 'www.relocationstation.app';
@@ -100,21 +100,61 @@ export function metaFor(url) {
   return ROUTE_META[url.pathname.replace(/\/$/, '')] ?? null;
 }
 
+const TAGS = /<!--[\s\S]*?-->|<(script|style|title)\b(?:"[^"]*"|'[^']*'|[^"'<>])*?>[\s\S]*?<\/\1\s*>|<\/?[a-z][a-z0-9:-]*\b(?:"[^"]*"|'[^']*'|[^"'<>])*?>/gi;
+const ATTRS = /\s+([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function attr(tag, name) {
+  for (const m of tag.matchAll(ATTRS)) {
+    if (m[1].toLowerCase() === name) return m[2] ?? m[3] ?? m[4] ?? '';
+  }
+  return null;
+}
+
 export function injectHead(html, url) {
-  const canonical = `${CANONICAL_ORIGIN}${url.pathname}`;
+  // Tokenize raw-text elements as whole units, preserving scripts/styles/comments.
+  const tokens = [...html.matchAll(TAGS)];
+  const start = tokens.findIndex((m) => /^<head(?:\s|>)/i.test(m[0]));
+  if (start < 0) return html;
+  const end = tokens.findIndex((m, i) => i > start && /^<\/head\s*>/i.test(m[0]));
+  if (end < 0) return html;
+  const from = tokens[start].index + tokens[start][0].length;
+  const to = tokens[end].index;
+  const head = html.slice(from, to);
+  const headTokens = tokens.slice(start + 1, end);
+  const oldTitle = headTokens.find((m) => /^<title(?:\s|>)/i.test(m[0]))?.[0];
+  const titleHtml = oldTitle?.replace(/^<title\b(?:"[^"]*"|'[^']*'|[^"'<>])*?>/i, '').replace(/<\/title\s*>$/i, '') ?? 'MovePilot — Real math. No spam.';
   const meta = metaFor(url);
-  let out = html.replace(/<head([^>]*)>/i, (m) => `${m}\n<link rel="canonical" href="${canonical}">`);
-  if (meta) {
-    out = out
-      .replace(/<title>[^<]*<\/title>/i, `<title>${meta.title}</title>`)
-      .replace(/<meta\s+name=["']description["']\s+content=["'][^"']*["']/i, `<meta name="description" content="${meta.description}"`)
-      .replace(/<meta\s+property=["']og:title["']\s+content=["'][^"']*["']/i, `<meta property="og:title" content="${meta.title}"`)
-      .replace(/<meta\s+property=["']og:url["']\s+content=["'][^"']*["']/i, `<meta property="og:url" content="${canonical}"`);
-  }
-  if (!/<meta[^>]*name=["']robots["']/i.test(out)) {
-    out = out.replace(/<head([^>]*)>/i, (m) => `${m}\n${ROBOTS_META}`);
-  }
-  return out;
+  const canonical = escapeHtml(`${CANONICAL_ORIGIN}${url.pathname}`);
+  // Existing title text is already HTML text: preserve its character references.
+  const ogTitle = meta ? escapeHtml(meta.title) : titleHtml.replace(/[<>"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const wanted = {
+    canonical: `<link rel="canonical" href="${canonical}">`,
+    title: `<title>${meta ? escapeHtml(meta.title) : titleHtml}</title>`,
+    ...(meta ? { description: `<meta name="description" content="${escapeHtml(meta.description)}">` } : {}),
+    'og:title': `<meta property="og:title" content="${ogTitle}">`,
+    'og:url': `<meta property="og:url" content="${canonical}">`,
+  };
+  const seen = new Set();
+  let robots = false;
+  const rewritten = head.replace(TAGS, (tag) => {
+    let key;
+    if (/^<title(?:\s|>)/i.test(tag)) key = 'title';
+    else if (/^<link(?:\s|>)/i.test(tag) && (attr(tag, 'rel') || '').toLowerCase().split(/\s+/).includes('canonical')) key = 'canonical';
+    else if (/^<meta(?:\s|>)/i.test(tag)) {
+      const name = (attr(tag, 'name') || '').toLowerCase();
+      const property = (attr(tag, 'property') || '').toLowerCase();
+      if (name === 'robots') robots = true;
+      if (name === 'description' && meta) key = 'description';
+      else if (property === 'og:title' || property === 'og:url') key = property;
+    }
+    if (!key) return tag;
+    if (seen.has(key)) return '';
+    seen.add(key);
+    return wanted[key];
+  });
+  const missing = Object.entries(wanted).filter(([key]) => !seen.has(key)).map(([, tag]) => tag);
+  if (!robots) missing.push(ROBOTS_META);
+  return html.slice(0, from) + rewritten + (missing.length ? '\n' + missing.join('\n') + '\n' : '') + html.slice(to);
 }
 
 /**

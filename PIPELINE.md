@@ -5,7 +5,7 @@
 
 **Current stage:** Stage 5 — Verify + Deploy complete
 **Blocking gate:** None
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-10
 
 | Stage | Owner | Gate | Status | Artifact |
 |-------|-------|------|--------|----------|
@@ -50,4 +50,28 @@ Not a pipeline stage. On the owner's instruction, the live claims now match the 
 Not a pipeline stage. Task D1 added a repeatable Playwright + axe accessibility gate (`npm run a11y:check`) and wired it into CI after typecheck and build. The gate covers `/`, `/trust`, `/tools/carrier-check`, `/tools`, `/login`, and `/pricing` at 390×844 and 1440×900, plus client-side navigation from home to the other five routes.
 
 Remediation restored valid ordered-list semantics on `/trust`, supplied required meter values, removed accessible-name/visible-label mismatches, introduced AA-safe themed text tokens, and made keyboard focus and the skip-link target explicit. Verified results: **17 axe scans with 0 violations**, Lighthouse accessibility **1.00 on all six routes**, **115/115 Vitest tests passing**, and clean typecheck/build. The full route-selection, before/after scores, screenshot, command, and changed-file evidence is in `evidence/relocationstation.app/summary.md` in the D1 workspace (outside this repo).
+
+## Post-launch SEO response correction (2026-12-10)
+
+PR #18 ported the existing SEO layer to Pages but did not insert OG tags absent
+from the real shell. The correction makes owned metadata idempotent, inserts
+`og:title` and `og:url` on both mapped and default routes, preserves existing
+robots directives and application markup, and repairs preflight/redirect CORS.
+Navigation redirect codes and path/query preservation remain unchanged.
+
+The correction adds shell/middleware regression tests and a real workerd HTTP
+compression test. Release validation includes the full Vitest suite, typecheck,
+build, the existing accessibility gate, and raw public/Pages HTML comparison.
+The latter checks one canonical and complete descriptions, both OG fields,
+identity/gzip/Brotli output, public analytics, static resources, and host redirects.
+Calculator, design, analytics configuration, and hosting settings are outside this
+correction. Deployment completion is recorded only after the public domain serves
+the verified revision and expected responses.
+
+Local validation of this correction: **181/181 Vitest tests across 19 files**,
+including six real workerd compression cases, plus clean typecheck/build. Built
+assets remain `index-jRg6-SPr.js` and `index-CEA0JQVQ.css`. Both public custom
+domains were verified active on Pages, with no Worker bindings or zone Worker
+routes; the legacy proxy is not part of this release. Hosted accessibility and
+preview/production response checks remain required release evidence.
 

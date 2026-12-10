@@ -168,14 +168,40 @@ All endpoints are Cloudflare Pages Functions under `/api/*` (Workers runtime). F
 ## Public domain deployment
 
 The full Cloudflare-native application is published at
-[`https://relocationstation.app`](https://relocationstation.app) through the
-Cloudflare Worker in [`cloudflare/`](cloudflare/). Cloudflare manages the apex
-and `www` DNS records and TLS certificates; `www` redirects permanently to the
-apex. The edge also supplies SPA fallback for direct client-side route visits.
+[`https://relocationstation.app`](https://relocationstation.app) directly from the
+Cloudflare Pages project `movepilot`. Both the apex and `www` Pages custom domains
+are active; `www` redirects permanently to the apex. Pages supplies the Vite
+frontend, SPA fallback, and Functions API. Production D1, KV, and Queue bindings
+power the documented API; the separate companion Worker owns the Queue consumer
+and cron schedules.
 
-The upstream `movepilot.pages.dev` deployment includes the Vite frontend and
-Pages Functions. Production D1, KV, and Queue bindings power the documented API;
-the separate companion Worker owns the Queue consumer and cron schedules.
+The old proxy source in [`cloudflare/`](cloudflare/) is retained for history. The
+December 10 routing check found no Worker custom-domain bindings or zone Worker
+routes for either host. A Pages release does not require redeploying that proxy
+or changing DNS, domain bindings, or analytics settings.
+
+### Server-side SEO response contract
+
+Pages middleware calls `functions/lib/seo.js` for successful GET HTML responses.
+The injector updates or inserts one canonical, title, `og:title`, and `og:url`,
+and supplies the existing descriptions for the mapped public routes. Pages without
+route-specific copy keep the shell's title and description while receiving their
+own canonical and OG URL. Both metadata URLs use the HTTPS apex plus pathname;
+queries are omitted and the existing trailing-slash behavior is preserved.
+
+The transformation is idempotent and preserves existing robots directives,
+scripts, styles, comments, the application body, and analytics. CORS preflights
+are answered before host redirects; ordinary redirects keep their 301/308 codes
+and path/query, with the existing CORS headers. APIs should be called on the
+canonical HTTPS host directly.
+
+`test/seo-contract.test.js` and `test/middleware-contract.test.js` cover the real
+shell, duplicate/missing tags, default routes, quoted attributes, response
+boundaries, CORS, and redirects. `test/seo-runtime.test.js` verifies identity,
+gzip, and Brotli responses fetched from a loopback HTTP origin through workerd.
+It exercises runtime decoding rather than treating compressed bytes in a Node
+Response as equivalent to a Workers fetch response. No extra decompressor or
+blanket encoded-response bypass is used.
 
 ## Legal pages
 
@@ -190,10 +216,9 @@ entity, postal address, contact email, governing law, effective date).
   only what the code and the live site did on the effective date. When that behaviour
   changes (a payment processor, an email or SMS provider, account deletion in the app, a
   new analytics tool), change the matching sentence and move `effectiveDate`.
-- The per-route `<title>` and description live in the edge Worker
-  (`cloudflare/src/worker.js`, `ROUTE_META`). That Worker is deployed by hand
-  (`npx wrangler deploy --config cloudflare/wrangler.jsonc`); the pages themselves ship
-  with the Pages build.
+- The per-route `<title>` and description are supplied by Pages middleware
+  (`functions/lib/seo.js`, `ROUTE_META`). Public-response verification checks the
+  Pages serving path, including the public zone's analytics and host redirects.
 - `test/legal-pages.test.js` renders both routes through the real route table and fails
   if either falls through to the 404 view or loses the entity, address, email or
   governing law.
