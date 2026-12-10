@@ -4,13 +4,21 @@
 //   2. Error-to-JSON wrapper — any thrown value from a handler becomes the §5
 //      error envelope instead of a bare 500 HTML page.
 //   3. CORS headers are attached to every response.
+//   4. relocationstation.app canonicalisation and SEO <head> injection
+//      (see functions/lib/seo.js): http -> https 301, www -> apex 308, and
+//      canonical / per-route title+description+OG / robots meta on HTML pages.
 // (JSON *body* parsing is done per-handler via readJson(); this guard only ensures a
 // non-GET/DELETE request that declares a body uses application/json.)
 
 import { CORS_HEADERS, errorResponse } from './lib/respond.js';
+import { canonicalRedirect, withSeoHead } from './lib/seo.js';
 
 export async function onRequest(context) {
   const { request, next } = context;
+
+  // 4a. Host / protocol canonicalisation (relocationstation.app hosts only).
+  const redirect = canonicalRedirect(new URL(request.url));
+  if (redirect) return redirect;
 
   // 1. CORS preflight.
   if (request.method === 'OPTIONS') {
@@ -23,6 +31,9 @@ export async function onRequest(context) {
   } catch (e) {
     response = errorResponse(e);
   }
+
+  // 4b. SEO head on HTML pages (no-op for API / assets).
+  response = await withSeoHead(request, response);
 
   // 3. Ensure CORS headers on every response (clone to a mutable headers set).
   const headers = new Headers(response.headers);
