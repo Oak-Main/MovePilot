@@ -1,10 +1,10 @@
 // functions/_middleware.js
 // Pages Functions middleware (runs before every /functions route):
 //   1. CORS preflight — answer OPTIONS directly with the CORS headers.
-//   2. Error-to-JSON wrapper — any thrown value from a handler becomes the §5
-//      error envelope instead of a bare 500 HTML page.
-//   3. CORS headers are attached to every response.
-//   4. relocationstation.app canonicalisation and SEO <head> injection
+//   2. relocationstation.app host/protocol redirects, with CORS.
+//   3. Error-to-JSON wrapper covers handler and HTML-rewrite errors.
+//   4. CORS headers are attached to every response.
+//   5. relocationstation.app canonicalisation and SEO <head> injection
 //      (see functions/lib/seo.js): http -> https 301, www -> apex 308, and
 //      canonical / per-route title+description+OG / robots meta on HTML pages.
 // (JSON *body* parsing is done per-handler via readJson(); this guard only ensures a
@@ -13,36 +13,35 @@
 import { CORS_HEADERS, errorResponse } from './lib/respond.js';
 import { canonicalRedirect, withSeoHead } from './lib/seo.js';
 
-export async function onRequest(context) {
-  const { request, next } = context;
-
-  // 4a. Host / protocol canonicalisation (relocationstation.app hosts only).
-  const redirect = canonicalRedirect(new URL(request.url));
-  if (redirect) return redirect;
-
-  // 1. CORS preflight.
-  if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: CORS_HEADERS });
-  }
-
-  let response;
-  try {
-    response = await next();
-  } catch (e) {
-    response = errorResponse(e);
-  }
-
-  // 4b. SEO head on HTML pages (no-op for API / assets).
-  response = await withSeoHead(request, response);
-
-  // 3. Ensure CORS headers on every response (clone to a mutable headers set).
+function withCors(response) {
   const headers = new Headers(response.headers);
-  for (const [k, v] of Object.entries(CORS_HEADERS)) headers.set(k, v);
+  for (const [key, value] of Object.entries(CORS_HEADERS)) headers.set(key, value);
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
     headers,
   });
+}
+
+export async function onRequest(context) {
+  const { request, next } = context;
+
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+
+  const redirect = canonicalRedirect(new URL(request.url));
+  if (redirect) return withCors(redirect);
+
+  let response;
+  try {
+    response = await next();
+    response = await withSeoHead(request, response);
+  } catch (e) {
+    response = errorResponse(e);
+  }
+
+  return withCors(response);
 }
 
 /**
