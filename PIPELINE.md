@@ -68,10 +68,14 @@ Calculator, design, analytics configuration, and hosting settings are outside th
 correction. Deployment completion is recorded only after the public domain serves
 the verified revision and expected responses.
 
-Local validation of this correction: **181/181 Vitest tests across 19 files**,
+Local validation of this correction: **182/182 Vitest tests across 19 files**,
 including six real workerd compression cases, plus clean typecheck/build. Built
 assets remain `index-jRg6-SPr.js` and `index-CEA0JQVQ.css`. Both public custom
 domains were verified active on Pages, with no Worker bindings or zone Worker
-routes; the legacy proxy is not part of this release. Hosted accessibility and
-preview/production response checks remain required release evidence.
+routes; the legacy proxy is not part of this release. The initial candidate also
+passed all 17 hosted accessibility scans with zero violations. Security review
+then added a duplicate-token boundary regression and broadened script-preservation
+assertions for uppercase tags and closing-tag whitespace. The final candidate
+must pass hosted checks and preview/production response verification before the
+release is complete.
 

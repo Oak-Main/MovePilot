@@ -190,7 +190,9 @@ own canonical and OG URL. Both metadata URLs use the HTTPS apex plus pathname;
 queries are omitted and the existing trailing-slash behavior is preserved.
 
 The transformation is idempotent and preserves existing robots directives,
-scripts, styles, comments, the application body, and analytics. CORS preflights
+scripts, styles, comments, the application body, and analytics. Duplicate owned
+tags leave a separator so their removal cannot join surrounding HTML tokens.
+CORS preflights
 are answered before host redirects; ordinary redirects keep their 301/308 codes
 and path/query, with the existing CORS headers. APIs should be called on the
 canonical HTTPS host directly.

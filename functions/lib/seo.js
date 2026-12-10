@@ -136,7 +136,13 @@ export function injectHead(html, url) {
   };
   const seen = new Set();
   let robots = false;
-  const rewritten = head.replace(TAGS, (tag) => {
+  const pieces = [];
+  let cursor = 0;
+  for (const token of headTokens) {
+    const tag = token[0];
+    const offset = token.index - from;
+    pieces.push(head.slice(cursor, offset));
+    cursor = offset + tag.length;
     let key;
     if (/^<title(?:\s|>)/i.test(tag)) key = 'title';
     else if (/^<link(?:\s|>)/i.test(tag) && (attr(tag, 'rel') || '').toLowerCase().split(/\s+/).includes('canonical')) key = 'canonical';
@@ -147,11 +153,17 @@ export function injectHead(html, url) {
       if (name === 'description' && meta) key = 'description';
       else if (property === 'og:title' || property === 'og:url') key = property;
     }
-    if (!key) return tag;
-    if (seen.has(key)) return '';
-    seen.add(key);
-    return wanted[key];
-  });
+    if (!key) pieces.push(tag);
+    // Leave a separator so removing a duplicate cannot join surrounding text
+    // into a new HTML token. This edits owned metadata, not arbitrary HTML.
+    else if (seen.has(key)) pieces.push('\n');
+    else {
+      seen.add(key);
+      pieces.push(wanted[key]);
+    }
+  }
+  pieces.push(head.slice(cursor));
+  const rewritten = pieces.join('');
   const missing = Object.entries(wanted).filter(([key]) => !seen.has(key)).map(([, tag]) => tag);
   if (!robots) missing.push(ROBOTS_META);
   return html.slice(0, from) + rewritten + (missing.length ? '\n' + missing.join('\n') + '\n' : '') + html.slice(to);

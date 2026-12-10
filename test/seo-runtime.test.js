@@ -159,7 +159,7 @@ describe('SEO middleware with real compressed HTTP responses in workerd', () => 
         expect(html.match(/<meta property="og:title"/g)).toHaveLength(1);
         expect(html.match(/<meta property="og:url"/g)).toHaveLength(1);
         expect(html.match(/<body\b[\s\S]*<\/body>/i)?.[0]).toBe(shell.match(/<body\b[\s\S]*<\/body>/i)?.[0]);
-        expect(html.match(/<script\b[\s\S]*?<\/script>/gi)).toEqual(shell.match(/<script\b[\s\S]*?<\/script>/gi));
+        expect(html.match(/<script\b[\s\S]*?<\/script\s*>/gi)).toEqual(shell.match(/<script\b[\s\S]*?<\/script\s*>/gi));
       });
     }
   }

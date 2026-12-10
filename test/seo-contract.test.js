@@ -87,16 +87,24 @@ describe('SEO head repair and preservation', () => {
     const output = rewrite(fixture, '/tools');
     assert.deepEqual(values(output, 'meta', 'name', 'robots', 'content'), ['noindex,nofollow']);
   });
+  it('does not create a new HTML token when removing duplicate metadata', () => {
+    const fixture = '<html><head><meta property="og:title" content="first"><scr<meta property="og:title" content="duplicate">ipt data-joined="true"></head><body>same</body></html>';
+    const output = rewrite(fixture, '/tools');
+    assert.ok(output.includes('<scr\nipt data-joined="true">'));
+    assert.ok(!output.includes('<script data-joined="true">'));
+    assert.equal(rewrite(output, '/tools'), output);
+  });
   it('preserves body, theme, analytics, styles and comments including markup-like script strings', () => {
     const sentinel = `<!-- <meta property="og:title" content="comment"> -->
 <script data-analytics="keep">const template = '<meta name="description" content="script"><title>script</title></head>';</script>
+<SCRIPT data-analytics="uppercase">const preserved = true;</SCRIPT >
 <style>body:before { content: '<meta property="og:url" content="style">'; }</style>
 <link rel="stylesheet" href="/assets/unchanged.css">
 <script type="module" crossorigin src="/assets/unchanged.js"></script>`;
     const fixture = SHELL.replace('<head>', '<head>' + sentinel);
     const output = rewrite(fixture, '/trust');
     assert.equal(output.slice(output.indexOf('<body>')), fixture.slice(fixture.indexOf('<body>')));
-    for (const pattern of [/<!--[\s\S]*?-->/g, /<script\b[\s\S]*?<\/script>/g, /<style\b[\s\S]*?<\/style>/g]) {
+    for (const pattern of [/<!--[\s\S]*?-->/g, /<script\b[\s\S]*?<\/script\s*>/gi, /<style\b[\s\S]*?<\/style\s*>/gi]) {
       assert.deepEqual(output.match(pattern), fixture.match(pattern));
     }
     assert.ok(output.includes('<link rel="stylesheet" href="/assets/unchanged.css">'));
