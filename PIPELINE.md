@@ -49,7 +49,7 @@ Not a pipeline stage. On the owner's instruction, the live claims now match the 
 
 Not a pipeline stage. Task D1 added a repeatable Playwright + axe accessibility gate (`npm run a11y:check`) and wired it into CI after typecheck and build. The gate covers `/`, `/trust`, `/tools/carrier-check`, `/tools`, `/login`, and `/pricing` at 390×844 and 1440×900, plus client-side navigation from home to the other five routes.
 
-Remediation restored valid ordered-list semantics on `/trust`, supplied required meter values, removed accessible-name/visible-label mismatches, introduced AA-safe themed text tokens, and made keyboard focus and the skip-link target explicit. Verified results: **17 axe scans with 0 violations**, Lighthouse accessibility **1.00 on all six routes**, **115/115 Vitest tests passing**, and clean typecheck/build. The full route-selection, before/after scores, screenshot, command, and changed-file evidence is in `evidence/relocationstation.app/summary.md` in the D1 workspace (outside this repo).
+Remediation restored valid ordered-list semantics on `/trust`, supplied required meter values, removed accessible-name/visible-label mismatches, introduced AA-safe themed text tokens, and made keyboard focus and the skip-link target explicit. Historical D1 results, before the SEO correction below: **17 axe scans with 0 violations**, Lighthouse accessibility **1.00 on all six routes**, **115/115 Vitest tests passing**, and clean typecheck/build. The full route-selection, before/after scores, screenshot, command, and changed-file evidence is in `evidence/relocationstation.app/summary.md` in the D1 workspace (outside this repo).
 
 ## Post-launch SEO response correction (2026-12-10)
 
@@ -68,14 +68,20 @@ Calculator, design, analytics configuration, and hosting settings are outside th
 correction. Deployment completion is recorded only after the public domain serves
 the verified revision and expected responses.
 
-Local validation of this correction: **182/182 Vitest tests across 19 files**,
+Local validation of this correction: **183/183 Vitest tests across 19 files**,
 including six real workerd compression cases, plus clean typecheck/build. Built
 assets remain `index-jRg6-SPr.js` and `index-CEA0JQVQ.css`. Both public custom
 domains were verified active on Pages, with no Worker bindings or zone Worker
 routes; the legacy proxy is not part of this release. The initial candidate also
 passed all 17 hosted accessibility scans with zero violations. Security review
-then added a duplicate-token boundary regression and broadened script-preservation
-assertions for uppercase tags and closing-tag whitespace. The final candidate
+then added duplicate-token boundary and inert-template regressions and broadened
+script-preservation assertions for uppercase tags and tolerated closing tags. The final candidate
 must pass hosted checks and preview/production response verification before the
 release is complete.
+
+Pre-release Pages rollback target: deployment
+`08651cc3-b3ae-4db1-a5ea-9a118452e467`, immutable URL
+`https://08651cc3.movepilot.pages.dev`, source commit
+`a7f5a65b4f5f50ad58149743630d41c4e8a14179`. The December 10, 2026
+Cloudflare project read confirmed it as the canonical production deployment.
 

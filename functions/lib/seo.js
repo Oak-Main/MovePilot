@@ -100,7 +100,7 @@ export function metaFor(url) {
   return ROUTE_META[url.pathname.replace(/\/$/, '')] ?? null;
 }
 
-const TAGS = /<!--[\s\S]*?-->|<(script|style|title)\b(?:"[^"]*"|'[^']*'|[^"'<>])*?>[\s\S]*?<\/\1\s*>|<\/?[a-z][a-z0-9:-]*\b(?:"[^"]*"|'[^']*'|[^"'<>])*?>/gi;
+const TAGS = /<!--[\s\S]*?-->|<(script|style|title)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^"'<>])*?>[\s\S]*?<\/\1(?=[\s/>])[^>]*>|<\/?[a-z][a-z0-9:-]*\b(?:"[^"]*"|'[^']*'|[^"'<>])*?>/gi;
 const ATTRS = /\s+([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function attr(tag, name) {
@@ -112,7 +112,12 @@ function attr(tag, name) {
 
 export function injectHead(html, url) {
   // Tokenize raw-text elements as whole units, preserving scripts/styles/comments.
-  const tokens = [...html.matchAll(TAGS)];
+  let templateDepth = 0;
+  const tokens = [...html.matchAll(TAGS)].filter(([tag]) => {
+    if (/^<template(?=[\s/>])/i.test(tag)) { templateDepth++; return false; }
+    if (/^<\/template(?=[\s/>])/i.test(tag)) { templateDepth = Math.max(0, templateDepth - 1); return false; }
+    return templateDepth === 0;
+  });
   const start = tokens.findIndex((m) => /^<head(?:\s|>)/i.test(m[0]));
   if (start < 0) return html;
   const end = tokens.findIndex((m, i) => i > start && /^<\/head\s*>/i.test(m[0]));
@@ -122,7 +127,7 @@ export function injectHead(html, url) {
   const head = html.slice(from, to);
   const headTokens = tokens.slice(start + 1, end);
   const oldTitle = headTokens.find((m) => /^<title(?:\s|>)/i.test(m[0]))?.[0];
-  const titleHtml = oldTitle?.replace(/^<title\b(?:"[^"]*"|'[^']*'|[^"'<>])*?>/i, '').replace(/<\/title\s*>$/i, '') ?? 'MovePilot — Real math. No spam.';
+  const titleHtml = oldTitle?.replace(/^<title\b(?:"[^"]*"|'[^']*'|[^"'<>])*?>/i, '').replace(/<\/title\b[^>]*>$/i, '') ?? 'MovePilot — Real math. No spam.';
   const meta = metaFor(url);
   const canonical = escapeHtml(`${CANONICAL_ORIGIN}${url.pathname}`);
   // Existing title text is already HTML text: preserve its character references.

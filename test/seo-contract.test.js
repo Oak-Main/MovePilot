@@ -94,17 +94,27 @@ describe('SEO head repair and preservation', () => {
     assert.ok(!output.includes('<script data-joined="true">'));
     assert.equal(rewrite(output, '/tools'), output);
   });
+  it('preserves nested inert templates without taking their metadata as document metadata', () => {
+    const template = '<template id="keep"><title>Template title</title><meta property="og:title" content="Template OG"><template><meta name="robots" content="noindex"></template><link rel="canonical" href="https://template.example/"></template>';
+    const fixture = SHELL.replace('<head>', '<head>' + template);
+    for (const [path, title, description] of [['/tools/volume', DEFAULT_TITLE, DEFAULT_DESCRIPTION], ROUTES[0]]) {
+      const output = rewrite(fixture, path);
+      assert.ok(output.includes(template));
+      contract(output.replace(template, ''), path, title, description);
+      assert.equal(rewrite(output, path), output);
+    }
+  });
   it('preserves body, theme, analytics, styles and comments including markup-like script strings', () => {
     const sentinel = `<!-- <meta property="og:title" content="comment"> -->
 <script data-analytics="keep">const template = '<meta name="description" content="script"><title>script</title></head>';</script>
-<SCRIPT data-analytics="uppercase">const preserved = true;</SCRIPT >
+<SCRIPT data-analytics="uppercase">const preserved = '<meta property="og:title" content="script">';</SCRIPT data-unused>
 <style>body:before { content: '<meta property="og:url" content="style">'; }</style>
 <link rel="stylesheet" href="/assets/unchanged.css">
 <script type="module" crossorigin src="/assets/unchanged.js"></script>`;
     const fixture = SHELL.replace('<head>', '<head>' + sentinel);
     const output = rewrite(fixture, '/trust');
     assert.equal(output.slice(output.indexOf('<body>')), fixture.slice(fixture.indexOf('<body>')));
-    for (const pattern of [/<!--[\s\S]*?-->/g, /<script\b[\s\S]*?<\/script\s*>/gi, /<style\b[\s\S]*?<\/style\s*>/gi]) {
+    for (const pattern of [/<!--[\s\S]*?-->/g, /<script\b[\s\S]*?<\/script(?=[\s/>])[^>]*>/gi, /<style\b[\s\S]*?<\/style(?=[\s/>])[^>]*>/gi]) {
       assert.deepEqual(output.match(pattern), fixture.match(pattern));
     }
     assert.ok(output.includes('<link rel="stylesheet" href="/assets/unchanged.css">'));

@@ -63,7 +63,10 @@ describe('middleware preflights and canonical redirects', () => {
     const body = new ReadableStream({ start(controller) { controller.error(new Error('fixture read failure')); } });
     const response = await onRequest({ request: new Request('https://relocationstation.app/tools'), next: async () => new Response(body, { headers: { 'content-type': 'text/html' } }) });
     assert.equal(response.status, 500);
-    assert.deepEqual(await response.json(), { ok: false, error: { code: 'INTERNAL', message: 'fixture read failure' } });
+    // Preserve the shared error envelope; message policy belongs to respond.js.
+    const bodyJson = await response.json();
+    assert.equal(bodyJson.ok, false);
+    assert.equal(bodyJson.error.code, 'INTERNAL');
     assertCors(response);
   });
 });

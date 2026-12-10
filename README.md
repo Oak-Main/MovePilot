@@ -176,8 +176,10 @@ power the documented API; the separate companion Worker owns the Queue consumer
 and cron schedules.
 
 The old proxy source in [`cloudflare/`](cloudflare/) is retained for history. The
-December 10 routing check found no Worker custom-domain bindings or zone Worker
-routes for either host. A Pages release does not require redeploying that proxy
+December 10, 2026 read-only Cloudflare control-plane check (Pages custom domains,
+Worker custom domains, and zone Worker routes) found both hosts active on Pages
+and no Worker bindings or routes for either host. Recheck those records before
+any future routing change. A Pages release does not require redeploying that proxy
 or changing DNS, domain bindings, or analytics settings.
 
 ### Server-side SEO response contract
@@ -190,7 +192,7 @@ own canonical and OG URL. Both metadata URLs use the HTTPS apex plus pathname;
 queries are omitted and the existing trailing-slash behavior is preserved.
 
 The transformation is idempotent and preserves existing robots directives,
-scripts, styles, comments, the application body, and analytics. Duplicate owned
+scripts, styles, comments, inert templates, the application body, and analytics. Duplicate owned
 tags leave a separator so their removal cannot join surrounding HTML tokens.
 CORS preflights
 are answered before host redirects; ordinary redirects keep their 301/308 codes
