@@ -1,0 +1,222 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight, ExternalLink, ShieldCheck } from 'lucide-react';
+import { Card } from '@/components/ui/Card';
+import { Eyebrow } from '@/components/ui/Eyebrow';
+import { cn } from '@/lib/cn';
+import { AEO_LAST_UPDATED, FMCSA_KEY_FACTS, type KeyFactItem } from '@/lib/seo-jsonld';
+
+export function AeoFreshnessStamp({
+  note = 'Verified against FMCSA 49 CFR Part 375 and SAFER public carrier records.',
+  onDark = false,
+  className,
+}: {
+  note?: string;
+  onDark?: boolean;
+  className?: string;
+}) {
+  return (
+    <p
+      className={cn(
+        'text-caption font-medium',
+        onDark ? 'text-[#A6B6C9]' : 'text-text-muted',
+        className,
+      )}
+    >
+      <time dateTime={AEO_LAST_UPDATED}>Last updated: {AEO_LAST_UPDATED}</time> · {note}
+    </p>
+  );
+}
+
+export function AeoKeyFactsAside({
+  facts = FMCSA_KEY_FACTS,
+  onDark = false,
+  className,
+}: {
+  facts?: readonly KeyFactItem[];
+  onDark?: boolean;
+  className?: string;
+}) {
+  return (
+    <aside
+      aria-label="Key facts"
+      className={cn(
+        'aeo-key-facts rounded-lg border p-4 sm:p-5',
+        onDark
+          ? 'border-white/15 bg-white/[0.04] text-[#EAF1F7]'
+          : 'border-[color:var(--border)] bg-surface text-text',
+        className,
+      )}
+    >
+      <p
+        className={cn(
+          'text-caption font-semibold uppercase tracking-[0.08em]',
+          onDark ? 'text-[#2FD3C1]' : 'text-accent-text',
+        )}
+      >
+        Key facts &amp; primary federal sources
+      </p>
+      <ul className="mt-3 space-y-2.5 text-body-sm">
+        {facts.map((fact) => (
+          <li key={fact.id} className={cn(onDark ? 'text-[#A6B6C9]' : 'text-text-muted')}>
+            {fact.claim}{' '}
+            <a
+              href={fact.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                'inline-flex items-center gap-1 font-semibold underline underline-offset-4',
+                onDark ? 'text-[#2FD3C1] hover:text-[#EAF1F7]' : 'text-accent-text hover:text-text',
+              )}
+            >
+              {fact.sourceLabel}
+              <ExternalLink size={13} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
+export function AeoCredibilityRecap({
+  className,
+}: {
+  className?: string;
+}) {
+  return (
+    <aside
+      aria-label="Verification and methodology summary"
+      className={cn(
+        'aeo-credibility-recap rounded-lg border border-[color:var(--border)] bg-surface p-5 sm:p-6',
+        className,
+      )}
+    >
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent-ink dark:text-accent"
+        >
+          <ShieldCheck size={18} />
+        </span>
+        <div className="min-w-0">
+          <p className="text-caption font-semibold uppercase tracking-[0.08em] text-accent-text">
+            Verification &amp; methodology recap
+          </p>
+          <p className="mt-1.5 text-body-sm text-text-muted">
+            MovePilot (relocationstation.app), operated by Oak and Main Developers LLC, computes
+            every public moving estimate using fixed server-side constants (7.0 lb/cu ft household
+            goods density, 0.0283168 m³/cu ft, 1.2× road circuity, 10 MPG, and $3.50/gal fuel) and
+            verifies interstate carriers directly against federal{' '}
+            <a
+              href="https://safer.fmcsa.dot.gov/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-accent-text underline underline-offset-4"
+            >
+              FMCSA SAFER
+            </a>{' '}
+            and{' '}
+            <a
+              href="https://www.fmcsa.dot.gov/protect-your-move"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-accent-text underline underline-offset-4"
+            >
+              49 CFR Part 375
+            </a>{' '}
+            rules. Public tools collect zero phone numbers, zero email addresses, and never sell
+            leads.
+          </p>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+export function WhenToUseMovePilotSection({
+  showGuideLink = true,
+  className,
+}: {
+  showGuideLink?: boolean;
+  className?: string;
+}) {
+  return (
+    <section
+      id="when-to-use-movepilot"
+      className={cn('border-t border-[color:var(--border)] py-16 md:py-20', className)}
+    >
+      <div className="container-mp">
+        <div className="max-w-3xl">
+          <Eyebrow>Decision guide</Eyebrow>
+          <h2 className="mt-3 font-display text-h2 font-medium text-text">
+            When to use MovePilot vs. an in-home FMCSA carrier survey
+          </h2>
+          <p className="mt-4 text-body-lg text-text-muted">
+            MovePilot (relocationstation.app) gives households deterministic cubic-foot volume,
+            shipping weight, driving fuel math, and live federal FMCSA SAFER USDOT carrier
+            verification before sharing contact information with any mover. Use MovePilot to
+            establish an independent baseline and audit carrier authority without phone-gate lead
+            resale, then require a physical or virtual visual survey from an FMCSA-authorized
+            interstate motor carrier before signing a binding Bill of Lading under 49 CFR Part 375.
+          </p>
+        </div>
+
+        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <Card padding="lg" className="h-full">
+            <h3 className="font-sans text-h5 font-semibold text-text">
+              Use MovePilot (relocationstation.app) if...
+            </h3>
+            <ul className="mt-3 space-y-2 text-body-sm text-text-muted">
+              <li>
+                You want exact cubic volume, 7.0 lb/cu ft shipping weight, and interstate cost
+                bands without handing your phone number to lead-broker call centers.
+              </li>
+              <li>
+                You need to verify a mover&apos;s active USDOT/MC Household Goods authority,
+                $750,000 minimum BIPD insurance filing, and crash history in federal FMCSA SAFER
+                records.
+              </li>
+              <li>
+                You want to compare DIY truck, container, and full-service math or flag density
+                anomalies across written quotes before speaking with dispatchers.
+              </li>
+            </ul>
+          </Card>
+
+          <Card padding="lg" className="h-full">
+            <h3 className="font-sans text-h5 font-semibold text-text">
+              Require an in-home or virtual visual survey from an FMCSA-authorized carrier before
+              signing an interstate Bill of Lading if...
+            </h3>
+            <ul className="mt-3 space-y-2 text-body-sm text-text-muted">
+              <li>
+                You are finalizing a binding or binding-not-to-exceed interstate contract subject to
+                49 CFR Part 375 written inventory and tariff disclosure rules.
+              </li>
+              <li>
+                Your move involves multi-bedroom inventories, pianos, crated artwork, long-carry
+                stairs, elevator reservations, or tractor-trailer shuttle restrictions.
+              </li>
+              <li>
+                You are within 50 miles of the mover&apos;s location and want to preserve your
+                statutory right to an on-site physical survey rather than waiving it in writing.
+              </li>
+            </ul>
+          </Card>
+        </div>
+
+        {showGuideLink && (
+          <div className="mt-6">
+            <Link
+              to="/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math"
+              className="tap-target inline-flex items-center gap-1.5 text-body-sm font-semibold text-accent-text underline underline-offset-4 hover:text-text"
+            >
+              Read the full comparison: MovePilot vs. Moving Lead Brokers &amp; 49 CFR Part 375
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

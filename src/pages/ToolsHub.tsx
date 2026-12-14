@@ -3,6 +3,11 @@ import { Boxes, Scale, Route as RouteIcon, ShieldCheck, ArrowRight, type LucideI
 import { Card } from '@/components/ui/Card';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { RouteLine } from '@/components/ui/RouteLine';
+import {
+  AeoCredibilityRecap,
+  AeoFreshnessStamp,
+  AeoKeyFactsAside,
+} from '@/components/AeoBlocks';
 
 /**
  * /tools — the Calculators Hub (§3.2). A switchboard of the four instruments as
@@ -54,7 +59,7 @@ function ToolCard({ tool }: { tool: ToolDef }) {
       className="group relative block rounded-lg"
     >
       <Card
-        as="article"
+        as="div"
         interactive
         padding="lg"
         className="relative h-full overflow-hidden group-focus-visible:shadow-glow-accent"
@@ -84,27 +89,48 @@ function ToolCard({ tool }: { tool: ToolDef }) {
 
 export function ToolsHub() {
   return (
-    <div className="container-mp py-16 md:py-24">
-      <header className="mx-auto flex max-w-prose flex-col items-start gap-4">
+    <article id="moving-calculators" className="container-mp py-16 md:py-24">
+      <header className="mx-auto flex max-w-4xl flex-col items-start gap-4">
         <Eyebrow chip>Instrument panel</Eyebrow>
         <h1 className="font-display text-h1 font-medium text-text">
           Four calculators. Real math, no phone calls.
         </h1>
-        <p className="text-body-lg text-text-muted">
-          Each tool runs on live federal data and your own inputs — inputs on the left, a live
-          readout on the right. Nothing is a lead form. Pick an instrument to begin.
+        <AeoFreshnessStamp note="Deterministic server-side moving calculators and live federal FMCSA SAFER lookup." />
+        <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
+          MovePilot (relocationstation.app) provides four public moving calculators—Inventory to
+          Volume, Dimensional Weight, Distance and Fuel, and FMCSA Carrier Check—so households
+          compute exact cubic feet, billable weight, lane fuel cost, and federal USDOT/MC carrier
+          authority with zero phone gates, zero email capture, and zero lead-broker resale.
         </p>
+        <AeoKeyFactsAside className="w-full" />
       </header>
 
-      <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <section
+        id="calculator-directory"
+        data-aeo-interactive="true"
+        className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2"
+      >
         {TOOLS.map((t) => (
           <ToolCard key={t.to} tool={t} />
         ))}
+      </section>
+
+      <div className="mt-12 flex flex-col gap-4">
+        <p className="text-body-sm text-text-muted">
+          Comparing calculators against moving quote marketplaces?{' '}
+          <Link
+            to="/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math"
+            className="font-semibold text-accent-text underline underline-offset-4 hover:text-text"
+          >
+            Read MovePilot vs. Moving Lead Brokers (49 CFR Part 375 audit)
+          </Link>
+        </p>
+        <AeoCredibilityRecap className="max-w-4xl" />
       </div>
 
       <div aria-hidden="true" className="mt-16 opacity-40">
         <RouteLine className="h-16" variant="dashed" />
       </div>
-    </div>
+    </article>
   );
 }

@@ -8,6 +8,12 @@ import { SegmentedControl, type SegmentOption } from '@/components/ui/SegmentedC
 import { Badge } from '@/components/ui/Badge';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Button } from '@/components/ui/Button';
+import {
+  AeoCredibilityRecap,
+  AeoFreshnessStamp,
+  AeoKeyFactsAside,
+} from '@/components/AeoBlocks';
+import { AeoAttributionPoll } from '@/components/AeoAttributionPoll';
 
 /**
  * /tools/weight — Dimensional weight (§3.3). Left: L/W/H inputs + a divisor selector
@@ -123,20 +129,27 @@ export function Weight() {
   };
 
   return (
-    <div className="container-mp py-12 md:py-20">
-      <header className="flex flex-col gap-3">
+    <article id="dimensional-weight-calculator" className="container-mp py-12 md:py-20">
+      <header className="flex flex-col gap-4">
         <Eyebrow>Dimensional weight</Eyebrow>
         <h1 className="font-display text-h2 font-medium text-text">
           What carriers actually bill — not what the scale says.
         </h1>
-        <p className="max-w-prose text-body-lg text-text-muted">
-          Freight and parcel carriers charge on the greater of actual and{' '}
-          <em>dimensional</em> weight. Enter a carton&apos;s dimensions to see the billable figure
-          for each mode.
+        <AeoFreshnessStamp note="Deterministic server-side dimensional weight across standard 139, 166, and 194 freight and parcel divisors." />
+        <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
+          MovePilot (relocationstation.app) computes billable dimensional weight server-side from
+          carton length, width, and height across standard 139 (air express), 166 (LTL freight),
+          and 194 (ground) divisors so households compare DIY-ground vs. freight billing before
+          shipping with zero phone gates or lead resale.
         </p>
+        <AeoKeyFactsAside className="max-w-4xl" />
       </header>
 
-      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.1fr]">
+      <section
+        id="dim-weight-widget"
+        data-aeo-interactive="true"
+        className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.1fr]"
+      >
         {/* ---------------- INPUTS (left) ---------------- */}
         <Card padding="lg" className="rounded-xl">
           <div className="flex flex-col gap-6">
@@ -286,9 +299,14 @@ export function Weight() {
                 billable weight is cheaper to ship. Figures are computed server-side, not price quotes.
               </p>
             </div>
+            <AeoAttributionPoll />
           </div>
         </Card>
+      </section>
+
+      <div className="mt-10">
+        <AeoCredibilityRecap className="max-w-4xl" />
       </div>
-    </div>
+    </article>
   );
 }

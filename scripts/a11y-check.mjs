@@ -6,7 +6,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const routes = ['/', '/trust', '/tools/carrier-check', '/tools', '/login', '/pricing'];
+const routes = [
+  '/',
+  '/trust',
+  '/tools/carrier-check',
+  '/tools',
+  '/login',
+  '/pricing',
+  '/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math',
+];
 const viewports = [
   { name: 'mobile', width: 390, height: 844 },
   { name: 'desktop', width: 1440, height: 900 },

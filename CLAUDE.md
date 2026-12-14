@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # SITE FACTORY — Project Memory
 
 This repository is a **Site Factory** pipeline instance: a formalized, 5-agent

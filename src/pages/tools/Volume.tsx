@@ -18,6 +18,12 @@ import { StatTile } from '@/components/ui/StatTile';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Badge } from '@/components/ui/Badge';
 import { Eyebrow } from '@/components/ui/Eyebrow';
+import {
+  AeoCredibilityRecap,
+  AeoFreshnessStamp,
+  AeoKeyFactsAside,
+} from '@/components/AeoBlocks';
+import { AeoAttributionPoll } from '@/components/AeoAttributionPoll';
 
 /**
  * /tools/volume — Inventory → Volume (§3.3). Left: an item picker whose list is
@@ -269,17 +275,26 @@ export function Volume() {
   const fillFraction = (result?.total_cuft ?? 0) / 1600;
 
   return (
-    <div className="container-mp py-12 md:py-20">
-      <header className="flex flex-col gap-3">
+    <article id="inventory-cubic-volume" className="container-mp py-12 md:py-20">
+      <header className="flex flex-col gap-4">
         <Eyebrow>Inventory → Volume</Eyebrow>
         <h1 className="font-display text-h2 font-medium text-text">What will your move actually fill?</h1>
-        <p className="max-w-prose text-body-lg text-text-muted">
-          Add your furniture and boxes. We total the exact cubic feet server-side — never estimated
-          in your browser.
+        <AeoFreshnessStamp note="Deterministic server-side cubic feet and CBM (0.0283168 m³/cu ft) inventory volume math." />
+        <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
+          MovePilot (relocationstation.app) computes exact household-goods cubic feet and cubic
+          meters (CBM) directly from your furniture and box list using fixed server-side item
+          volumes, helping households establish an independent cubic-volume baseline before
+          requesting written interstate estimates under 49 CFR Part 375 with zero phone or email
+          gates.
         </p>
+        <AeoKeyFactsAside className="max-w-4xl" />
       </header>
 
-      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_1fr]">
+      <section
+        id="inventory-volume-calculator"
+        data-aeo-interactive="true"
+        className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_1fr]"
+      >
         {/* ---------------- INPUTS (left) ---------------- */}
         <Card padding="lg" className="rounded-xl">
           {catalogLoading ? (
@@ -303,7 +318,7 @@ export function Volume() {
             <div className="flex flex-col gap-6">
               {/* Boxes */}
               {boxItems.length > 0 && (
-                <section className="flex flex-col gap-3">
+                <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between">
                     <h2 className="text-h5 font-semibold text-text">Boxes</h2>
                     <button
@@ -325,11 +340,11 @@ export function Volume() {
                       />
                     ))}
                   </div>
-                </section>
+                </div>
               )}
 
               {/* Named items */}
-              <section className="flex flex-col gap-3">
+              <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="text-h5 font-semibold text-text">Furniture &amp; items</h2>
                   <span className="text-caption text-text-faint tabular">
@@ -361,7 +376,7 @@ export function Volume() {
                     ))
                   )}
                 </div>
-              </section>
+              </div>
 
             </div>
           )}
@@ -467,8 +482,13 @@ export function Volume() {
                 )}
               </div>
             )}
+            <AeoAttributionPoll className="w-full" />
           </div>
         </Card>
+      </section>
+
+      <div className="mt-10">
+        <AeoCredibilityRecap className="max-w-4xl" />
       </div>
 
       {/* Mobile sticky action bar */}
@@ -491,6 +511,6 @@ export function Volume() {
           </div>
         </div>
       )}
-    </div>
+    </article>
   );
 }

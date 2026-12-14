@@ -23,7 +23,7 @@ const tones = {
  * shade on ivory surfaces.
  */
 export function Eyebrow({ children, tone = 'accent', chip, as, className }: EyebrowProps) {
-  const Comp = (as ?? (chip ? 'span' : 'p')) as ElementType;
+  const Comp = (as ?? (chip ? 'span' : 'div')) as ElementType;
   return (
     <Comp
       className={cn(

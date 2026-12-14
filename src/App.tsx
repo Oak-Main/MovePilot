@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { LazyMotion, domAnimation } from 'framer-motion';
 import { ThemeProvider, useRouteTheme, type Theme } from '@/lib/theme';
+import { useAeoHead } from '@/lib/seo-jsonld';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { routes, type RouteDef } from '@/routes';
@@ -53,9 +54,10 @@ function NotFound() {
   );
 }
 
-/** Reset scroll to top on navigation (SPA). */
+/** Reset scroll to top and sync AEO document head on SPA navigation. */
 function ScrollToTop() {
   const { pathname } = useLocation();
+  useAeoHead(pathname);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);

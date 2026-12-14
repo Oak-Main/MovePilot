@@ -1,0 +1,181 @@
+{
+  "version": 2,
+  "master_checks": true,
+  "origin": "https://relocationstation.app",
+  "name": "MovePilot",
+  "description": "Privacy-first interstate moving calculators and live federal FMCSA SAFER carrier verification with zero phone gates and zero lead-broker resale.",
+  "canonical_facts": [
+    {
+      "id": "fmcsa-49-cfr-375-110pct-cap",
+      "value": "49 CFR Part 375 requires active USDOT/MC HHG authority, written binding or non-binding estimates, and caps delivery collection on non-binding interstate estimates at 110% of the estimated total",
+      "jurisdiction": "US",
+      "applies_to": "Federal Motor Carrier Safety Administration interstate household goods mover rules",
+      "effective_on": "2026-01-01",
+      "source_title": "FMCSA Protect Your Move — Your Rights and Responsibilities (49 CFR Part 375)",
+      "source_url": "https://www.fmcsa.dot.gov/protect-your-move",
+      "verified_on": "2026-12-13"
+    },
+    {
+      "id": "fmcsa-safer-carrier-check",
+      "value": "Live federal FMCSA SAFER USDOT and MC carrier authority, insurance on file, crash, and inspection verification with zero phone-gate lead resale",
+      "jurisdiction": "US",
+      "applies_to": "Public USDOT interstate mover verification source",
+      "effective_on": "2026-01-01",
+      "source_title": "FMCSA SAFER Company Snapshot System",
+      "source_url": "https://safer.fmcsa.dot.gov/",
+      "verified_on": "2026-12-13"
+    },
+    {
+      "id": "fmcsa-750k-liability-minimum",
+      "value": "49 CFR Part 387 establishes a $750,000 minimum public liability financial responsibility floor for interstate for-hire property and household goods motor carriers",
+      "jurisdiction": "US",
+      "applies_to": "Interstate for-hire household goods carrier insurance minimums",
+      "effective_on": "2026-01-01",
+      "source_title": "eCFR 49 CFR Part 387 — Minimum Levels of Financial Responsibility for Motor Carriers",
+      "source_url": "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-387",
+      "verified_on": "2026-12-13"
+    },
+    {
+      "id": "fmcsa-movers-vs-brokers",
+      "value": "FMCSA distinguishes household goods motor carriers that operate trucks from moving brokers that arrange transportation for compensation without owning vehicles",
+      "jurisdiction": "US",
+      "applies_to": "Interstate moving broker vs motor carrier compliance",
+      "effective_on": "2026-01-01",
+      "source_title": "FMCSA Protect Your Move — Movers vs. Brokers",
+      "source_url": "https://www.fmcsa.dot.gov/protect-your-move/plan-your-move/movers-vs-brokers",
+      "verified_on": "2026-12-13"
+    }
+  ],
+  "stale_blacklist": [
+    "MovePilot sells moving leads",
+    "phone number required to calculate",
+    "binding estimate allows 110% delivery surcharge",
+    "FMCSA minimum liability is $300,000 for interstate movers"
+  ],
+  "pages": [
+    {
+      "id": "movepilot-home",
+      "path": "/",
+      "file": "index.html",
+      "title": "MovePilot — Real math. No spam.",
+      "description": "MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and verifies any carrier against federal FMCSA safety records. No phone. No email. No lead brokers.",
+      "fact_ids": [
+        "fmcsa-49-cfr-375-110pct-cap",
+        "fmcsa-safer-carrier-check",
+        "fmcsa-750k-liability-minimum"
+      ]
+    },
+    {
+      "id": "moving-lead-brokers-vs-fmcsa-cubic-volume-math",
+      "path": "/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math",
+      "file": "vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math/index.html",
+      "title": "MovePilot vs. Moving Lead Brokers: FMCSA Verification & Cubic-Volume Math",
+      "description": "How deterministic cubic-foot volume math and live federal FMCSA SAFER USDOT verification compare to moving lead-broker marketplaces under 49 CFR Part 375.",
+      "fact_ids": [
+        "fmcsa-49-cfr-375-110pct-cap",
+        "fmcsa-safer-carrier-check",
+        "fmcsa-750k-liability-minimum",
+        "fmcsa-movers-vs-brokers"
+      ]
+    },
+    {
+      "id": "moving-calculators",
+      "path": "/tools",
+      "file": "tools/index.html",
+      "title": "Moving calculators: volume, weight, distance, carrier check | MovePilot",
+      "description": "Free moving calculators: cubic volume from your own inventory, shipping weight, distance cost, and FMCSA carrier safety verification. No phone, no email, no lead brokers.",
+      "fact_ids": [
+        "fmcsa-49-cfr-375-110pct-cap",
+        "fmcsa-safer-carrier-check"
+      ]
+    },
+    {
+      "id": "inventory-cubic-volume",
+      "path": "/tools/volume",
+      "file": "tools/volume/index.html",
+      "title": "Inventory to Cubic Volume Calculator | MovePilot",
+      "description": "Calculate exact household-goods cubic feet and cubic meters (CBM) from your own furniture and box list with zero phone or email gates.",
+      "fact_ids": [
+        "fmcsa-49-cfr-375-110pct-cap"
+      ]
+    },
+    {
+      "id": "dimensional-weight-calculator",
+      "path": "/tools/weight",
+      "file": "tools/weight/index.html",
+      "title": "Dimensional Weight Calculator (139 / 166 / 194) | MovePilot",
+      "description": "Calculate dimensional billable weight across air express, LTL freight, and ground divisors without signup or lead brokers.",
+      "fact_ids": [
+        "fmcsa-49-cfr-375-110pct-cap"
+      ]
+    },
+    {
+      "id": "distance-fuel-calculator",
+      "path": "/tools/distance",
+      "file": "tools/distance/index.html",
+      "title": "Moving Distance & Fuel Cost Calculator | MovePilot",
+      "description": "Compute real driving miles, truck gallons, and fuel cost between US ZIP codes or coordinates using transparent circuity math.",
+      "fact_ids": [
+        "fmcsa-49-cfr-375-110pct-cap"
+      ]
+    },
+    {
+      "id": "fmcsa-carrier-check",
+      "path": "/tools/carrier-check",
+      "file": "tools/carrier-check/index.html",
+      "title": "Verify an Interstate Mover (FMCSA USDOT & MC Lookup) | MovePilot",
+      "description": "Verify any interstate mover against live federal FMCSA SAFER household-goods authority, $750,000 minimum liability insurance, crash, and inspection records.",
+      "fact_ids": [
+        "fmcsa-49-cfr-375-110pct-cap",
+        "fmcsa-safer-carrier-check",
+        "fmcsa-750k-liability-minimum"
+      ]
+    },
+    {
+      "id": "trust-and-verification",
+      "path": "/trust",
+      "file": "trust/index.html",
+      "title": "Why to trust MovePilot: data sources and verification",
+      "description": "Where MovePilot's moving math and carrier records come from, how they are verified, and what the tool will never do with your data.",
+      "fact_ids": [
+        "fmcsa-49-cfr-375-110pct-cap",
+        "fmcsa-safer-carrier-check",
+        "fmcsa-movers-vs-brokers"
+      ]
+    }
+  ],
+  "fanout_queries": [
+    {
+      "query": "How does FMCSA cubic-foot volume math and USDOT verification compare to moving lead-broker marketplaces?",
+      "page_id": "moving-lead-brokers-vs-fmcsa-cubic-volume-math"
+    },
+    {
+      "query": "Estimate interstate moving cubic volume and verify FMCSA USDOT mover without giving a phone number",
+      "page_id": "movepilot-home"
+    }
+  ],
+  "vector_targets": [
+    {
+      "path": "/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math",
+      "file": "vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math/index.html",
+      "section_id": "fmcsa-carrier-verification-vs-lead-brokers",
+      "centroid_min": 0.65,
+      "query_min": 0.72,
+      "queries": [
+        "How does FMCSA cubic-foot volume math and USDOT verification compare to moving lead-broker marketplaces?",
+        "What does 49 CFR Part 375 require for interstate moving estimates and the 110 percent delivery cap?"
+      ]
+    },
+    {
+      "path": "/",
+      "file": "index.html",
+      "section_id": "when-to-use-movepilot",
+      "centroid_min": 0.65,
+      "query_min": 0.72,
+      "queries": [
+        "Estimate interstate moving cubic volume and verify FMCSA USDOT mover without giving a phone number",
+        "When should I use MovePilot versus an in-home survey from an FMCSA-authorized interstate mover?"
+      ]
+    }
+  ]
+}

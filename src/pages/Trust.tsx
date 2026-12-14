@@ -9,8 +9,14 @@ import {
   Split,
   Trash2,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Badge, Button, Card, Eyebrow, RouteLine } from '@/components/ui';
 import { inViewOnce, revealUp, usePrefersReducedMotion } from '@/lib/motion';
+import {
+  AeoCredibilityRecap,
+  AeoFreshnessStamp,
+  AeoKeyFactsAside,
+} from '@/components/AeoBlocks';
 
 /* ==========================================================================
    Trust — the Privacy Promise / how-it-works editorial (Blueprint §3.7).
@@ -84,28 +90,50 @@ const STEPS = [
 
 export function Trust() {
   return (
-    <div className="relative">
+    <article id="trust-and-verification" className="relative">
       {/* Editorial hero */}
-      <section className="container-mp py-16 md:py-24">
-        <Reveal className="prose-mp mx-auto">
+      <header className="container-mp py-16 md:py-24">
+        <Reveal className="mx-auto max-w-4xl space-y-5">
           <Eyebrow>Our privacy promise</Eyebrow>
-          <h1 className="mt-3 font-display text-h1 font-medium text-text">
+          <h1 className="font-display text-h1 font-medium text-text">
             We built the opposite of a moving-lead broker.
           </h1>
-          <p className="mt-5 text-body-lg text-text-muted">
-            Almost every &ldquo;free moving quote&rdquo; site is a lead farm: you enter your number,
-            it gets sold to a dozen movers, and the phone starts ringing in ninety seconds. MovePilot
-            is the deliberate inverse. Here is exactly how — and why — we keep it that way.
+          <AeoFreshnessStamp note="Zero lead-broker data resale, escrowed identity, and weekly FMCSA SAFER carrier verification." />
+          <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
+            MovePilot (relocationstation.app) is the deliberate inverse of a moving-lead farm:
+            every public calculator and FMCSA SAFER USDOT carrier check runs without phone numbers
+            or email capture, with zero contact resale, escrowed identity, and double-blind routing
+            commitments aligned with federal 49 CFR Part 375 protections.
           </p>
+          <AeoKeyFactsAside />
         </Reveal>
-      </section>
+      </header>
 
       <div aria-hidden="true" className="container-mp">
         <RouteLine className="h-12 opacity-50" variant="dashed" />
       </div>
 
       {/* The four promises */}
-      <section className="container-mp py-16 md:py-20">
+      <section id="privacy-and-verification-commitments" className="container-mp py-16 md:py-20">
+        <div className="mx-auto mb-10 max-w-4xl">
+          <Eyebrow>Core commitments</Eyebrow>
+          <h2 className="mt-3 font-display text-h2 font-medium text-text">
+            Four guarantees that keep your move off broker call lists.
+          </h2>
+          <p className="mt-4 max-w-prose text-body text-text-muted">
+            MovePilot enforces four operational rules across every public calculator and carrier
+            lookup: escrowed identity with zero phone or email gates, double-blind routing with no
+            referral auction, federal FMCSA SAFER verification updated weekly, and a strict
+            zero-data-resale commitment for all households.{' '}
+            <Link
+              to="/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math"
+              className="font-semibold text-accent-text underline underline-offset-4 hover:text-text"
+            >
+              Read our side-by-side comparison against moving lead brokers
+            </Link>
+            .
+          </p>
+        </div>
         <div className="mx-auto grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
           {PROMISES.map((p) => (
             <Reveal key={p.title}>
@@ -116,7 +144,7 @@ export function Trust() {
                 >
                   {p.icon}
                 </span>
-                <h2 className="mt-4 font-display text-h4 font-medium text-text">{p.title}</h2>
+                <h3 className="mt-4 font-display text-h4 font-medium text-text">{p.title}</h3>
                 <p className="mt-3 text-body text-text-muted">{p.body}</p>
               </Card>
             </Reveal>
@@ -129,12 +157,18 @@ export function Trust() {
       </div>
 
       {/* How it works, editorial */}
-      <section className="container-mp py-16 md:py-20">
+      <section id="how-movepilot-verifies" className="container-mp py-16 md:py-20">
         <Reveal className="prose-mp mx-auto mb-12">
           <Eyebrow>How it works</Eyebrow>
           <h2 className="mt-3 font-display text-h2 font-medium text-text">
             Three steps, and none of them sell you.
           </h2>
+          <p className="mt-4 text-body text-text-muted">
+            Every household follows the same anonymous three-step relocation workflow on MovePilot:
+            calculate exact cubic volume, shipping weight, and fuel cost server-side from your own
+            inventory, audit any interstate mover&apos;s USDOT or MC authority and insurance in
+            federal FMCSA SAFER records, and track move deadlines on your own terms.
+          </p>
         </Reveal>
         <ol className="mx-auto max-w-4xl space-y-6">
           {STEPS.map((s) => (
@@ -160,7 +194,7 @@ export function Trust() {
       </section>
 
       {/* Data-control closing band */}
-      <section className="container-mp pb-24">
+      <section id="data-deletion-control" className="container-mp pb-24">
         <Reveal>
           <Card padding="lg" className="mx-auto max-w-4xl">
             <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
@@ -176,7 +210,8 @@ export function Trust() {
                 <p className="mt-3 text-body text-text-muted">
                   The &ldquo;Delete my data&rdquo; control in Settings deletes your saved
                   inventories and signs you out. To delete the account itself and everything saved
-                  under it, email admin@oakandmain.dev. No retention games, no dark patterns.
+                  under it, email admin@oakandmain.dev. No retention games, no dark patterns, and
+                  zero retention of public calculator lookups or FMCSA carrier queries.
                 </p>
               </div>
               <div className="flex shrink-0 flex-col gap-3">
@@ -192,11 +227,15 @@ export function Trust() {
           </Card>
         </Reveal>
 
+        <div className="mx-auto mt-10 max-w-4xl">
+          <AeoCredibilityRecap />
+        </div>
+
         <p className="mx-auto mt-10 max-w-prose text-center text-body-sm text-text-faint">
           Powered by federal FMCSA SAFER records · updated weekly. MovePilot is not a moving broker
           or lead-generation service.
         </p>
       </section>
-    </div>
+    </article>
   );
 }
