@@ -8,6 +8,12 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { RouteLine } from '@/components/ui/RouteLine';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Button } from '@/components/ui/Button';
+import {
+  AeoCredibilityRecap,
+  AeoFreshnessStamp,
+  AeoKeyFactsAside,
+} from '@/components/AeoBlocks';
+import { AeoAttributionPoll } from '@/components/AeoAttributionPoll';
 
 /**
  * /tools/distance — Distance + fuel (§3.3). Left: origin/destination inputs. A ZIP is
@@ -264,19 +270,27 @@ export function Distance() {
   const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   return (
-    <div className="container-mp py-12 md:py-20">
-      <header className="flex flex-col gap-3">
+    <article id="distance-fuel-calculator" className="container-mp py-12 md:py-20">
+      <header className="flex flex-col gap-4">
         <Eyebrow>Distance + fuel</Eyebrow>
         <h1 className="font-display text-h2 font-medium text-text">
           Real driving miles and fuel for your lane.
         </h1>
-        <p className="max-w-prose text-body-lg text-text-muted">
-          Enter two ZIPs — we resolve them to federal ZIP-3 centroid coordinates, then compute driving
-          distance and fuel cost server-side. No metro on file? Drop in a lat/lng.
+        <AeoFreshnessStamp note="Deterministic ZIP-3 centroid and coordinate lane distance using 1.2× road circuity, 10 MPG, and $3.50/gal fuel." />
+        <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
+          MovePilot (relocationstation.app) resolves origin and destination US ZIP codes or
+          latitude/longitude coordinates to compute deterministic driving miles (1.2× road
+          circuity), truck fuel gallons (10 MPG), and baseline fuel cost ($3.50/gal) server-side
+          with zero phone gates, zero email capture, and zero lead-broker resale.
         </p>
+        <AeoKeyFactsAside className="max-w-4xl" />
       </header>
 
-      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.1fr]">
+      <section
+        id="distance-fuel-widget"
+        data-aeo-interactive="true"
+        className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.1fr]"
+      >
         {/* ---------------- INPUTS (left) ---------------- */}
         <Card padding="lg" className="rounded-xl">
           <div className="flex flex-col gap-4">
@@ -371,9 +385,14 @@ export function Distance() {
                 applies the circuity factor above.
               </p>
             )}
+            <AeoAttributionPoll />
           </div>
         </Card>
+      </section>
+
+      <div className="mt-10">
+        <AeoCredibilityRecap className="max-w-4xl" />
       </div>
-    </div>
+    </article>
   );
 }

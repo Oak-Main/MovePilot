@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -18,6 +18,13 @@ import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Button } from '@/components/ui/Button';
+import {
+  AeoCredibilityRecap,
+  AeoFreshnessStamp,
+  AeoKeyFactsAside,
+} from '@/components/AeoBlocks';
+import { AeoAttributionPoll } from '@/components/AeoAttributionPoll';
+import type { WebMcpSubmitEvent } from '@/vite-env';
 
 /**
  * /tools/carrier-check — FMCSA lookup (§3.3). Left: a single "USDOT or MC number"
@@ -81,28 +88,82 @@ export function CarrierCheck() {
   const [staleInfo, setStaleInfo] = useState<string | null>(null);
   const [inputError, setInputError] = useState<string | null>(null);
 
-  const runLookup = async () => {
-    const value = q.trim();
+  const runLookup = async (
+    lookupType: LookupType = type,
+    rawNumber: string = q,
+  ): Promise<Record<string, unknown>> => {
+    const value = rawNumber.trim();
     if (!/^\d+$/.test(value)) {
-      setInputError(`Enter a numeric ${type.toUpperCase()} number.`);
-      return;
+      const msg = `Enter a numeric ${lookupType.toUpperCase()} number.`;
+      setInputError(msg);
+      return { ok: false, error: msg, identifier_type: lookupType, carrier_number: value };
     }
     setInputError(null);
     setPhase('scanning');
     setData(null);
     setStaleInfo(null);
     try {
-      const r = await api.fmcsa.lookup(type === 'usdot' ? { usdot: value } : { mc: value });
+      const r = await api.fmcsa.lookup(lookupType === 'usdot' ? { usdot: value } : { mc: value });
       setData(r);
       setPhase(r.found ? 'resolved' : 'notfound');
-    } catch (e) {
-      if (e instanceof ApiError && (e.status === 502 || e.code === 'UPSTREAM')) {
-        setStaleInfo(e.message || 'FMCSA source temporarily unavailable.');
-        setPhase('stale');
-      } else {
-        setStaleInfo(e instanceof ApiError ? e.message : 'Lookup failed — please try again.');
-        setPhase('stale');
+      if (r.found) {
+        const v = verdictOf(r);
+        return {
+          ok: true,
+          found: true,
+          identifier_type: lookupType,
+          carrier_number: value,
+          verdict: v.label,
+          score: v.value,
+          carrier_name: r.carrier_name,
+          usdot: r.usdot,
+          mc: r.mc,
+          operating_status: r.operating_status,
+          authorized_for_hhg: r.authorized_for_hhg,
+          insurance_on_file_usd: r.insurance_on_file_usd,
+          meets_750k_minimum: r.meets_750k_minimum,
+          crash_total: r.crash_total,
+          inspection_total: r.inspection_total,
+          plain_english: r.plain_english,
+          source: r.source,
+          fetched_at: r.fetched_at,
+        };
       }
+      return {
+        ok: true,
+        found: false,
+        identifier_type: lookupType,
+        carrier_number: value,
+        reason: r.reason,
+        source: r.source,
+        fetched_at: r.fetched_at,
+      };
+    } catch (e) {
+      const msg =
+        e instanceof ApiError && (e.status === 502 || e.code === 'UPSTREAM')
+          ? e.message || 'FMCSA source temporarily unavailable.'
+          : e instanceof ApiError
+            ? e.message
+            : 'Lookup failed — please try again.';
+      setStaleInfo(msg);
+      setPhase('stale');
+      return { ok: false, error: msg, identifier_type: lookupType, carrier_number: value };
+    }
+  };
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const rawType = String(formData.get('identifier_type') || type);
+    const nextType: LookupType = rawType === 'mc' ? 'mc' : 'usdot';
+    const nextNumber = String(formData.get('carrier_number') ?? q).replace(/\D/g, '');
+    if (nextType !== type) setType(nextType);
+    if (nextNumber !== q) setQ(nextNumber);
+
+    const pending = runLookup(nextType, nextNumber);
+    const nativeEvent = e.nativeEvent as WebMcpSubmitEvent;
+    if (nativeEvent.agentInvoked && typeof nativeEvent.respondWith === 'function') {
+      nativeEvent.respondWith(pending);
     }
   };
 
@@ -110,30 +171,53 @@ export function CarrierCheck() {
   const verdict = found ? verdictOf(found) : null;
 
   return (
-    <div className="container-mp py-12 md:py-20">
-      <header className="flex flex-col gap-3">
+    <article id="fmcsa-carrier-check" className="container-mp py-12 md:py-20">
+      <header className="flex flex-col gap-4">
         <Eyebrow>Verify a carrier</Eyebrow>
         <h1 className="font-display text-h2 font-medium text-text">
           Check any mover against the federal record.
         </h1>
-        <p className="max-w-prose text-body-lg text-text-muted">
-          Enter a USDOT or MC number. We read the FMCSA SAFER authorization, insurance, and crash
-          record — in plain English, straight from the source.
+        <AeoFreshnessStamp note="Live federal FMCSA SAFER USDOT and MC Household Goods authority verification." />
+        <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
+          MovePilot (relocationstation.app) verifies any interstate household-goods mover directly
+          against live federal FMCSA SAFER records by USDOT or MC number—checking active HHG
+          operating authority, $750,000 minimum BIPD liability insurance under 49 CFR Part 387,
+          crashes, and safety inspections with zero phone gates and zero stored searches.
         </p>
+        <AeoKeyFactsAside className="max-w-4xl" />
       </header>
 
-      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.15fr]">
+      <section
+        id="usdot-carrier-verification-tool"
+        data-aeo-interactive="true"
+        className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.15fr]"
+      >
         {/* ---------------- INPUTS (left) ---------------- */}
         <Card padding="lg" className="rounded-xl lg:sticky lg:top-20 lg:self-start">
           <form
+            toolname="verify_fmcsa_mover_usdot"
+            tooldescription="Verify an interstate household-goods mover against live federal FMCSA SAFER records by USDOT or MC number, returning operating status, HHG authorization, BIPD insurance coverage against the $750,000 minimum, crash count, and inspection totals with zero phone gates."
             className="flex flex-col gap-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              runLookup();
-            }}
+            onSubmit={handleSubmit}
           >
             <div className="flex flex-col gap-2">
-              <span className="text-body-sm font-medium text-text">Identifier type</span>
+              <label htmlFor="carrier-identifier-type" className="text-body-sm font-medium text-text">
+                Identifier type
+              </label>
+              <select
+                id="carrier-identifier-type"
+                name="identifier_type"
+                value={type}
+                onChange={(e) => {
+                  setType(e.target.value === 'mc' ? 'mc' : 'usdot');
+                  setInputError(null);
+                }}
+                toolparamdescription="Federal carrier identifier type: 'usdot' for USDOT number or 'mc' for Motor Carrier docket number."
+                className="sr-only"
+              >
+                <option value="usdot">USDOT</option>
+                <option value="mc">MC</option>
+              </select>
               <SegmentedControl
                 ariaLabel="Identifier type"
                 options={[
@@ -151,12 +235,14 @@ export function CarrierCheck() {
 
             <Input
               label={`${type.toUpperCase()} number`}
+              name="carrier_number"
               inputMode="numeric"
               placeholder={type === 'usdot' ? 'e.g. 1234567' : 'e.g. 987654'}
               value={q}
               onChange={(e) => setQ(e.target.value.replace(/\D/g, ''))}
               prefix={<Search size={16} aria-hidden="true" />}
               error={inputError ?? undefined}
+              toolparamdescription="Numeric USDOT or MC carrier number (digits only, e.g. 1234567)."
               className="data-raw"
             />
 
@@ -204,7 +290,7 @@ export function CarrierCheck() {
                   <p className="text-body-sm text-text-muted">{staleInfo}</p>
                 </div>
               </div>
-              <Button variant="secondary" size="sm" onClick={runLookup} className="self-start">
+              <Button variant="secondary" size="sm" onClick={() => void runLookup()} className="self-start">
                 Retry lookup
               </Button>
             </div>
@@ -311,9 +397,14 @@ export function CarrierCheck() {
               </div>
             </div>
           ) : null}
+          <AeoAttributionPoll />
         </Card>
+      </section>
+
+      <div className="mt-10">
+        <AeoCredibilityRecap className="max-w-4xl" />
       </div>
-    </div>
+    </article>
   );
 }
 

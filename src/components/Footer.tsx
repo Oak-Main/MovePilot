@@ -29,6 +29,7 @@ const COLUMNS: FooterColumn[] = [
     title: 'Trust',
     links: [
       { label: 'Privacy Promise', to: '/trust' },
+      { label: 'MovePilot vs. Lead Brokers', to: '/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math' },
       { label: 'We never sell your data', to: '/trust' },
       { label: 'FMCSA data source', to: '/trust' },
       { label: 'Privacy', to: '/privacy' },

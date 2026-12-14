@@ -2,6 +2,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  type FormEvent,
   type ReactNode,
 } from 'react';
 import { Link } from 'react-router-dom';
@@ -52,6 +53,15 @@ import {
   staggerContainer,
   usePrefersReducedMotion,
 } from '@/lib/motion';
+import {
+  AeoCredibilityRecap,
+  AeoFreshnessStamp,
+  AeoKeyFactsAside,
+  WhenToUseMovePilotSection,
+} from '@/components/AeoBlocks';
+import { AeoAttributionPoll } from '@/components/AeoAttributionPoll';
+import { HOME_FAQS } from '@/lib/seo-jsonld';
+import type { WebMcpSubmitEvent } from '@/vite-env';
 
 /* ==========================================================================
    Landing — the full marketing page (Blueprint §3.1 + §5 Split-Proof Hero).
@@ -257,6 +267,78 @@ function MiniEstimator() {
     };
   }, [bedrooms, fromZip, toZip]);
 
+  const runEstimate = async (
+    nextBedrooms: BedroomKey,
+    nextFromZip: string,
+    nextToZip: string,
+  ): Promise<Record<string, unknown>> => {
+    if (!ZIP_RE.test(nextFromZip) || !ZIP_RE.test(nextToZip)) {
+      const msg = 'Enter a 5-digit ZIP for both origin and destination.';
+      setStatus('unresolved');
+      setMessage(msg);
+      return { ok: false, error: msg, bedrooms: nextBedrooms, from_zip: nextFromZip, to_zip: nextToZip };
+    }
+    setStatus('loading');
+    setMessage(null);
+    try {
+      const data = await api.calc.estimate({
+        bedrooms: nextBedrooms,
+        origin: { zip: nextFromZip },
+        destination: { zip: nextToZip },
+      });
+      setResult(data);
+      setStatus('ok');
+      return {
+        ok: true,
+        bedrooms: nextBedrooms,
+        from_zip: nextFromZip,
+        to_zip: nextToZip,
+        total_cuft: data.total_cuft,
+        est_weight_lbs: data.est_weight_lbs,
+        distance_miles: data.distance_miles,
+        fuel_cost_usd: data.fuel_cost_usd,
+        cost_low_usd: data.cost_low_usd,
+        cost_high_usd: data.cost_high_usd,
+        full_service_mid_usd: data.full_service_mid_usd,
+        recommendation: data.recommendation,
+        recommendation_text: data.recommendation_text,
+      };
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'UNRESOLVED_LOCATION') {
+        const msg = e.message || 'Enter a supported metro ZIP or use the full calculator.';
+        setMessage(msg);
+        setStatus('unresolved');
+        return { ok: false, error: msg, bedrooms: nextBedrooms, from_zip: nextFromZip, to_zip: nextToZip };
+      }
+      setStatus('error');
+      return {
+        ok: false,
+        error: 'Estimate service unavailable.',
+        bedrooms: nextBedrooms,
+        from_zip: nextFromZip,
+        to_zip: nextToZip,
+      };
+    }
+  };
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const rawBedrooms = String(formData.get('bedrooms') || bedrooms) as BedroomKey;
+    const nextBedrooms: BedroomKey = BEDROOM_ORDER.includes(rawBedrooms) ? rawBedrooms : bedrooms;
+    const nextFromZip = String(formData.get('from_zip') ?? fromZip).replace(/\D/g, '').slice(0, 5);
+    const nextToZip = String(formData.get('to_zip') ?? toZip).replace(/\D/g, '').slice(0, 5);
+    if (nextBedrooms !== bedrooms) setBedrooms(nextBedrooms);
+    if (nextFromZip !== fromZip) setFromZip(nextFromZip);
+    if (nextToZip !== toZip) setToZip(nextToZip);
+
+    const pending = runEstimate(nextBedrooms, nextFromZip, nextToZip);
+    const nativeEvent = e.nativeEvent as WebMcpSubmitEvent;
+    if (nativeEvent.agentInvoked && typeof nativeEvent.respondWith === 'function') {
+      nativeEvent.respondWith(pending);
+    }
+  };
+
   const loading = status === 'loading';
   const verdictIcon =
     result?.recommendation === 'full_service' ? <Truck /> : <PackageCheck />;
@@ -271,7 +353,8 @@ function MiniEstimator() {
       variant="frosted"
       padding="none"
       className="mx-auto w-full max-w-md scroll-mt-20 p-4 sm:p-6 lg:p-8"
-      as="section"
+      as="div"
+      role="region"
       aria-label="Instant moving estimate"
       tabIndex={-1}
     >
@@ -282,60 +365,95 @@ function MiniEstimator() {
         <Sparkles size={18} aria-hidden="true" className="shrink-0 text-[#2FD3C1]" />
       </div>
 
-      {/* Home size — options sourced from /api/catalog/items bedroom_presets */}
-      <div className="mt-5">
-        <p className="mb-2 text-caption font-semibold uppercase tracking-[0.08em] text-[#8193A8]">
-          Home size
-        </p>
-        {sizeOptions.length > 0 ? (
-          <SegmentedControl
-            options={sizeOptions}
+      <form
+        toolname="calculate_move_cubic_volume_and_cost"
+        tooldescription="Calculate deterministic interstate household-goods cubic volume (cu ft), shipping weight (lbs at 7.0 lb/cu ft), driving distance, fuel cost, and full-service vs DIY cost range between two US 5-digit ZIP codes with zero phone or email required."
+        onSubmit={handleSubmit}
+      >
+        {/* Home size — options sourced from /api/catalog/items bedroom_presets */}
+        <div className="mt-5">
+          <label
+            htmlFor="estimate-bedrooms"
+            className="mb-2 block text-caption font-semibold uppercase tracking-[0.08em] text-[#8193A8]"
+          >
+            Home size
+          </label>
+          <select
+            id="estimate-bedrooms"
+            name="bedrooms"
             value={bedrooms}
-            onChange={setBedrooms}
-            ariaLabel="Home size"
-            size="sm"
-            block
-            className="!bg-white/[0.06] !border-white/10 [&>button]:!px-1"
-          />
-        ) : catalogFailed ? (
-          <p className="text-body-sm text-[#8193A8]">
-            Home-size presets are unavailable right now — showing a 2-bedroom estimate.
-          </p>
-        ) : (
-          <Skeleton className="h-10 w-full !bg-white/[0.06]" />
-        )}
-      </div>
-
-      {/* Route ZIPs — resolved to coordinates server-side by /api/calc/estimate */}
-      <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2">
-        <Input
-          label="From ZIP"
-          value={fromZip}
-          onChange={(e) => setFromZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
-          inputMode="numeric"
-          autoComplete="postal-code"
-          placeholder="10001"
-          className="min-w-0 !text-[#EAF1F7]"
-          containerClassName="[&_label]:text-[#A6B6C9]"
-        />
-        <div className="pb-3 text-[#2FD3C1]" aria-hidden="true">
-          <ArrowRight size={18} />
+            onChange={(e) => setBedrooms(e.target.value as BedroomKey)}
+            toolparamdescription="Home size preset for cubic volume lookup: studio (300 cu ft), one (450 cu ft), two (840 cu ft), three (1300 cu ft), or four (1800 cu ft)."
+            className={
+              sizeOptions.length > 0
+                ? 'sr-only'
+                : 'mb-2 w-full rounded-sm border border-white/20 bg-[#0F1A2C] px-3 py-2 text-body-sm text-[#EAF1F7]'
+            }
+          >
+            {BEDROOM_ORDER.map((k) => (
+              <option key={k} value={k}>
+                {BEDROOM_LABEL[k]}
+              </option>
+            ))}
+          </select>
+          {sizeOptions.length > 0 ? (
+            <SegmentedControl
+              options={sizeOptions}
+              value={bedrooms}
+              onChange={setBedrooms}
+              ariaLabel="Home size"
+              size="sm"
+              block
+              className="!bg-white/[0.06] !border-white/10 [&>button]:!px-1"
+            />
+          ) : catalogFailed ? (
+            <p className="text-body-sm text-[#8193A8]">
+              Home-size presets are unavailable right now — use the home size selector above.
+            </p>
+          ) : null}
         </div>
-        <Input
-          label="To ZIP"
-          value={toZip}
-          onChange={(e) => setToZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
-          inputMode="numeric"
-          autoComplete="postal-code"
-          placeholder="30301"
-          className="min-w-0 !text-[#EAF1F7]"
-          containerClassName="[&_label]:text-[#A6B6C9]"
-        />
-      </div>
+
+        {/* Route ZIPs — resolved to coordinates server-side by /api/calc/estimate */}
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2">
+          <Input
+            label="From ZIP"
+            name="from_zip"
+            value={fromZip}
+            onChange={(e) => setFromZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
+            inputMode="numeric"
+            autoComplete="postal-code"
+            placeholder="10001"
+            toolparamdescription="Origin 5-digit US ZIP code (e.g. 10001)."
+            className="min-w-0 !text-[#EAF1F7]"
+            containerClassName="[&_label]:text-[#A6B6C9]"
+          />
+          <div className="pb-3 text-[#2FD3C1]" aria-hidden="true">
+            <ArrowRight size={18} />
+          </div>
+          <Input
+            label="To ZIP"
+            name="to_zip"
+            value={toZip}
+            onChange={(e) => setToZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
+            inputMode="numeric"
+            autoComplete="postal-code"
+            placeholder="30301"
+            toolparamdescription="Destination 5-digit US ZIP code (e.g. 30301)."
+            className="min-w-0 !text-[#EAF1F7]"
+            containerClassName="[&_label]:text-[#A6B6C9]"
+          />
+        </div>
+
+        <div className="mt-4">
+          <Button type="submit" size="sm" variant="secondary" block className="!border-white/20 !text-[#EAF1F7] hover:!bg-white/[0.08]">
+            Calculate move estimate
+          </Button>
+        </div>
+      </form>
 
       {/* Live output tiles — every figure from the one estimate response */}
       <div
-        className="mt-6 grid grid-cols-2 gap-2"
+        className="mt-5 grid grid-cols-2 gap-2"
         aria-live="polite"
         aria-atomic="true"
       >
@@ -385,7 +503,9 @@ function MiniEstimator() {
         )}
       </div>
 
-      <div className="mt-6 border-t border-white/10 pt-4">
+      <AeoAttributionPoll variant="frosted" />
+
+      <div className="mt-5 border-t border-white/10 pt-4">
         <Link
           to="/tools/volume"
           className="tap-target group inline-flex items-center gap-1.5 text-body-sm font-semibold text-[#2FD3C1]"
@@ -456,7 +576,7 @@ function Hero() {
         };
 
   return (
-    <section className="relative overflow-hidden">
+    <header className="relative overflow-hidden">
       {/* Cockpit background: mesh-aurora + contours + one animated route-line arc */}
       <div aria-hidden="true" className="mesh-aurora absolute inset-0 -z-10" />
       <Contours className="-z-10" opacity={0.05} />
@@ -469,7 +589,7 @@ function Hero() {
 
       <div className="container-mp grid min-h-[calc(100svh-4rem)] grid-cols-1 items-center gap-10 py-14 md:grid-cols-12 md:py-16">
         {/* Left column — copy (cols 1–6). On mobile the estimator comes first. */}
-        <div className="order-2 flex flex-col gap-6 md:order-1 md:col-span-6">
+        <div className="order-2 flex flex-col gap-5 md:order-1 md:col-span-6">
           <m.div {...fade(0.12)}>
             <Eyebrow chip className="!text-[#2FD3C1] !border-[#2FD3C1]/30 !bg-[#2FD3C1]/10">
               Privacy-first relocation
@@ -483,10 +603,14 @@ function Hero() {
             Plan your move on real math, not a hundred spam calls.
           </m.h1>
 
-          <m.p {...fade(0.34, 20)} className="max-w-prose text-body-lg text-[#A6B6C9]">
-            MovePilot calculates your exact cubic volume, shipping weight, and cost from your own
-            inventory — and verifies any carrier against federal FMCSA safety records. No phone. No
-            email. No lead brokers.
+          <AeoFreshnessStamp onDark />
+
+          <m.p {...fade(0.34, 20)} className="aeo-bluf max-w-prose text-body-lg text-[#A6B6C9]">
+            MovePilot (relocationstation.app) calculates exact household-goods cubic volume,
+            7.0 lb/cu ft shipping weight, driving fuel cost, and interstate cost bands from your
+            own inventory while verifying any USDOT or MC carrier against live federal FMCSA SAFER
+            records. Public calculators require zero phone numbers, zero email addresses, and zero
+            lead-broker data resale.
           </m.p>
 
           <m.div {...fade(0.46)} className="flex flex-wrap items-center gap-3">
@@ -498,8 +622,14 @@ function Hero() {
             </Button>
           </m.div>
 
-          <m.p {...fade(0.52)} className="text-body-sm text-[#8193A8]">
-            No account needed. We never sell your data.
+          <m.p {...fade(0.52)} className="text-body-sm text-[#A6B6C9]">
+            No account needed. We never sell your data.{' '}
+            <Link
+              to="/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math"
+              className="font-semibold text-[#2FD3C1] underline underline-offset-4 hover:text-[#EAF1F7]"
+            >
+              Compare MovePilot vs. moving lead brokers
+            </Link>
           </m.p>
 
           <m.ul
@@ -520,9 +650,7 @@ function Hero() {
             </li>
           </m.ul>
 
-          <m.p {...fade(0.6)} className="text-caption text-[#8193A8]">
-            Powered by federal FMCSA SAFER records · updated weekly
-          </m.p>
+          <AeoKeyFactsAside onDark />
         </div>
 
         {/* Right column — the live proof card (cols 7–12) */}
@@ -539,7 +667,7 @@ function Hero() {
           <MiniEstimator />
         </m.div>
       </div>
-    </section>
+    </header>
   );
 }
 
@@ -585,7 +713,10 @@ const TOOLS: Tool[] = [
 
 function ToolsBento() {
   return (
-    <section className="relative border-t border-[color:var(--border)] py-20 md:py-28">
+    <section
+      id="public-moving-calculators"
+      className="relative border-t border-[color:var(--border)] py-20 md:py-28"
+    >
       <div className="container-mp">
         <Reveal className="mb-12 max-w-prose">
           <Eyebrow>The instrument panel</Eyebrow>
@@ -593,14 +724,17 @@ function ToolsBento() {
             Four precise tools. Zero sales pressure.
           </h2>
           <p className="mt-4 text-body-lg text-text-muted">
-            Each one runs on real math from your inputs — no account, no phone number, no
-            &ldquo;get quotes&rdquo; trap.
+            MovePilot (relocationstation.app) provides four public moving calculators—Inventory to
+            Volume, Dimensional Weight, Distance and Fuel, and FMCSA Carrier Check—so households
+            compute exact cubic feet, shipping weight, road fuel cost, and federal USDOT/MC
+            operating authority directly from server-side constants with zero phone gates, zero
+            accounts, and zero lead-broker sales traps.
           </p>
         </Reveal>
 
         <Stagger className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {TOOLS.map((t) => (
-            <StaggerChild key={t.to} as="article" className={t.flagship ? 'md:row-span-1' : ''}>
+            <StaggerChild key={t.to} as="div" className={t.flagship ? 'md:row-span-1' : ''}>
               <Link to={t.to} className="block h-full">
                 <Card
                   interactive
@@ -669,6 +803,7 @@ const MANIFESTO = [
 function Manifesto() {
   return (
     <section
+      id="anti-lead-broker-manifesto"
       data-theme="dark"
       className="relative overflow-hidden bg-[#0B1220] py-20 text-[#EAF1F7] md:py-28"
     >
@@ -680,9 +815,21 @@ function Manifesto() {
             Every other site sells your number in 90 seconds. We built the opposite.
           </h2>
           <p className="mx-auto mt-5 max-w-prose text-body-lg text-[#A6B6C9]">
-            A moving-lead broker&apos;s product is you. Ours is math. Here is exactly how that stays
-            true.
+            Moving lead-broker sites monetize household phone numbers by auctioning shopper contact
+            information to commission call centers before revealing pricing. MovePilot
+            (relocationstation.app) reverses that model through escrowed identity, double-blind
+            routing commitments, and live federal FMCSA SAFER carrier verification—keeping your
+            planning data completely off broker lists.
           </p>
+          <div className="mt-5">
+            <Link
+              to="/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math"
+              className="tap-target inline-flex items-center gap-1.5 text-body-sm font-semibold text-[#2FD3C1] underline underline-offset-4 hover:text-[#EAF1F7]"
+            >
+              Read MovePilot vs. Moving Lead Brokers (49 CFR Part 375 audit)
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
         </Reveal>
 
         <Stagger className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -733,13 +880,20 @@ const STEPS = [
 
 function HowItWorks() {
   return (
-    <section className="relative py-20 md:py-28">
+    <section id="how-movepilot-works" className="relative py-20 md:py-28">
       <div className="container-mp">
         <Reveal className="mb-14 max-w-prose">
           <Eyebrow>How it works</Eyebrow>
           <h2 className="mt-3 font-display text-h2 font-medium text-text">
             Estimate, verify, orchestrate.
           </h2>
+          <p className="mt-4 text-body-lg text-text-muted">
+            MovePilot guides interstate households through three transparent steps without phone or
+            email gates: first compute exact cubic volume and shipping weight from your rooms or
+            inventory, next verify any carrier&apos;s USDOT or MC authority and $750,000 liability
+            coverage in FMCSA SAFER, and finally organize move milestones on a week-by-week
+            timeline.
+          </p>
         </Reveal>
 
         <div aria-hidden="true" className="mb-10 hidden md:block">
@@ -805,7 +959,10 @@ function FmcsaSpotlight() {
     : null;
 
   return (
-    <section className="relative border-t border-[color:var(--border)] py-20 md:py-28">
+    <section
+      id="fmcsa-safer-spotlight"
+      className="relative border-t border-[color:var(--border)] py-20 md:py-28"
+    >
       <div className="container-mp">
         <Reveal className="mb-10 max-w-prose">
           <Eyebrow>Federal safety data</Eyebrow>
@@ -813,8 +970,11 @@ function FmcsaSpotlight() {
             The hardest thing to fake: a real FMCSA record.
           </h2>
           <p className="mt-4 text-body-lg text-text-muted">
-            Every carrier check reads live from federal SAFER records — authorization, insurance on
-            file, crashes, inspections. Plain English, no spin.
+            Every MovePilot carrier verification reads live federal FMCSA SAFER records—checking
+            active interstate Household Goods (HHG) operating authority, BIPD insurance coverage
+            against the $750,000 minimum required under 49 CFR Part 387, crash history, and roadside
+            inspection totals—presented in plain English with weekly updates and zero paid mover
+            placement.
           </p>
         </Reveal>
 
@@ -822,7 +982,8 @@ function FmcsaSpotlight() {
           <Card
             padding="lg"
             className="rounded-xl"
-            as="section"
+            as="div"
+            role="region"
             aria-labelledby="fmcsa-spotlight-title"
           >
             <div className="grid grid-cols-1 gap-8 md:grid-cols-[auto_1fr] md:items-center">
@@ -978,7 +1139,7 @@ const TIMELINE_WEEKS = [
 
 function TimelinePreview() {
   return (
-    <section className="relative py-20 md:py-28">
+    <section id="move-timeline-preview" className="relative py-20 md:py-28">
       <div className="container-mp grid grid-cols-1 gap-12 md:grid-cols-2 md:items-center">
         <Reveal>
           <Eyebrow>Your move, on rails</Eyebrow>
@@ -986,8 +1147,10 @@ function TimelinePreview() {
             A week-by-week timeline that keeps the whole move on schedule.
           </h2>
           <p className="mt-4 text-body-lg text-text-muted">
-            Pick a move date and MovePilot builds a countdown of exactly what to do, when. Save a
-            free account to keep your progress across devices.
+            MovePilot converts your target move date into an eight-week interstate relocation
+            countdown covering room-by-room volume lock, FMCSA carrier verification, written
+            binding or non-binding estimate collection under 49 CFR Part 375, utility transfers,
+            and move-week arrival logistics, with optional free account sync across devices.
           </p>
           <div className="mt-6">
             <Button to="/timeline" variant="secondary">
@@ -1027,7 +1190,7 @@ function TimelinePreview() {
 
 function VaultTeaser() {
   return (
-    <section className="relative py-20 md:py-28">
+    <section id="relocation-vault-overview" className="relative py-20 md:py-28">
       <div className="container-mp">
         <Reveal>
           <Card
@@ -1042,9 +1205,11 @@ function VaultTeaser() {
                   Normalize every quote. Catch the padded ones.
                 </h2>
                 <p className="mt-4 max-w-prose text-body-lg text-text-muted">
-                  Drop in competing quotes and the Vault normalizes price-per-pound, flags density
-                  anomalies, and ranks DIY vs container vs full-service — so you can&apos;t be
-                  overcharged.
+                  The optional Relocation Vault ($19.99–$29.99 one-time, no subscription) lets
+                  households drop in competing written interstate estimates to normalize implied
+                  price per pound, flag density anomalies outside the 5.95 to 8.05 lb/cu ft band,
+                  and rank DIY truck, portable container, and full-service carrier scenarios
+                  without selling contact data.
                 </p>
                 <ul className="mt-5 space-y-2 text-body text-text-muted">
                   <li className="flex items-center gap-2">
@@ -1112,7 +1277,11 @@ function routeLabel(slug: string): string {
 
 function PopularRoutes() {
   return (
-    <section id="routes" className="scroll-mt-16 border-t border-[color:var(--border)] py-20 md:py-24">
+    <section
+      id="routes"
+      data-aeo-interactive="true"
+      className="scroll-mt-16 border-t border-[color:var(--border)] py-20 md:py-24"
+    >
       <div className="container-mp">
         <Reveal className="mb-8 max-w-prose">
           <Eyebrow>Popular routes</Eyebrow>
@@ -1152,6 +1321,8 @@ function PopularRoutes() {
 function FinalCta() {
   return (
     <section
+      id="start-calculating"
+      data-aeo-interactive="true"
       data-theme="dark"
       className="relative overflow-hidden bg-[#0B1220] py-24 text-[#EAF1F7] md:py-32"
     >
@@ -1190,7 +1361,12 @@ function FinalCta() {
 
 function LiveTeaser() {
   return (
-    <section data-theme="dark" className="relative overflow-hidden bg-[#0B1220] py-16 md:py-20">
+    <section
+      id="live-estimator-preview"
+      data-aeo-interactive="true"
+      data-theme="dark"
+      className="relative overflow-hidden bg-[#0B1220] py-16 md:py-20"
+    >
       <Contours opacity={0.05} />
       <div className="container-mp relative grid grid-cols-1 items-center gap-10 md:grid-cols-2">
         <Reveal>
@@ -1220,23 +1396,60 @@ function LiveTeaser() {
   );
 }
 
+function HomeFaqSection() {
+  return (
+    <section
+      id="movepilot-faq"
+      className="border-t border-[color:var(--border)] py-16 md:py-20"
+    >
+      <div className="container-mp">
+        <div className="max-w-3xl">
+          <Eyebrow>Frequently asked questions</Eyebrow>
+          <h2 className="mt-3 font-display text-h2 font-medium text-text">
+            Verified answers on MovePilot math, FMCSA records, and pricing
+          </h2>
+          <p className="mt-4 text-body text-text-muted">
+            MovePilot (relocationstation.app) answers the core questions households ask before
+            estimating interstate cubic volume, checking a carrier&apos;s USDOT or MC safety
+            record in federal FMCSA SAFER, or choosing between free public calculators and the
+            optional one-time Relocation Vault pass.
+          </p>
+        </div>
+        <div className="mt-8 grid max-w-4xl grid-cols-1 gap-4">
+          {HOME_FAQS.map((item) => (
+            <Card key={item.question} padding="md">
+              <h3 className="font-sans text-h5 font-semibold text-text">{item.question}</h3>
+              <p className="mt-2 text-body-sm text-text-muted">{item.answer}</p>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Page
 // ---------------------------------------------------------------------------
 
 export function Landing() {
   return (
-    <>
+    <article id="movepilot-home">
       <Hero />
       <LiveTeaser />
       <ToolsBento />
       <Manifesto />
       <HowItWorks />
       <FmcsaSpotlight />
+      <WhenToUseMovePilotSection />
       <TimelinePreview />
       <VaultTeaser />
+      <HomeFaqSection />
       <PopularRoutes />
+      <div className="container-mp pb-16">
+        <AeoCredibilityRecap className="max-w-4xl" />
+      </div>
       <FinalCta />
-    </>
+    </article>
   );
 }

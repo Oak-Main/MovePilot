@@ -9,6 +9,7 @@ import { Timeline } from '@/pages/Timeline';
 import { Move } from '@/pages/Move';
 import { Pricing } from '@/pages/Pricing';
 import { Trust } from '@/pages/Trust';
+import { VsLeadBrokers } from '@/pages/VsLeadBrokers';
 import { Privacy } from '@/pages/Privacy';
 import { Terms } from '@/pages/Terms';
 import { Join } from '@/pages/Join';
@@ -49,6 +50,7 @@ export const routes: RouteDef[] = [
   { path: '/move/:slug', element: <Move />, theme: 'dark' },
   { path: '/pricing', element: <Pricing />, theme: 'dark' },
   { path: '/trust', element: <Trust />, theme: 'dark' },
+  { path: '/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math', element: <VsLeadBrokers />, theme: 'dark' },
   { path: '/privacy', element: <Privacy />, theme: 'dark' },
   { path: '/terms', element: <Terms />, theme: 'dark' },
 

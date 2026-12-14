@@ -1,6 +1,7 @@
 node_modules/
 .wrangler/
 dist/
+.ssr-tmp/
 .env
 .claude/ntfy-topic
 .claude/settings.local.json

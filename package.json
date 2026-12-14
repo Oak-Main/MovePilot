@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "wrangler pages dev",
     "dev:web": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir .ssr-tmp && node scripts/prerender-aeo.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

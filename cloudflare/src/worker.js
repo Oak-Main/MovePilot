@@ -80,6 +80,11 @@ const ROUTE_META = {
     description:
       "Where MovePilot's moving math and carrier records come from, how they are verified, and what the tool will never do with your data.",
   },
+  "/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math": {
+    title: "MovePilot vs. Moving Lead Brokers: FMCSA Verification & Cubic-Volume Math",
+    description:
+      "How deterministic cubic-foot volume math and live federal FMCSA SAFER USDOT verification compare to moving lead-broker marketplaces under 49 CFR Part 375.",
+  },
   "/privacy": {
     title: "Privacy Policy | MovePilot",
     description:
