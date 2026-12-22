@@ -437,7 +437,7 @@ export function Dashboard() {
                   <ListChecks size={16} aria-hidden="true" className="text-text-faint" />
                   {doneCount} of {taskTotal} tasks complete
                 </p>
-                <Button to="/dashboard/timeline" variant="secondary" block>
+                <Button to="/timeline" variant="secondary" block>
                   Open full timeline
                   <ArrowRight size={16} aria-hidden="true" />
                 </Button>
@@ -448,7 +448,7 @@ export function Dashboard() {
                 <p className="text-body text-text-muted">
                   Pick your move date to generate a week-by-week countdown.
                 </p>
-                <Button to="/dashboard/timeline">
+                <Button to="/timeline">
                   Create my timeline
                   <ArrowRight size={16} aria-hidden="true" />
                 </Button>

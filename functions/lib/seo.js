@@ -105,6 +105,58 @@ export function metaFor(url) {
   return ROUTE_META[url.pathname.replace(/\/$/, '')] ?? null;
 }
 
+// Every address the app can render (src/routes.tsx), without a trailing slash.
+// test/unknown-routes.test.js fails when the two lists disagree.
+export const APP_PATHS = new Set([
+  '',
+  '/tools',
+  '/tools/volume',
+  '/tools/weight',
+  '/tools/distance',
+  '/tools/carrier-check',
+  '/timeline',
+  '/pricing',
+  '/trust',
+  '/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math',
+  '/privacy',
+  '/terms',
+  '/join',
+  '/login',
+  '/dashboard',
+  '/dashboard/vault',
+  '/dashboard/vault/compare',
+  '/dashboard/alerts',
+  '/dashboard/settings',
+  '/admin',
+]);
+
+/** True when the app has a page for this path. /move/{from-st}_{to-st} is checked by shape only. */
+export function isAppPath(pathname) {
+  const path = pathname.replace(/\/index\.html$/, '/').replace(/\/+$/, '');
+  if (APP_PATHS.has(path)) return true;
+  const move = path.match(/^\/move\/([^/]+)$/);
+  return Boolean(move && parseMoveSlug(move[1]));
+}
+
+/**
+ * public/_redirects answers every unknown address with the app shell and a 200, so a
+ * made-up address looks like a real page to a search engine. Keep the shell (the app
+ * draws its own "not found" screen) but say 404 and noindex.
+ * @param {Request} request
+ * @param {Response} response
+ * @returns {Response}
+ */
+export function withNotFoundStatus(request, response) {
+  const ctype = response.headers.get('content-type') || '';
+  if ((request.method !== 'GET' && request.method !== 'HEAD') || response.status !== 200 || !ctype.includes('text/html')) return response;
+  if (isAppPath(new URL(request.url).pathname)) return response;
+  const headers = new Headers(response.headers);
+  headers.set('X-Robots-Tag', 'noindex');
+  headers.set('Cache-Control', 'no-store');
+  headers.delete('etag');
+  return new Response(response.body, { status: 404, headers });
+}
+
 const TAGS = /<!--[\s\S]*?-->|<(script|style|title)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^"'<>])*?>[\s\S]*?<\/\1(?=[\s/>])[^>]*>|<\/?[a-z][a-z0-9:-]*\b(?:"[^"]*"|'[^']*'|[^"'<>])*?>/gi;
 const ATTRS = /\s+([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

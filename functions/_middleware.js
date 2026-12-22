@@ -7,11 +7,12 @@
 //   5. relocationstation.app canonicalisation and SEO <head> injection
 //      (see functions/lib/seo.js): http -> https 301, www -> apex 308, and
 //      canonical / per-route title+description+OG / robots meta on HTML pages.
+//   6. Addresses the app has no page for answer 404 + noindex, not a 200 app shell.
 // (JSON *body* parsing is done per-handler via readJson(); this guard only ensures a
 // non-GET/DELETE request that declares a body uses application/json.)
 
 import { CORS_HEADERS, errorResponse } from './lib/respond.js';
-import { canonicalRedirect, withSeoHead } from './lib/seo.js';
+import { canonicalRedirect, withNotFoundStatus, withSeoHead } from './lib/seo.js';
 
 function withCors(response) {
   const headers = new Headers(response.headers);
@@ -35,7 +36,7 @@ export async function onRequest(context) {
 
   let response;
   try {
-    response = await next();
+    response = withNotFoundStatus(request, await next());
     response = await withSeoHead(request, response);
   } catch (e) {
     response = errorResponse(e);
