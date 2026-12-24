@@ -122,7 +122,7 @@ All endpoints are Cloudflare Pages Functions under `/api/*` (Workers runtime). F
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/geo/resolve?zip=` | ZIP → lat/lng/city/state (41,114 ZIP codes in `functions/lib/zip-centers.js`; 404 for an unknown ZIP) |
+| GET | `/api/geo/resolve?zip=` | ZIP → lat/lng/city/state (41,114 ZIP codes in `functions/lib/zip-centers.js`; `found: false` for an unknown ZIP) |
 | GET | `/api/catalog/items` | Named-item catalog + bedroom presets |
 | GET | `/api/fmcsa/lookup?usdot=\|mc=` | FMCSA record when `FMCSA_WEBKEY` is set; otherwise only a link to the official record |
 | POST | `/api/address/standardize` | Standardized address + utility-transfer checklist |
