@@ -191,6 +191,17 @@ describe('/privacy wording', () => {
     expect(text).toContain('local storage, not in a cookie');
     expect(text).toContain(`To ask us to delete your account and everything saved under it, email ${EMAIL}.`);
     expect(text).toContain('it does not delete the account itself, Vault quotes or reminders');
+    expect(text).toContain('The \u201cDelete saved inventories\u201d control in Settings');
+    expect(text).toContain('Reminders, including the phone number on each, cannot be deleted in the app.');
+    expect(text).not.toContain('Delete my data');
+  });
+
+  it('states how Do Not Track is treated, who receives data and who pays for partner links', () => {
+    expect(text).toContain('This site does not respond to Do Not Track or Global Privacy Control signals.');
+    expect(text).toContain('so other websites cannot read it');
+    expect(text).toContain('Data is shared with two companies to run and measure the site');
+    expect(text).toContain('A partner link, also called an affiliate link, is a link to another company that may pay us');
+    expect(text).toContain('No company pays us for links or referrals today.');
   });
 });
 
@@ -213,6 +224,11 @@ describe('/terms wording', () => {
     ]) {
       expect(text).toContain(sentence);
     }
+  });
+
+  it('says FMCSA records may be out of date and are not an endorsement', () => {
+    expect(text).toContain('Those records may be out of date or incomplete.');
+    expect(text).toContain('A record, or our link to it, is not an endorsement of any mover by us or by FMCSA.');
   });
 
   it('links to the privacy policy', () => {
@@ -296,7 +312,7 @@ describe('site claims match what the code does (2026-11-17)', () => {
   it('/trust promises no one-click account deletion', () => {
     const text = textOf(renderPath('/trust'));
     expect(text).not.toMatch(/one click|one-click/i);
-    expect(text).toContain('The \u201cDelete my data\u201d control in Settings deletes your saved inventories and signs you out.');
+    expect(text).toContain('The \u201cDelete saved inventories\u201d control in Settings deletes your saved inventories and signs you out.');
     expect(text).toContain(`To delete the account itself and everything saved under it, email ${EMAIL}.`);
   });
 

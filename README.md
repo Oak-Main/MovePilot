@@ -219,7 +219,8 @@ entity, postal address, contact email, governing law, effective date).
   `NON-KIT` in the two page files are additions for a site with accounts; each states
   only what the code and the live site did on the effective date. When that behaviour
   changes (a payment processor, an email or SMS provider, account deletion in the app, a
-  new analytics tool), change the matching sentence and move `effectiveDate`.
+  new analytics tool, a Do Not Track or partner-link change), change the matching sentence and move
+  `effectiveDate`.
 - The per-route `<title>` and description are supplied by Pages middleware
   (`functions/lib/seo.js`, `ROUTE_META`). Public-response verification checks the
   Pages serving path, including the public zone's analytics and host redirects.

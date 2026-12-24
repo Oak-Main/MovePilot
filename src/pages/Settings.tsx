@@ -22,10 +22,12 @@ import {
 } from '@/lib/api';
 import { Button, Card, Input, Badge, Eyebrow, Skeleton } from '@/components/ui';
 import { useTheme } from '@/lib/theme';
+import { LEGAL } from '@/lib/legal';
 
 /**
- * /dashboard/settings (§3.10) — account + a prominent "Delete my data" control (a
- * privacy proof point). Deletion uses real endpoints only: it removes every saved
+ * /dashboard/settings (§3.10) — account + a prominent "Delete saved inventories" control.
+ * It deletes inventories only: not the account, Vault quotes or reminders.
+ * Deletion uses real endpoints only: it removes every saved
  * inventory (GET /api/inventory/list → DELETE /api/inventory/[id]) and signs you out,
  * clearing all local tokens. No data is fabricated; a typed confirmation guards it.
  */
@@ -148,8 +150,7 @@ export function Settings() {
         <Eyebrow>Account</Eyebrow>
         <h1 className="font-display text-h2 font-medium text-text">Settings</h1>
         <p className="max-w-prose text-body-lg text-text-muted">
-          Your account, your data, your call. We never sell either — and everything here can be
-          deleted in one step.
+          Your account, your data, your call. We never sell either.
         </p>
       </header>
 
@@ -217,11 +218,12 @@ export function Settings() {
           </h2>
           <p className="text-body-sm text-text-muted">
             We never sell your data or your leads. We don&apos;t require your phone or email to use
-            the calculators, and you can erase everything you&apos;ve saved at any time.
+            the calculators. You can delete saved inventories and quotes in the app, or email us to
+            delete your account and everything saved under it.
           </p>
         </Card>
 
-        {/* Danger zone — Delete my data */}
+        {/* Danger zone — Delete saved inventories */}
         <Card
           padding="lg"
           className="flex flex-col gap-4 border-[color:var(--danger)]/40 bg-[color:var(--danger)]/[0.04]"
@@ -229,7 +231,7 @@ export function Settings() {
           <div className="flex flex-col gap-1">
             <h2 className="flex items-center gap-2 text-h4 font-semibold text-[color:var(--danger)]">
               <Trash2 size={20} aria-hidden="true" />
-              Delete my data
+              Delete saved inventories
             </h2>
             <p className="text-body-sm text-text-muted">
               Permanently removes{' '}
@@ -241,6 +243,13 @@ export function Settings() {
                 </span>
               )}{' '}
               and signs you out. This can&apos;t be undone.
+            </p>
+            <p className="text-body-sm text-text-muted">
+              Your account, Vault quotes and reminders are not deleted. To delete those, email{' '}
+              <a href={`mailto:${LEGAL.contactEmail}`} className="underline underline-offset-4">
+                {LEGAL.contactEmail}
+              </a>
+              .
             </p>
           </div>
 
@@ -264,7 +273,7 @@ export function Settings() {
                   className="inline-flex h-11 items-center gap-2 rounded-md bg-[color:var(--danger)] px-5 text-body font-medium text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Trash2 size={16} aria-hidden="true" />
-                  {deleting ? 'Deleting everything…' : 'Delete everything permanently'}
+                  {deleting ? 'Deleting inventories…' : 'Delete saved inventories'}
                 </button>
                 {deleteError && (
                   <p className="flex items-center gap-1.5 text-body-sm text-[color:var(--danger)]">

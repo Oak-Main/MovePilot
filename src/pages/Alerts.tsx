@@ -126,7 +126,7 @@ export function Alerts() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return setFormError('Enter what the reminder is for.');
-    if (!phone.trim()) return setFormError('Enter a phone number for the SMS.');
+    if (!phone.trim()) return setFormError('Enter a phone number.');
     if (!sendAt) return setFormError('Pick when to send the reminder.');
     const when = new Date(sendAt);
     if (Number.isNaN(when.getTime())) return setFormError('That send time isn’t valid.');
@@ -207,6 +207,7 @@ export function Alerts() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               prefix={<Phone size={16} aria-hidden="true" />}
+              hint="We do not send text messages yet, so you will not get one. Your phone number is saved with this reminder."
               required
             />
             <label className="flex flex-col gap-1.5">
@@ -229,7 +230,7 @@ export function Alerts() {
               </p>
             )}
             <p className="text-caption text-text-faint">
-              One text, at the time you choose. We never sell or reuse your number.
+              We never sell your number.
             </p>
           </form>
         </Card>
