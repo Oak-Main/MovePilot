@@ -33,9 +33,8 @@ function Reveal({ children, className }: { children: ReactNode; className?: stri
 /* ==========================================================================
    Pricing — Free vs Project Pass (Blueprint §3.6). Light ivory, calm. The Pass
    column carries the copper gradient border + copper-tint header band. Locked
-   features are shown as previews-with-sample-data + ONE unlock button. Price
-   copy is identical to the landing Vault teaser + upsell modal:
-   "$19.99–$29.99 one-time — no subscription". No dark patterns.
+   features are shown as previews-with-sample-data + ONE button. No payment exists
+   yet, so no price is shown anywhere: the Vault is a free preview. No dark patterns.
    Static page: reads local auth/premium state only (no fetch on mount).
    ========================================================================== */
 
@@ -43,17 +42,16 @@ const FREE_FEATURES = [
   'Inventory → cubic volume & CBM calculator',
   'Dimensional-weight & DIY-vs-LTL comparison',
   'Distance, fuel, and cost estimates',
-  'FMCSA carrier verification (authorization, insurance, safety)',
-  'Week-by-week move timeline',
-  'Anonymous use — no email or phone required',
+  'Direct links to any mover’s official FMCSA record',
+  'Week-by-week move timeline (free account)',
+  'Calculators with no email or phone required',
 ];
 
 const PASS_FEATURES = [
   'Everything in Free',
   'Relocation Vault — quote normalization & anomaly flags',
   'Multi-scenario cost comparison (DIY / container / full-service)',
-  'PDF quote drop-in extraction',
-  'Priority carrier re-checks',
+  'Quote text kept with each saved quote',
 ];
 
 interface GatedPreview {
@@ -115,7 +113,7 @@ export function Pricing() {
   // Unlock routes to purchase; the actual POST /api/premium/purchase happens on the
   // signed-in purchase flow. Anonymous users are sent to save-your-work first.
   const unlockTo = premium ? '/dashboard/vault' : signedIn ? '/dashboard/vault' : '/join';
-  const unlockLabel = premium ? 'Open the Vault' : 'Unlock the Project Pass';
+  const unlockLabel = premium ? 'Open the Vault' : 'Open the free preview';
 
   return (
     <div className="relative">
@@ -123,11 +121,11 @@ export function Pricing() {
         <Reveal className="mx-auto max-w-2xl text-center">
           <Eyebrow>Pricing</Eyebrow>
           <h1 className="mt-3 font-display text-h1 font-medium text-text">
-            Free forever. Premium only when you want it.
+            Free calculators. A free preview of the Vault.
           </h1>
           <p className="mt-4 text-body-lg text-text-muted">
-            The calculators, carrier checks, and timeline are always free and always anonymous. The
-            Relocation Vault is a one-time pass — never a subscription.
+            The calculators are free and need no account. The timeline and the Relocation Vault need a
+            free account, and the Vault is a free preview while we build it.
           </p>
         </Reveal>
 
@@ -173,19 +171,19 @@ export function Pricing() {
                 <div className="flex items-center justify-between gap-3">
                   <Eyebrow className="!text-copper-ink">Project Pass</Eyebrow>
                   <Badge tone="copper" icon={<ShieldCheck />}>
-                    Premium
+                    Preview
                   </Badge>
                 </div>
                 <p className="mt-3 font-display text-h1 font-medium text-text">
-                  $19.99–$29.99
+                  $0
                 </p>
                 <p className="text-body font-semibold text-copper-ink">
-                  one-time — no subscription
+                  free preview — no payment taken
                 </p>
               </div>
               <div className="flex flex-1 flex-col px-8 pb-8 pt-6">
                 <p className="text-body text-text-muted">
-                  Unlock the Relocation Vault for your move. No payment is taken yet: the price shown is what the pass will cost once payments open.
+                  Open the Relocation Vault for your move. There is nothing to buy and no card to enter.
                 </p>
                 <ul className="mt-6 flex-1 space-y-3">
                   {PASS_FEATURES.map((f) => (
@@ -203,8 +201,8 @@ export function Pricing() {
                   {!premium && (
                     <p className="mt-3 text-center text-caption text-text-faint">
                       {signedIn
-                        ? 'One-time payment. Cancel anytime — there is nothing to cancel.'
-                        : 'Save your work first, then unlock — inventory migrates with zero loss.'}
+                        ? 'No payment is taken.'
+                        : 'Create a free account first — your inventory comes with you.'}
                     </p>
                   )}
                 </div>
@@ -218,10 +216,10 @@ export function Pricing() {
           <Reveal className="mb-8 text-center">
             <Eyebrow className="!text-copper-ink">Inside the Vault</Eyebrow>
             <h2 className="mt-3 font-display text-h3 font-medium text-text">
-              A preview of what the Pass unlocks.
+              What the Vault does.
             </h2>
             <p className="mx-auto mt-3 max-w-prose text-body text-text-muted">
-              Sample data shown for layout — your real quotes and scenarios populate once unlocked.
+              Sample data shown for layout — your real quotes and scenarios appear once you open it.
             </p>
           </Reveal>
 
@@ -256,7 +254,7 @@ export function Pricing() {
               {unlockLabel}
             </Button>
             <span className="text-body-sm font-semibold text-copper-ink">
-              $19.99–$29.99 one-time — no subscription
+              Free preview — no payment taken
             </span>
           </div>
         </div>
@@ -265,7 +263,7 @@ export function Pricing() {
         <Reveal className="mx-auto mt-20 max-w-prose text-center">
           <div className="inline-flex items-center gap-2 text-body-sm text-text-muted">
             <Boxes size={18} aria-hidden="true" className="text-accent-ink dark:text-accent" />
-            No account is ever required to use the free tools.
+            No account is ever required to use the calculators.
           </div>
           <p className="mt-3 text-body-sm text-text-faint">
             We never sell your data or your leads. Delete your saved inventories anytime in Settings.

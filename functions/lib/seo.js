@@ -58,7 +58,7 @@ export const ROUTE_META = {
   '/tools': {
     title: 'Moving calculators: volume, weight, distance, carrier check | MovePilot',
     description:
-      'Free moving calculators: cubic volume from your own inventory, shipping weight, distance cost, and FMCSA carrier safety verification. No phone, no email, no lead brokers.',
+      'Free moving calculators: cubic volume from your own inventory, shipping weight, distance cost, and how to check a mover’s federal FMCSA record. No phone, no email, no lead brokers.',
   },
   '/pricing': {
     title: 'MovePilot pricing: what the tools cost',
@@ -73,12 +73,12 @@ export const ROUTE_META = {
   '/trust': {
     title: 'Why to trust MovePilot: data sources and verification',
     description:
-      "Where MovePilot's moving math and carrier records come from, how they are verified, and what the tool will never do with your data.",
+      "Where MovePilot's moving math comes from, how to check a mover's federal record, and what the tool will never do with your data.",
   },
   '/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math': {
     title: 'MovePilot vs. Moving Lead Brokers: FMCSA Verification & Cubic-Volume Math',
     description:
-      'How deterministic cubic-foot volume math and live federal FMCSA SAFER USDOT verification compare to moving lead-broker marketplaces under 49 CFR Part 375.',
+      'How deterministic cubic-foot volume math and official FMCSA mover records compare to moving lead-broker marketplaces under 49 CFR Part 375.',
   },
   '/privacy': {
     title: 'Privacy Policy | MovePilot',
@@ -98,7 +98,7 @@ export function metaFor(url) {
     if (places) {
       return {
         title: `${places.from} to ${places.to} moving costs: the real math | MovePilot`,
-        description: `What it actually costs to move from ${places.from} to ${places.to}: distance-based linehaul math, volume and weight from your own inventory, and FMCSA carrier verification. No lead brokers.`,
+        description: `What it actually costs to move from ${places.from} to ${places.to}: distance-based linehaul math, volume and weight from your own inventory, and how to check a mover’s federal FMCSA record. No lead brokers.`,
       };
     }
   }

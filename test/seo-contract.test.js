@@ -7,16 +7,16 @@ import { injectHead } from '../functions/lib/seo.js';
 const SHELL = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const ORIGIN = 'https://relocationstation.app';
 const DEFAULT_TITLE = 'MovePilot — Real math. No spam.';
-const DEFAULT_DESCRIPTION = 'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and verifies any carrier against federal FMCSA safety records. No phone. No email. No lead brokers.';
+const DEFAULT_DESCRIPTION = 'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and links you to any mover’s official FMCSA safety record. No phone. No email. No lead brokers.';
 const ROUTES = [
-  ['/tools', 'Moving calculators: volume, weight, distance, carrier check | MovePilot', 'Free moving calculators: cubic volume from your own inventory, shipping weight, distance cost, and FMCSA carrier safety verification. No phone, no email, no lead brokers.'],
+  ['/tools', 'Moving calculators: volume, weight, distance, carrier check | MovePilot', 'Free moving calculators: cubic volume from your own inventory, shipping weight, distance cost, and how to check a mover’s federal FMCSA record. No phone, no email, no lead brokers.'],
   ['/pricing', 'MovePilot pricing: what the tools cost', 'What MovePilot costs, what is free, and why the moving tools sell math instead of your contact information.'],
   ['/timeline', 'Moving timeline: week-by-week plan | MovePilot', 'A week-by-week moving timeline built around your actual move date and inventory, not a generic checklist.'],
-  ['/trust', 'Why to trust MovePilot: data sources and verification', "Where MovePilot's moving math and carrier records come from, how they are verified, and what the tool will never do with your data."],
+  ['/trust', 'Why to trust MovePilot: data sources and verification', "Where MovePilot's moving math comes from, how to check a mover's federal record, and what the tool will never do with your data."],
   ['/privacy', 'Privacy Policy | MovePilot', 'What MovePilot, operated by Oak and Main Developers LLC, collects when you visit or create an account, and what you can do about it.'],
   ['/terms', 'Terms of Use | MovePilot', 'The terms that govern your use of MovePilot, operated by Oak and Main Developers LLC.'],
-  ['/move/chicago-il_austin-tx', 'Chicago, IL to Austin, TX moving costs: the real math | MovePilot', 'What it actually costs to move from Chicago, IL to Austin, TX: distance-based linehaul math, volume and weight from your own inventory, and FMCSA carrier verification. No lead brokers.'],
-  ['/move/san-diego-ca_new-york-ny', 'San Diego, CA to New York, NY moving costs: the real math | MovePilot', 'What it actually costs to move from San Diego, CA to New York, NY: distance-based linehaul math, volume and weight from your own inventory, and FMCSA carrier verification. No lead brokers.'],
+  ['/move/chicago-il_austin-tx', 'Chicago, IL to Austin, TX moving costs: the real math | MovePilot', 'What it actually costs to move from Chicago, IL to Austin, TX: distance-based linehaul math, volume and weight from your own inventory, and how to check a mover’s federal FMCSA record. No lead brokers.'],
+  ['/move/san-diego-ca_new-york-ny', 'San Diego, CA to New York, NY moving costs: the real math | MovePilot', 'What it actually costs to move from San Diego, CA to New York, NY: distance-based linehaul math, volume and weight from your own inventory, and how to check a mover’s federal FMCSA record. No lead brokers.'],
 ];
 
 // Assertion readers are intentionally separate from the implementation.

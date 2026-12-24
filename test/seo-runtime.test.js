@@ -124,12 +124,12 @@ describe('SEO middleware with real compressed HTTP responses in workerd', () => 
     {
       path: '/tools',
       title: 'Moving calculators: volume, weight, distance, carrier check | MovePilot',
-      description: 'Free moving calculators: cubic volume from your own inventory, shipping weight, distance cost, and FMCSA carrier safety verification. No phone, no email, no lead brokers.',
+      description: 'Free moving calculators: cubic volume from your own inventory, shipping weight, distance cost, and how to check a mover’s federal FMCSA record. No phone, no email, no lead brokers.',
     },
     {
       path: '/trust',
       title: 'Why to trust MovePilot: data sources and verification',
-      description: "Where MovePilot's moving math and carrier records come from, how they are verified, and what the tool will never do with your data.",
+      description: "Where MovePilot's moving math comes from, how to check a mover's federal record, and what the tool will never do with your data.",
     },
   ];
   for (const route of routes) {

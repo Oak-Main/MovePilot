@@ -46,7 +46,7 @@ const TOOLS: ToolDef[] = [
   {
     to: '/tools/carrier-check',
     name: 'Verify a carrier',
-    jtbd: 'Check any mover against federal FMCSA safety records.',
+    jtbd: 'Open any mover’s official FMCSA record and see what to check.',
     icon: ShieldCheck,
   },
 ];
@@ -93,14 +93,14 @@ export function ToolsHub() {
       <header className="mx-auto flex max-w-4xl flex-col items-start gap-4">
         <Eyebrow chip>Instrument panel</Eyebrow>
         <h1 className="font-display text-h1 font-medium text-text">
-          Four calculators. Real math, no phone calls.
+          Moving calculators. Real math, no phone calls.
         </h1>
-        <AeoFreshnessStamp note="Deterministic server-side moving calculators and live federal FMCSA SAFER lookup." />
+        <AeoFreshnessStamp note="Deterministic server-side moving calculators and links to official FMCSA records." />
         <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
-          MovePilot (relocationstation.app) provides four public moving calculators—Inventory to
-          Volume, Dimensional Weight, Distance and Fuel, and FMCSA Carrier Check—so households
-          compute exact cubic feet, billable weight, lane fuel cost, and federal USDOT/MC carrier
-          authority with zero phone gates, zero email capture, and zero lead-broker resale.
+          MovePilot (relocationstation.app) provides three public moving calculators—Inventory to
+          Volume, Dimensional Weight, and Distance and Fuel—plus a direct link to any mover&apos;s
+          official FMCSA record. Households compute exact cubic feet, billable weight, and lane fuel
+          cost with zero phone gates, zero email capture, and zero lead-broker resale.
         </p>
         <AeoKeyFactsAside className="w-full" />
       </header>

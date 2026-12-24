@@ -161,7 +161,7 @@ export function Settings() {
             <span className="text-body text-text-muted">Plan</span>
             {premium ? (
               <Badge tone="copper" icon={<ShieldCheck />}>
-                Project Pass · Premium
+                Project Pass · Preview
               </Badge>
             ) : (
               <Badge tone="neutral">Free</Badge>
@@ -171,7 +171,7 @@ export function Settings() {
             <div className="flex items-center justify-between gap-3 rounded-md border border-copper/40 bg-[color:var(--copper-tint)]/60 p-3 dark:bg-[rgba(183,121,63,0.12)]">
               <span className="flex items-center gap-2 text-body-sm text-text-muted">
                 <Lock size={16} aria-hidden="true" className="text-copper" />
-                Unlock the Relocation Vault
+                Try the Relocation Vault
               </span>
               <Button to="/pricing" variant="copper" size="sm">
                 View the Pass

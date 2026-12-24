@@ -55,8 +55,7 @@ export function Terms() {
       {/* NON-KIT section */}
       <LegalHeading>Payments</LegalHeading>
       <LegalText>
-        No payment is taken on this site today: the pricing page shows a price for the Project Pass,
-        but no payment processor is connected and the site does not ask for or store card details.
+        No payment is taken on this site today: the Project Pass is a free preview, no payment processor is connected and the site does not ask for or store card details.
       </LegalText>
 
       <LegalHeading>Use of the site</LegalHeading>

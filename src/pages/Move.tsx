@@ -399,12 +399,12 @@ export function Move() {
 
               <m.p {...fade(0.3, 20)} className="max-w-prose text-body-lg text-[#A6B6C9]">
                 Get your exact cubic volume, shipping weight, and a real cost range for this lane —
-                and verify any carrier against federal FMCSA records. No phone, no email, no lead
+                then open any mover&apos;s official FMCSA record. No phone, no email, no lead
                 brokers.
               </m.p>
 
               {/* Lane facts — all from the route response */}
-              <m.dl {...fade(0.4)} className="grid grid-cols-3 gap-4 border-y border-white/10 py-5">
+              <m.dl {...fade(0.4)} className="grid grid-cols-2 gap-4 border-y border-white/10 py-5">
                 <div className="flex flex-col gap-1">
                   <dt className="text-caption uppercase tracking-[0.08em] text-[#8193A8]">
                     Distance
@@ -420,14 +420,6 @@ export function Move() {
                   </dt>
                   <dd className="data-hero tabular text-h4 font-semibold text-[#EAF1F7]">
                     {money(route.fuel_cost_usd)}
-                  </dd>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <dt className="text-caption uppercase tracking-[0.08em] text-[#8193A8]">
-                    Carriers on file
-                  </dt>
-                  <dd className="data-hero tabular text-h4 font-semibold text-[#EAF1F7]">
-                    {(route.origin_carrier_count + route.dest_carrier_count).toLocaleString('en-US')}
                   </dd>
                 </div>
               </m.dl>
@@ -465,7 +457,7 @@ export function Move() {
                 </li>
                 <li className="flex items-center gap-2">
                   <ShieldCheck size={16} aria-hidden="true" className="text-[#2FD3C1]" />
-                  FMCSA safety-verified
+                  Links to official FMCSA records
                 </li>
                 <li className="flex items-center gap-2">
                   <Ban size={16} aria-hidden="true" className="text-[#2FD3C1]" />

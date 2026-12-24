@@ -76,7 +76,7 @@ export function AuthShell({
             </li>
             <li className="flex items-center gap-2.5">
               <ShieldCheck size={18} aria-hidden="true" className="text-[#2FD3C1]" />
-              FMCSA-verified carrier data
+              Links to official FMCSA records
             </li>
             <li className="flex items-center gap-2.5">
               <PackageCheck size={18} aria-hidden="true" className="text-[#2FD3C1]" />
@@ -86,7 +86,7 @@ export function AuthShell({
         </div>
 
         <p className="relative z-10 text-caption text-[#8193A8]">
-          Powered by federal FMCSA SAFER records · updated weekly
+          Check any mover in the official FMCSA record before you book
         </p>
       </aside>
 

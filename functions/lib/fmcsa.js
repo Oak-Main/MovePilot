@@ -3,8 +3,8 @@
 // Two responsibilities:
 //   • parseFmcsaRecord(raw) — pure map of a SAFER-shaped object → plain-English report.
 //   • fetchAndCacheFmcsa(env, {usdot|mc}) — KV cache-first lookup; on miss + FMCSA_WEBKEY
-//     set, fetch SAFER, parse, cache 7d, meter usage; on miss + no key, not_cached.
-// Data provenance (§1 principle 3): every response carries source + fetched_at.
+//     set, fetch SAFER, parse, cache 7d, meter usage; on miss + no key, lookup_not_available.
+// Data provenance (§1 principle 3): every record found carries source + fetched_at.
 // Cloudflare Workers runtime ONLY (global fetch, KV, crypto). No Node APIs.
 
 import { FMCSA_LIABILITY_MINIMUM_USD, FMCSA_SOURCE, FMCSA_KV_TTL_SECONDS } from './constants.js';
@@ -70,6 +70,17 @@ function kvKey({ usdot, mc }) {
   return usdot != null ? `fmcsa:usdot:${usdot}` : `fmcsa:mc:${mc}`;
 }
 
+/** The mover's official FMCSA Company Snapshot page. */
+function federalRecordUrl({ usdot, mc }) {
+  const params = new URLSearchParams({
+    searchtype: 'ANY',
+    query_type: 'queryCarrierSnapshot',
+    query_param: usdot != null ? 'USDOT' : 'MC_MX',
+    query_string: String(usdot != null ? usdot : mc),
+  });
+  return `https://safer.fmcsa.dot.gov/query.asp?${params}`;
+}
+
 /**
  * Fetch a raw SAFER carrier record via the FMCSA QCMobile API. Only reached when
  * FMCSA_WEBKEY is set (never in tests, which run cache-only). Maps the QCMobile
@@ -118,8 +129,9 @@ async function fetchSaferRaw(env, { usdot, mc }) {
  * KV-cache-first FMCSA lookup (§5 FMCSA behavior).
  *   1. KV hit  → return cached parsed report (+ its stored source/fetched_at).
  *   2. Miss + FMCSA_WEBKEY set → fetch SAFER, parse, cache 7d, meter usage, return.
- *   3. Miss + no key → { found:false, reason:'not_cached', ... } (cache-only mode).
- * Always returns source + fetched_at.
+ *   3. Miss + no key → { found:false, reason:'lookup_not_available', record_url }: nothing was
+ *      fetched, so there is no source or fetched_at to report, only the official FMCSA page.
+ * A found record always carries source + fetched_at.
  * @param {object} env @param {{usdot?:string,mc?:string}} sel
  * @returns {Promise<object>} the response `data` object
  */
@@ -144,7 +156,7 @@ export async function fetchAndCacheFmcsa(env, sel) {
   // 2/3. Miss.
   if (!env || !env.FMCSA_WEBKEY) {
     // Cache-only mode: no live key, so nothing to verify.
-    return { found: false, reason: 'not_cached', source: FMCSA_SOURCE, fetched_at: now() };
+    return { found: false, reason: 'lookup_not_available', record_url: federalRecordUrl(sel) };
   }
 
   // 2. Live fetch + cache.

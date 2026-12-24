@@ -274,8 +274,7 @@ export interface FmcsaFound {
 export interface FmcsaNotFound {
   found: false;
   reason: string;
-  source: string;
-  fetched_at: string;
+  record_url: string;
 }
 export type FmcsaResult = FmcsaFound | FmcsaNotFound;
 
@@ -406,8 +405,6 @@ export interface RouteSummary {
   destination: { city: string; state: string; lat: number; lng: number };
   distance_miles: number;
   fuel_cost_usd: number;
-  origin_carrier_count: number;
-  dest_carrier_count: number;
   noindex: boolean;
   noindex_reason?: string;
 }

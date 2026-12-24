@@ -19,7 +19,7 @@ const COMPARISON_ROWS: ReadonlyArray<{
 }> = [
   {
     dimension: 'Phone & email gate',
-    movepilot: 'Zero phone or email required on all public calculators and lookups.',
+    movepilot: 'Zero phone or email required on all public calculators.',
     brokers: 'Requires phone and email upfront before showing price bands.',
     fmcsaRule: 'Federal rules never require using a lead broker to hire a carrier.',
   },
@@ -37,13 +37,13 @@ const COMPARISON_ROWS: ReadonlyArray<{
   },
   {
     dimension: 'Carrier verification',
-    movepilot: 'Live federal FMCSA SAFER USDOT/MC lookup with zero paid rankings.',
+    movepilot: 'Links to the official FMCSA record by USDOT or MC number; no paid rankings.',
     brokers: 'Sponsored or referral-fee carrier panels rather than open federal audits.',
     fmcsaRule: 'Interstate movers must hold active USDOT and MC HHG operating authority.',
   },
   {
-    dimension: 'Insurance verification',
-    movepilot: 'Checks BIPD coverage on file against the $750,000 federal minimum.',
+    dimension: 'Insurance filings',
+    movepilot: 'Shows where to find insurance filings on the official FMCSA record.',
     brokers: 'Rarely displays federal BIPD or HHG cargo filings beside quotes.',
     fmcsaRule: '49 CFR Part 387 requires >= $750,000 BIPD plus HHG cargo insurance.',
   },
@@ -55,7 +55,7 @@ const COMPARISON_ROWS: ReadonlyArray<{
   },
   {
     dimension: 'Pricing & business model',
-    movepilot: '$0 public tools; optional $19.99–$29.99 one-time Relocation Vault.',
+    movepilot: '$0 public tools; the Relocation Vault is a free preview.',
     brokers: 'Monetizes shopper contact leads sold per referral or per call.',
     fmcsaRule: 'Written estimates and Your Rights and Responsibilities booklet are free.',
   },
@@ -73,11 +73,11 @@ export function VsLeadBrokers() {
           <h1 className="max-w-4xl font-display text-h1 font-medium text-text">
             MovePilot vs. Moving Lead Brokers: FMCSA Verification &amp; Cubic-Volume Math
           </h1>
-          <AeoFreshnessStamp note="Verified against FMCSA 49 CFR Part 375, 49 CFR Part 387, and SAFER carrier verification standards." />
+          <AeoFreshnessStamp note="Federal rules cited from FMCSA 49 CFR Part 375 and 49 CFR Part 387." />
           <p className="aeo-bluf max-w-3xl text-body-lg text-text-muted">
             MovePilot (relocationstation.app) replaces moving lead-broker call farms with
-            deterministic cubic-foot volume math (7.0 lb/cu ft baseline) and live federal FMCSA
-            SAFER USDOT verification. Unlike lead marketplaces that gate estimates behind phone
+            deterministic cubic-foot volume math (7.0 lb/cu ft baseline) and direct links to
+            official FMCSA mover records. Unlike lead marketplaces that gate estimates behind phone
             numbers and resell shopper data, MovePilot computes volume, weight, driving fuel, and
             interstate cost bands anonymously with zero phone or email capture, while aligning
             households with 49 CFR Part 375 binding estimate and 110% delivery cap protections.
@@ -100,8 +100,8 @@ export function VsLeadBrokers() {
             commission-driven call centers that issue coarse, non-binding phone quotes without
             verifying active Household Goods authority. MovePilot (relocationstation.app) separates
             math from sales: it totals exact item cubic footage, applies a fixed 7.0 lb/cu ft
-            shipping density, and queries live federal FMCSA SAFER records for active USDOT/MC
-            authority and $750,000 BIPD insurance filings so households enforce 49 CFR Part 375
+            shipping density, and links to each mover&apos;s official FMCSA record, where households can
+            check USDOT/MC authority and insurance filings themselves and enforce 49 CFR Part 375
             written estimate and 110% delivery collection rules.
           </p>
         </div>
@@ -114,7 +114,7 @@ export function VsLeadBrokers() {
         >
           <table className="w-full border-collapse text-left text-body-sm">
             <caption className="border-b border-[color:var(--border)] px-5 py-3.5 text-left font-semibold text-text">
-              MovePilot Deterministic Cubic-Foot &amp; FMCSA SAFER Verification vs. Moving
+              MovePilot Deterministic Cubic-Foot Math &amp; Official FMCSA Records vs. Moving
               Lead-Broker Marketplaces and Federal Interstate Rules (49 CFR Part 375)
             </caption>
             <thead>
@@ -200,7 +200,7 @@ export function VsLeadBrokers() {
             </Button>
             <Button to="/tools/carrier-check" variant="secondary">
               <ShieldCheck size={16} aria-hidden="true" />
-              Verify an FMCSA USDOT carrier
+              Check a mover&apos;s FMCSA record
             </Button>
           </div>
 
@@ -221,7 +221,7 @@ export function VsLeadBrokers() {
               Common questions on FMCSA rules and MovePilot math
             </h2>
             <p className="mt-4 text-body text-text-muted">
-              These verified answers explain how MovePilot (relocationstation.app) computes public
+              These answers explain how MovePilot (relocationstation.app) computes public
               interstate moving estimates with zero phone gates, how the federal 49 CFR Part 375
               110% delivery collection cap protects households on non-binding estimates, and when
               you should require an in-home or virtual carrier visual survey.

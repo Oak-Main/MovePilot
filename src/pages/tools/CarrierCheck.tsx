@@ -1,21 +1,8 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
-import {
-  ShieldCheck,
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
-  Search,
-  Check,
-  X,
-  CloudOff,
-} from 'lucide-react';
-import { api, ApiError, type FmcsaResult, type FmcsaFound } from '@/lib/api';
+import { useState, type FormEvent } from 'react';
+import { ExternalLink, Search } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
-import { GaugeArc, type GaugeVerdict } from '@/components/ui/GaugeArc';
-import { Badge } from '@/components/ui/Badge';
-import { Skeleton } from '@/components/ui/Skeleton';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Button } from '@/components/ui/Button';
 import {
@@ -23,166 +10,76 @@ import {
   AeoFreshnessStamp,
   AeoKeyFactsAside,
 } from '@/components/AeoBlocks';
-import { AeoAttributionPoll } from '@/components/AeoAttributionPoll';
+import { FederalRecordChecks } from '@/components/FederalRecordChecks';
+import { FMCSA_SEARCH_URL, federalRecordUrl, type CarrierIdType } from '@/lib/federal-record';
 import type { WebMcpSubmitEvent } from '@/vite-env';
 
 /**
- * /tools/carrier-check — FMCSA lookup (§3.3). Left: a single "USDOT or MC number"
- * search with a segmented toggle. Right: the safety report card — a 0–100 gauge dial
- * (stroke = verdict), a verdict chip (icon + label), a <dl> of the federal record, and
- * a monospaced USDOT + "Last queried … UTC" line. All fields come verbatim from
- * GET /api/fmcsa/lookup — nothing is fabricated. Five states: idle, scanning, resolved,
- * not-verifiable (found:false), and upstream-unavailable (502 staleness banner).
+ * /tools/carrier-check — takes a USDOT or MC number and links to that mover's official
+ * FMCSA Company Snapshot, beside a list of what to read there. MovePilot holds no carrier
+ * records, so this page never shows a verdict, a score or a "last queried" time.
  */
 
-type LookupType = 'usdot' | 'mc';
-type Phase = 'idle' | 'scanning' | 'resolved' | 'notfound' | 'stale';
-
-// Verdict derived only from real federal fields.
-function verdictOf(r: FmcsaFound): { tier: Exclude<GaugeVerdict, 'neutral'>; label: string; value: number } {
-  const statusBad = /not\s|out of service|inactive|revoked|none/i.test(r.operating_status);
-  if (!r.authorized_for_hhg || statusBad) return { tier: 'danger', label: 'Not authorized', value: 18 };
-  if (!r.meets_750k_minimum || !r.insurance_on_file_usd) return { tier: 'warn', label: 'Caution', value: 58 };
-  return { tier: 'success', label: 'Authorized', value: 94 };
-}
-
-function verdictIcon(tier: GaugeVerdict, size = 20): ReactNode {
-  if (tier === 'success') return <CheckCircle2 size={size} aria-hidden="true" />;
-  if (tier === 'danger') return <XCircle size={size} aria-hidden="true" />;
-  if (tier === 'warn') return <AlertTriangle size={size} aria-hidden="true" />;
-  return <ShieldCheck size={size} aria-hidden="true" />;
-}
-
-function fmtTimestamp(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(
-    d.getUTCMinutes(),
-  )} UTC`;
-}
-
-function usd(n: number): string {
-  return `$${n.toLocaleString('en-US')}`;
-}
-
-function BoolRow({ ok, children }: { ok: boolean; children: ReactNode }) {
-  return (
-    <dd className="flex items-center justify-end gap-1.5 tabular font-medium text-text">
-      {ok ? (
-        <Check size={15} aria-hidden="true" className="text-[color:var(--success)]" />
-      ) : (
-        <X size={15} aria-hidden="true" className="text-[color:var(--danger)]" />
-      )}
-      {children}
-    </dd>
-  );
+interface RecordLink {
+  type: CarrierIdType;
+  number: string;
+  url: string;
 }
 
 export function CarrierCheck() {
-  const [type, setType] = useState<LookupType>('usdot');
+  const [type, setType] = useState<CarrierIdType>('usdot');
   const [q, setQ] = useState('');
-
-  const [phase, setPhase] = useState<Phase>('idle');
-  const [data, setData] = useState<FmcsaResult | null>(null);
-  const [staleInfo, setStaleInfo] = useState<string | null>(null);
+  const [record, setRecord] = useState<RecordLink | null>(null);
   const [inputError, setInputError] = useState<string | null>(null);
 
-  const runLookup = async (
-    lookupType: LookupType = type,
-    rawNumber: string = q,
-  ): Promise<Record<string, unknown>> => {
-    const value = rawNumber.trim();
-    if (!/^\d+$/.test(value)) {
-      const msg = `Enter a numeric ${lookupType.toUpperCase()} number.`;
+  const findRecord = (idType: CarrierIdType, number: string): Record<string, unknown> => {
+    if (!/^\d+$/.test(number)) {
+      const msg = `Enter a numeric ${idType.toUpperCase()} number.`;
       setInputError(msg);
-      return { ok: false, error: msg, identifier_type: lookupType, carrier_number: value };
+      setRecord(null);
+      return { ok: false, error: msg, identifier_type: idType, carrier_number: number };
     }
+    const url = federalRecordUrl(idType, number);
     setInputError(null);
-    setPhase('scanning');
-    setData(null);
-    setStaleInfo(null);
-    try {
-      const r = await api.fmcsa.lookup(lookupType === 'usdot' ? { usdot: value } : { mc: value });
-      setData(r);
-      setPhase(r.found ? 'resolved' : 'notfound');
-      if (r.found) {
-        const v = verdictOf(r);
-        return {
-          ok: true,
-          found: true,
-          identifier_type: lookupType,
-          carrier_number: value,
-          verdict: v.label,
-          score: v.value,
-          carrier_name: r.carrier_name,
-          usdot: r.usdot,
-          mc: r.mc,
-          operating_status: r.operating_status,
-          authorized_for_hhg: r.authorized_for_hhg,
-          insurance_on_file_usd: r.insurance_on_file_usd,
-          meets_750k_minimum: r.meets_750k_minimum,
-          crash_total: r.crash_total,
-          inspection_total: r.inspection_total,
-          plain_english: r.plain_english,
-          source: r.source,
-          fetched_at: r.fetched_at,
-        };
-      }
-      return {
-        ok: true,
-        found: false,
-        identifier_type: lookupType,
-        carrier_number: value,
-        reason: r.reason,
-        source: r.source,
-        fetched_at: r.fetched_at,
-      };
-    } catch (e) {
-      const msg =
-        e instanceof ApiError && (e.status === 502 || e.code === 'UPSTREAM')
-          ? e.message || 'FMCSA source temporarily unavailable.'
-          : e instanceof ApiError
-            ? e.message
-            : 'Lookup failed — please try again.';
-      setStaleInfo(msg);
-      setPhase('stale');
-      return { ok: false, error: msg, identifier_type: lookupType, carrier_number: value };
-    }
+    setRecord({ type: idType, number, url });
+    return {
+      ok: true,
+      identifier_type: idType,
+      carrier_number: number,
+      official_record_url: url,
+      note: 'MovePilot has not checked this carrier. Read the official FMCSA record.',
+    };
   };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const rawType = String(formData.get('identifier_type') || type);
-    const nextType: LookupType = rawType === 'mc' ? 'mc' : 'usdot';
+    const nextType: CarrierIdType =
+      String(formData.get('identifier_type') || type) === 'mc' ? 'mc' : 'usdot';
     const nextNumber = String(formData.get('carrier_number') ?? q).replace(/\D/g, '');
     if (nextType !== type) setType(nextType);
     if (nextNumber !== q) setQ(nextNumber);
 
-    const pending = runLookup(nextType, nextNumber);
+    const result = findRecord(nextType, nextNumber);
     const nativeEvent = e.nativeEvent as WebMcpSubmitEvent;
     if (nativeEvent.agentInvoked && typeof nativeEvent.respondWith === 'function') {
-      nativeEvent.respondWith(pending);
+      nativeEvent.respondWith(Promise.resolve(result));
     }
   };
-
-  const found = data && data.found ? (data as FmcsaFound) : null;
-  const verdict = found ? verdictOf(found) : null;
 
   return (
     <article id="fmcsa-carrier-check" className="container-mp py-12 md:py-20">
       <header className="flex flex-col gap-4">
-        <Eyebrow>Verify a carrier</Eyebrow>
+        <Eyebrow>Check a mover</Eyebrow>
         <h1 className="font-display text-h2 font-medium text-text">
           Check any mover against the federal record.
         </h1>
-        <AeoFreshnessStamp note="Live federal FMCSA SAFER USDOT and MC Household Goods authority verification." />
+        <AeoFreshnessStamp note="Now links straight to the official FMCSA record." />
         <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
-          MovePilot (relocationstation.app) verifies any interstate household-goods mover directly
-          against live federal FMCSA SAFER records by USDOT or MC number—checking active HHG
-          operating authority, $750,000 minimum BIPD liability insurance under 49 CFR Part 387,
-          crashes, and safety inspections with zero phone gates and zero stored searches.
+          MovePilot (relocationstation.app) opens any interstate mover&apos;s official FMCSA SAFER
+          record by USDOT or MC number and explains what to check there: active status,
+          household-goods authority, and insurance filings. MovePilot does not hold carrier records
+          or rate movers, so the answer always comes from the government page itself.
         </p>
         <AeoKeyFactsAside className="max-w-4xl" />
       </header>
@@ -192,11 +89,10 @@ export function CarrierCheck() {
         data-aeo-interactive="true"
         className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.15fr]"
       >
-        {/* ---------------- INPUTS (left) ---------------- */}
         <Card padding="lg" className="rounded-xl lg:sticky lg:top-20 lg:self-start">
           <form
-            toolname="verify_fmcsa_mover_usdot"
-            tooldescription="Verify an interstate household-goods mover against live federal FMCSA SAFER records by USDOT or MC number, returning operating status, HHG authorization, BIPD insurance coverage against the $750,000 minimum, crash count, and inspection totals with zero phone gates."
+            toolname="find_fmcsa_mover_record"
+            tooldescription="Return the address of an interstate mover's official FMCSA SAFER Company Snapshot for a USDOT or MC number. Does not check or rate the carrier."
             className="flex flex-col gap-4"
             onSubmit={handleSubmit}
           >
@@ -211,6 +107,7 @@ export function CarrierCheck() {
                 onChange={(e) => {
                   setType(e.target.value === 'mc' ? 'mc' : 'usdot');
                   setInputError(null);
+                  setRecord(null);
                 }}
                 toolparamdescription="Federal carrier identifier type: 'usdot' for USDOT number or 'mc' for Motor Carrier docket number."
                 className="sr-only"
@@ -226,8 +123,9 @@ export function CarrierCheck() {
                 ]}
                 value={type}
                 onChange={(v) => {
-                  setType(v as LookupType);
+                  setType(v as CarrierIdType);
                   setInputError(null);
+                  setRecord(null);
                 }}
                 block
               />
@@ -239,165 +137,59 @@ export function CarrierCheck() {
               inputMode="numeric"
               placeholder={type === 'usdot' ? 'e.g. 1234567' : 'e.g. 987654'}
               value={q}
-              onChange={(e) => setQ(e.target.value.replace(/\D/g, ''))}
+              onChange={(e) => {
+                setQ(e.target.value.replace(/\D/g, ''));
+                setRecord(null);
+              }}
               prefix={<Search size={16} aria-hidden="true" />}
               error={inputError ?? undefined}
               toolparamdescription="Numeric USDOT or MC carrier number (digits only, e.g. 1234567)."
               className="data-raw"
             />
 
-            <Button type="submit" block loading={phase === 'scanning'}>
-              <ShieldCheck size={16} aria-hidden="true" />
-              Verify authorization &amp; insurance
+            <Button type="submit" block>
+              Find the official record
             </Button>
-            <p className="text-caption text-text-faint">
-              Powered by federal FMCSA SAFER records · updated weekly. We never store your search.
+
+            <div aria-live="polite">
+              {record && (
+                <div className="flex flex-col gap-2 rounded-md border border-[color:var(--border-strong)] bg-surface-sunk p-4">
+                  <a
+                    href={record.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="tap-target inline-flex items-center gap-1.5 text-body font-semibold text-accent-text underline underline-offset-4 hover:text-text"
+                  >
+                    Open the FMCSA record for {record.type.toUpperCase()} {record.number}
+                    <ExternalLink size={16} aria-hidden="true" className="shrink-0" />
+                  </a>
+                  <p className="text-body-sm text-text-muted">
+                    Opens safer.fmcsa.dot.gov in a new tab. We have not checked this mover.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <p className="text-body-sm text-text-muted">
+              No number?{' '}
+              <a
+                href={FMCSA_SEARCH_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-accent-text underline underline-offset-4"
+              >
+                Search FMCSA by company name
+              </a>
+              . We never store what you type here.
             </p>
           </form>
         </Card>
 
-        {/* ---------------- READOUT (right) ---------------- */}
         <Card padding="lg" className="rounded-xl">
-          {phase === 'idle' ? (
-            <div className="flex min-h-[18rem] flex-col items-center justify-center gap-4 text-center">
-              <GaugeArc value={null} ariaLabel="Awaiting a carrier lookup">
-                <ShieldCheck size={28} aria-hidden="true" className="text-text-faint" />
-              </GaugeArc>
-              <p className="max-w-xs text-body text-text-muted">
-                Enter a USDOT to verify authorization &amp; insurance.
-              </p>
-            </div>
-          ) : phase === 'scanning' ? (
-            <div aria-busy="true" className="flex flex-col items-center gap-6">
-              <span className="sr-only">Querying the FMCSA record…</span>
-              <GaugeArc value={null} scanning ariaLabel="Scanning the FMCSA record">
-                <span className="text-caption uppercase tracking-[0.08em] text-text-faint">Scanning…</span>
-              </GaugeArc>
-              <div className="flex w-full flex-col gap-2">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Skeleton key={i} className="h-6 w-full" />
-                ))}
-              </div>
-            </div>
-          ) : phase === 'stale' ? (
-            <div className="flex flex-col gap-4">
-              <div className="flex items-start gap-3 rounded-md border border-[color:var(--warn)]/40 bg-[color:var(--warn)]/12 p-4">
-                <CloudOff size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-[color:var(--warn)]" />
-                <div className="flex flex-col gap-1">
-                  <p className="text-body-sm font-semibold text-warn-text">
-                    FMCSA source temporarily unavailable
-                  </p>
-                  <p className="text-body-sm text-text-muted">{staleInfo}</p>
-                </div>
-              </div>
-              <Button variant="secondary" size="sm" onClick={() => void runLookup()} className="self-start">
-                Retry lookup
-              </Button>
-            </div>
-          ) : phase === 'notfound' && data && !data.found ? (
-            <div className="flex flex-col gap-4">
-              <div className="flex items-start gap-3 rounded-md border border-[color:var(--border-strong)] bg-surface-sunk p-4">
-                <AlertTriangle size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-text-muted" />
-                <div className="flex flex-col gap-1">
-                  <p className="text-body-sm font-semibold text-text">Not verifiable</p>
-                  <p className="text-body-sm text-text-muted">{data.reason}</p>
-                </div>
-              </div>
-              <dl className="flex flex-col gap-1 border-t border-[color:var(--border)] pt-3 text-body-sm">
-                <div className="flex items-center justify-between">
-                  <dt className="text-text-faint">Source</dt>
-                  <dd className="data-raw text-text-muted">{data.source}</dd>
-                </div>
-                <div className="flex items-center justify-between">
-                  <dt className="text-text-faint">Fetched</dt>
-                  <dd className="data-raw text-text-muted">{fmtTimestamp(data.fetched_at)}</dd>
-                </div>
-              </dl>
-            </div>
-          ) : found && verdict ? (
-            <div className="flex flex-col gap-6">
-              {/* Gauge + verdict */}
-              <div className="flex flex-col items-center gap-4">
-                <div className="relative">
-                  {verdict.tier === 'success' && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 m-auto h-24 w-24 rounded-full bg-accent/30 animate-ping2"
-                    />
-                  )}
-                  <GaugeArc
-                    value={verdict.value}
-                    verdict={verdict.tier}
-                    ariaLabel={`Authorization status: ${verdict.label}`}
-                  >
-                    <span className={verdictColorClass(verdict.tier)}>{verdictIcon(verdict.tier, 30)}</span>
-                    <span className="mt-1 text-caption font-semibold uppercase tracking-[0.08em] text-text-muted">
-                      Status
-                    </span>
-                  </GaugeArc>
-                </div>
-                <Badge
-                  tone={verdict.tier}
-                  variant="soft"
-                  icon={verdictIcon(verdict.tier, 14)}
-                  className="text-body-sm"
-                >
-                  {verdict.label}
-                </Badge>
-                <p className="text-center text-h5 font-semibold text-text">{found.carrier_name}</p>
-              </div>
-
-              {/* Plain-English summary (verbatim) */}
-              {found.plain_english.length > 0 && (
-                <ul className="flex flex-col gap-2">
-                  {found.plain_english.map((line, i) => (
-                    <li key={i} className="flex items-start gap-2 text-body-sm text-text-muted">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-                      {line}
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {/* Federal record */}
-              <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2.5 border-t border-[color:var(--border)] pt-4 text-body-sm">
-                <dt className="text-text-muted">Authorized for household goods</dt>
-                <BoolRow ok={found.authorized_for_hhg}>{found.authorized_for_hhg ? 'Yes' : 'No'}</BoolRow>
-
-                <dt className="text-text-muted">Operating status</dt>
-                <dd className="text-right font-medium text-text">{found.operating_status}</dd>
-
-                <dt className="text-text-muted">Insurance on file</dt>
-                <dd className="text-right tabular font-medium text-text">{usd(found.insurance_on_file_usd)}</dd>
-
-                <dt className="text-text-muted">Meets $750k minimum</dt>
-                <BoolRow ok={found.meets_750k_minimum}>{found.meets_750k_minimum ? 'Yes' : 'No'}</BoolRow>
-
-                <dt className="text-text-muted">Crashes (total)</dt>
-                <dd className="text-right tabular font-medium text-text">
-                  {found.crash_total.toLocaleString('en-US')}
-                </dd>
-
-                <dt className="text-text-muted">Inspections (total)</dt>
-                <dd className="text-right tabular font-medium text-text">
-                  {found.inspection_total.toLocaleString('en-US')}
-                </dd>
-              </dl>
-
-              {/* Raw identifiers + timestamp */}
-              <div className="flex flex-col gap-1 border-t border-[color:var(--border)] pt-3 data-raw text-caption text-text-faint">
-                <div className="flex items-center justify-between">
-                  <span>USDOT {found.usdot}</span>
-                  {found.mc && <span>MC {found.mc}</span>}
-                </div>
-                <div className="flex items-center justify-between">
-                  <span>{found.source}</span>
-                  <span>Last queried {fmtTimestamp(found.fetched_at)}</span>
-                </div>
-              </div>
-            </div>
-          ) : null}
-          <AeoAttributionPoll />
+          <h2 className="mb-5 font-sans text-h5 font-semibold text-text">
+            What to check on the record
+          </h2>
+          <FederalRecordChecks />
         </Card>
       </section>
 
@@ -406,11 +198,4 @@ export function CarrierCheck() {
       </div>
     </article>
   );
-}
-
-function verdictColorClass(tier: GaugeVerdict): string {
-  if (tier === 'success') return 'text-[color:var(--success)]';
-  if (tier === 'warn') return 'text-[color:var(--warn)]';
-  if (tier === 'danger') return 'text-[color:var(--danger)]';
-  return 'text-accent-ink dark:text-accent';
 }

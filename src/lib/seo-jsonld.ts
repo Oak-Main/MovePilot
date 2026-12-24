@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 export const AEO_ORIGIN = 'https://relocationstation.app';
-export const AEO_LAST_UPDATED = '2026-12-13';
+export const AEO_LAST_UPDATED = '2026-12-24';
 export const AEO_BRAND_NAME = 'MovePilot';
 export const AEO_PUBLISHER_NAME = 'Oak and Main Developers LLC';
 
@@ -23,7 +23,7 @@ export const FMCSA_KEY_FACTS: readonly KeyFactItem[] = [
   {
     id: 'fmcsa-safer-carrier-check',
     claim:
-      'Active USDOT and MC household-goods operating authority, BIPD/cargo insurance filings, crash counts, and safety inspections are publicly verifiable directly through the federal FMCSA SAFER Company Snapshot system.',
+      'A mover’s USDOT status, household-goods operating authority, crash counts, and safety inspections are public in the federal FMCSA SAFER Company Snapshot, which links to the mover’s licensing and insurance filings.',
     sourceLabel: 'FMCSA SAFER Company Snapshot',
     sourceUrl: 'https://safer.fmcsa.dot.gov/',
   },
@@ -52,7 +52,7 @@ export const VS_BROKERS_FAQS: readonly FaqItem[] = [
   {
     question: 'Does MovePilot require a phone number or email address to estimate cubic volume or check a USDOT number?',
     answer:
-      'No. MovePilot (relocationstation.app) runs all public moving calculators—cubic volume, dimensional weight, driving distance and fuel, move cost range, and live FMCSA SAFER carrier verification—with zero phone gates, zero email capture, and zero lead-broker resale.',
+      'No. MovePilot (relocationstation.app) runs all public moving calculators—cubic volume, dimensional weight, driving distance and fuel, and move cost range—and links to each mover’s official FMCSA record with zero phone gates, zero email capture, and zero lead-broker resale.',
   },
   {
     question: 'How does the federal 110% delivery rule under 49 CFR Part 375 protect interstate movers?',
@@ -78,14 +78,14 @@ export const HOME_FAQS: readonly FaqItem[] = [
       'MovePilot (relocationstation.app) computes cubic feet from your room size or item inventory, converts volume to estimated shipping weight at 7.0 lb/cu ft, calculates ZIP-to-ZIP driving distance with a 1.2x road circuity factor, and outputs a transparent full-service vs. DIY range with zero phone or email gates.',
   },
   {
-    question: 'Where does MovePilot get its USDOT and MC carrier safety and insurance records?',
+    question: 'Does MovePilot verify movers or hold USDOT and MC carrier records?',
     answer:
-      'Every carrier lookup on MovePilot queries federal FMCSA SAFER records for active household-goods operating authority, BIPD insurance coverage against the $750,000 federal minimum under 49 CFR Part 387, crash history, and inspection totals, updated weekly with zero paid mover placement.',
+      'No. MovePilot does not hold carrier records or rate movers. The carrier check page opens a mover’s official FMCSA SAFER record by USDOT or MC number and explains what to read there: active status, household-goods authority, and the link to licensing and insurance filings.',
   },
   {
     question: 'What is included free versus in the optional Relocation Vault?',
     answer:
-      'All public calculators (Inventory to Volume, Dimensional Weight, Distance and Fuel, Instant Estimate, FMCSA Carrier Check, and the weekly Timeline preview) are free and anonymous. The optional Relocation Vault ($19.99–$29.99 one-time, no subscription) adds quote normalization, density anomaly flags, and multi-scenario cost comparisons.',
+      'All public calculators (Inventory to Volume, Dimensional Weight, Distance and Fuel, and Instant Estimate) are free and need no account. The move timeline and the Relocation Vault need a free account. The Vault adds quote normalization, density anomaly flags, and multi-scenario cost comparisons, and is a free preview: no payment is taken.',
   },
 ];
 
@@ -105,7 +105,7 @@ const ORGANIZATION_NODE = {
   legalName: AEO_PUBLISHER_NAME,
   url: AEO_ORIGIN,
   description:
-    'MovePilot (relocationstation.app) provides deterministic interstate moving calculators and live federal FMCSA SAFER carrier verification with zero phone gates and zero lead-broker data resale.',
+    'MovePilot (relocationstation.app) provides deterministic interstate moving calculators and links to official FMCSA mover records with zero phone gates and zero lead-broker data resale.',
   sameAs: ['https://github.com/Oak-Main/MovePilot'],
 };
 
@@ -140,7 +140,7 @@ function webAppNode(canonicalUrl: string, name: string, description: string, fea
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
-      description: 'Free public moving calculators and FMCSA carrier verification with zero phone or email gates; optional Relocation Vault one-time pass ($19.99–$29.99).',
+      description: 'Free public moving calculators with zero phone or email gates.',
     },
     featureList,
   };
@@ -167,7 +167,7 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
     articleId: 'movepilot-home',
     title: 'MovePilot — Real math. No spam.',
     description:
-      'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and verifies any carrier against federal FMCSA safety records. No phone. No email. No lead brokers.',
+      'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and links you to any mover’s official FMCSA safety record. No phone. No email. No lead brokers.',
     mdPath: '/index.md',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -175,12 +175,12 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
         ORGANIZATION_NODE,
         webAppNode(
           `${AEO_ORIGIN}/`,
-          'MovePilot Interstate Moving Calculator & FMCSA Carrier Verifier',
-          'MovePilot (relocationstation.app) calculates deterministic cubic volume, shipping weight (7.0 lb/cu ft), ZIP-to-ZIP driving distance, fuel cost, and interstate cost bands while verifying any mover against federal FMCSA SAFER records with zero phone or email gates.',
+          'MovePilot Interstate Moving Calculator',
+          'MovePilot (relocationstation.app) calculates deterministic cubic volume, shipping weight (7.0 lb/cu ft), ZIP-to-ZIP driving distance, fuel cost, and interstate cost bands and links to any mover’s official FMCSA SAFER record, with zero phone or email gates.',
           [
             'Deterministic inventory-to-cubic-feet and CBM volume calculation',
             'Instant ZIP-to-ZIP interstate moving cost range without phone or email capture',
-            'Live federal FMCSA SAFER USDOT and MC operating authority and $750,000 insurance check',
+            'Direct link to any mover’s official FMCSA SAFER record by USDOT or MC number',
             'Zero lead-broker data resale with escrowed identity and double-blind routing commitments',
           ],
         ),
@@ -193,7 +193,7 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
     articleId: 'moving-lead-brokers-vs-fmcsa-cubic-volume-math',
     title: 'MovePilot vs. Moving Lead Brokers: FMCSA Verification & Cubic-Volume Math',
     description:
-      'How deterministic cubic-foot volume math and live federal FMCSA SAFER USDOT verification compare to moving lead-broker marketplaces under 49 CFR Part 375.',
+      'How deterministic cubic-foot volume math and official FMCSA mover records compare to moving lead-broker marketplaces under 49 CFR Part 375.',
     mdPath: '/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math.md',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -202,7 +202,7 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
         articleNode(
           `${AEO_ORIGIN}/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math`,
           'MovePilot vs. Moving Lead Brokers: FMCSA Verification & Cubic-Volume Math',
-          'Structured comparison of MovePilot (relocationstation.app) deterministic cubic-foot volume math and live FMCSA SAFER carrier verification against moving lead-broker marketplaces and 49 CFR Part 375 federal interstate mover rules.',
+          'Structured comparison of MovePilot (relocationstation.app) deterministic cubic-foot volume math and official FMCSA mover records against moving lead-broker marketplaces and 49 CFR Part 375 federal interstate mover rules.',
         ),
         faqNode(`${AEO_ORIGIN}/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math`, VS_BROKERS_FAQS),
       ],
@@ -213,7 +213,7 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
     articleId: 'moving-calculators',
     title: 'Moving calculators: volume, weight, distance, carrier check | MovePilot',
     description:
-      'Free moving calculators: cubic volume from your own inventory, shipping weight, distance cost, and FMCSA carrier safety verification. No phone, no email, no lead brokers.',
+      'Free moving calculators: cubic volume from your own inventory, shipping weight, distance cost, and how to check a mover’s federal FMCSA record. No phone, no email, no lead brokers.',
     mdPath: '/tools.md',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -222,12 +222,12 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
         webAppNode(
           `${AEO_ORIGIN}/tools`,
           'MovePilot Public Moving Calculators',
-          'Four deterministic moving calculators for cubic volume, dimensional weight, driving distance and fuel, and live FMCSA SAFER carrier verification with zero phone or email gates.',
+          'Deterministic moving calculators for cubic volume, dimensional weight, and driving distance and fuel, plus a direct link to any mover’s official FMCSA record, with zero phone or email gates.',
           [
             'Inventory to Cubic Volume (cu ft and CBM)',
             'Dimensional Weight (139 / 166 / 194 divisors)',
             'ZIP-to-ZIP Driving Distance and Fuel Cost',
-            'FMCSA SAFER USDOT and MC Carrier Verification',
+            'Link to official FMCSA records by USDOT or MC number',
           ],
         ),
       ],
@@ -238,7 +238,7 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
     articleId: 'inventory-cubic-volume',
     title: 'MovePilot — Real math. No spam.',
     description:
-      'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and verifies any carrier against federal FMCSA safety records. No phone. No email. No lead brokers.',
+      'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and links you to any mover’s official FMCSA safety record. No phone. No email. No lead brokers.',
     mdPath: '/tools/volume.md',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -258,7 +258,7 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
     articleId: 'dimensional-weight-calculator',
     title: 'MovePilot — Real math. No spam.',
     description:
-      'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and verifies any carrier against federal FMCSA safety records. No phone. No email. No lead brokers.',
+      'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and links you to any mover’s official FMCSA safety record. No phone. No email. No lead brokers.',
     mdPath: '/tools/weight.md',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -278,7 +278,7 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
     articleId: 'distance-fuel-calculator',
     title: 'MovePilot — Real math. No spam.',
     description:
-      'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and verifies any carrier against federal FMCSA safety records. No phone. No email. No lead brokers.',
+      'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and links you to any mover’s official FMCSA safety record. No phone. No email. No lead brokers.',
     mdPath: '/tools/distance.md',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -298,7 +298,7 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
     articleId: 'fmcsa-carrier-check',
     title: 'MovePilot — Real math. No spam.',
     description:
-      'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and verifies any carrier against federal FMCSA safety records. No phone. No email. No lead brokers.',
+      'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and links you to any mover’s official FMCSA safety record. No phone. No email. No lead brokers.',
     mdPath: '/tools/carrier-check.md',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -306,12 +306,12 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
         ORGANIZATION_NODE,
         webAppNode(
           `${AEO_ORIGIN}/tools/carrier-check`,
-          'MovePilot FMCSA USDOT & MC Carrier Verifier',
-          'Live federal FMCSA SAFER carrier verification tool checking interstate household-goods operating authority, $750,000 minimum liability insurance on file, crash counts, and inspections with zero phone gates.',
+          'MovePilot FMCSA Record Finder',
+          'Opens a mover’s official FMCSA SAFER Company Snapshot by USDOT or MC number and explains what to read there. MovePilot does not hold or rate carrier records.',
           [
-            'USDOT and MC carrier lookup against federal FMCSA SAFER records',
-            'Active Household Goods (HHG) operating authority verification',
-            '$750,000 BIPD liability minimum compliance check under 49 CFR Part 387',
+            'Direct link to the official FMCSA record by USDOT or MC number',
+            'What household-goods operating authority looks like on the record',
+            'Where to find licensing and insurance filings',
           ],
         ),
       ],
@@ -322,7 +322,7 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
     articleId: 'trust-and-verification',
     title: 'Why to trust MovePilot: data sources and verification',
     description:
-      "Where MovePilot's moving math and carrier records come from, how they are verified, and what the tool will never do with your data.",
+      "Where MovePilot's moving math comes from, how to check a mover's federal record, and what the tool will never do with your data.",
     mdPath: '/trust.md',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -330,8 +330,8 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
         ORGANIZATION_NODE,
         articleNode(
           `${AEO_ORIGIN}/trust`,
-          'Why to Trust MovePilot: Federal FMCSA Data Sources & Zero Lead Resale',
-          'How MovePilot (relocationstation.app) guarantees escrowed identity, double-blind routing, deterministic moving math, and live federal FMCSA SAFER carrier verification with zero lead resale.',
+          'Why to Trust MovePilot: Data Sources & Zero Lead Resale',
+          'How MovePilot (relocationstation.app) guarantees escrowed identity, double-blind routing, deterministic moving math, and direct links to official FMCSA mover records with zero lead resale.',
         ),
       ],
     },

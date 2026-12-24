@@ -2,7 +2,8 @@
 // SPEC §3 feature 6, §5 (FMCSA), §6.8. No auth (anonymous-friendly SEO asset).
 // Query MUST carry exactly one of ?usdot=<n> or ?mc=<n>. Behavior (§5): KV cache-first
 // via fetchAndCacheFmcsa(); returns the parsed report + source + fetched_at, or
-// {found:false, reason} when not verifiable. Upstream failures surface as 502.
+// {found:false, reason, record_url} when this site cannot look the carrier
+// up. Upstream failures surface as 502.
 
 import { ok, errorResponse, HttpError } from '../../lib/respond.js';
 import { fetchAndCacheFmcsa } from '../../lib/fmcsa.js';
