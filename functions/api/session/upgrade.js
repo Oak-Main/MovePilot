@@ -9,6 +9,7 @@
 import { ok, HttpError } from '../../lib/respond.js';
 import { readJson } from '../../_middleware.js';
 import { getSession, verifyPassword, hashPassword } from '../../lib/auth.js';
+import { countAttempt } from '../../lib/attempts.js';
 import { getDb, id, now } from '../../lib/db.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -37,6 +38,10 @@ export async function onRequestPost({ request, env }) {
   const emailLower = email.toLowerCase();
   const ts = now();
   const sessionId = ctx.session.id;
+
+  // This handler checks a password, so it shares the sign-in limits.
+  await countAttempt(request, env, 'login_caller');
+  await countAttempt(request, env, 'login', emailLower);
 
   // Register-or-attach: if the email exists, the password MUST match (else 409);
   // otherwise create a fresh user.

@@ -8,6 +8,10 @@
 import { describe, it, expect } from 'vitest';
 import { hashPassword, verifyPassword, mintToken, hashToken } from '../functions/lib/auth.js';
 import { onRequestPost as upgrade } from '../functions/api/session/upgrade.js';
+import { onRequestPost as login } from '../functions/api/auth/login.js';
+import { onRequestPost as register } from '../functions/api/auth/register.js';
+import { onRequestPost as anon } from '../functions/api/session/anon.js';
+import { ATTEMPT_LIMITS } from '../functions/lib/attempts.js';
 
 const ENV = { AUTH_TOKEN_SECRET: 'test-secret-key' };
 
@@ -134,6 +138,12 @@ function makeFakeD1(state) {
       }
       return { meta: { changes: 1 } };
     }
+    if (sql.includes('INSERT INTO auth_attempts')) {
+      const counts = (state.attempts ??= new Map());
+      counts.set(params[0], (counts.get(params[0]) ?? 0) + 1);
+      return { attempts: counts.get(params[0]) };
+    }
+    if (sql.includes('DELETE FROM auth_attempts')) return { meta: {} };
     throw new Error('unmocked SQL: ' + sql);
   }
   function prepare(sql) {
@@ -239,5 +249,54 @@ describe('anonymous → registered upgrade (§4.5)', () => {
       code: 'UNAUTHENTICATED',
       status: 401,
     });
+  });
+});
+
+describe('accounts without AUTH_TOKEN_SECRET', () => {
+  it('issues no token and accepts none', async () => {
+    const env = { MP_DB: makeFakeD1({ users: [], sessions: [], inventory_states: [] }) };
+    const refused = { status: 503 };
+    await expect(hashToken('any-token', {})).rejects.toMatchObject(refused);
+    await expect(anon({ request: new Request('http://local/'), env })).rejects.toMatchObject(refused);
+    const withBearer = new Request('http://local/', { method: 'POST', headers: { Authorization: 'Bearer x' } });
+    await expect(upgrade({ request: withBearer, env })).rejects.toMatchObject(refused);
+  });
+});
+
+describe('attempt limits', () => {
+  const post = (body, ip = '203.0.113.7') =>
+    new Request('http://local/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip },
+      body: JSON.stringify(body),
+    });
+  const freshEnv = () => ({
+    ...ENV,
+    MP_DB: makeFakeD1({ users: [], sessions: [], inventory_states: [] }),
+  });
+
+  it('refuses the sign-in after the limit, for that caller and email only', async () => {
+    const env = freshEnv();
+    const tryLogin = (email, ip) => login({ request: post({ email, password: 'wrong-pass' }, ip), env });
+    for (let i = 0; i < ATTEMPT_LIMITS.login.max; i++) {
+      await expect(tryLogin('a@example.com')).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    }
+    await expect(tryLogin('a@example.com')).rejects.toMatchObject({ code: 'RATE_LIMITED', status: 429 });
+    await expect(tryLogin('A@Example.com')).rejects.toMatchObject({ code: 'RATE_LIMITED' });
+    await expect(tryLogin('b@example.com')).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    await expect(tryLogin('a@example.com', '198.51.100.9')).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+  });
+
+  it('refuses sign-ups after the limit', async () => {
+    const env = freshEnv();
+    // An existing address answers before any password hashing, so the loop stays quick.
+    env.MP_DB = makeFakeD1({
+      users: [{ id: 'u', email_lower: 'taken@example.com' }], sessions: [], inventory_states: [],
+    });
+    const trySignup = () => register({ request: post({ email: 'taken@example.com', password: 'password123' }), env });
+    for (let i = 0; i < ATTEMPT_LIMITS.register.max; i++) {
+      await expect(trySignup()).rejects.toMatchObject({ code: 'CONFLICT' });
+    }
+    await expect(trySignup()).rejects.toMatchObject({ code: 'RATE_LIMITED' });
   });
 });

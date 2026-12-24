@@ -7,6 +7,7 @@ import { ok, HttpError } from '../../lib/respond.js';
 import { readJson } from '../../_middleware.js';
 import { getDb, id, now } from '../../lib/db.js';
 import { hashPassword, mintToken, hashToken } from '../../lib/auth.js';
+import { countAttempt } from '../../lib/attempts.js';
 
 // Minimal, deterministic email shape check (no network, no fake precision).
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,6 +26,8 @@ export async function onRequestPost({ request, env }) {
 
   const db = getDb(env);
   const emailLower = email.toLowerCase();
+
+  await countAttempt(request, env, 'register');
 
   // 409 if the email already exists (unique email_lower, §4.1).
   const existing = await db
