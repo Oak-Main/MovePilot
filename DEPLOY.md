@@ -49,13 +49,18 @@ Add the **same** `MP_DB` + `MP_KV` bindings, the `MP_FMCSA_INGEST` producer, and
 ## 2. Migrate + seed
 ```bash
 npm run migrate:remote      # applies migrations/*.sql to the remote D1
-npm run seed:remote         # loads seed/*.json (item volumes, ZIP-3 centroids, ad slots, ...) into KV
+npm run seed:remote         # loads seed/*.json (item volumes, bedroom presets, ad slots, ...) into KV
 ```
 
-## 3. Secrets (all optional — the app runs in fallback/cache-only mode without them)
+## 3. Secrets
+`AUTH_TOKEN_SECRET` is **required** for accounts: without it sign-up, sign-in and saved data answer 503
+(the calculators still work). Set it, and apply the migrations, before you publish. The others are optional.
+
+Do not set `FMCSA_WEBKEY` yet: `parseFmcsaRecord` in `functions/lib/fmcsa.js` reads operating authority from
+the wrong field and would call authorized movers unauthorized. Release the key and a parser fix together.
 ```bash
 npx wrangler pages secret put NCOA_PROVIDER_KEY    # address standardization (Lob/Smarty/Melissa)
-npx wrangler pages secret put FMCSA_WEBKEY         # SAFER live queries (else cache-only)
+# npx wrangler pages secret put FMCSA_WEBKEY       # only together with the parser fix, see above
 npx wrangler pages secret put SMS_PROVIDER_KEY      # premium SMS alerts
 npx wrangler pages secret put ADMIN_API_KEY         # admin console bearer
 npx wrangler pages secret put AUTH_TOKEN_SECRET     # HMAC signing key (set a strong random value)

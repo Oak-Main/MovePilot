@@ -85,3 +85,18 @@ Pre-release Pages rollback target: deployment
 `a7f5a65b4f5f50ad58149743630d41c4e8a14179`. The December 10, 2026
 Cloudflare project read confirmed it as the canonical production deployment.
 
+## Post-launch audit fixes: cost advice, ZIPs, pages, sign-in (2026-12-24)
+
+Owner approval: "Yes please; continue end to end with all approvals given."
+
+- **Cost advice:** one model (`functions/lib/scenarios.js`) prices a rental truck, a container and a full-service mover, and the site names the lowest. The weight tool now gives billable weight and makes no claim about moving methods.
+- **ZIP codes:** 41,114 ZIP codes instead of 45 three-digit areas, with plain errors for unknown ZIPs and sea crossings.
+- **Search:** 14 pages have their own prerendered HTML, title and description. Unknown addresses and unlisted city pairs that do not exist answer 404; account pages are `noindex`.
+- **Timeline:** works without an account and is kept in the browser.
+- **Phones:** each tool's first field is on the first screen; key facts are folded.
+- **Sign-in:** `AUTH_TOKEN_SECRET` is required, attempts are limited (migration `0005`), and react-router is at 7.18.8.
+- **Not done:** live FMCSA lookup (needs a web key and a parser fix together) and a paid Vault (owner decision).
+
+Validation: 244 tests, typecheck, build, AEO linter, 35 accessibility scans with no violations, `npm audit --omit=dev` clean, and browser checks at 390 and 1440 px.
+
+Rollback: Pages deployment `0a8efbd4-8d34-481a-a63c-b3933c32ef39`, then revert the merge and re-upload the Markdown copies.
