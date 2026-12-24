@@ -16,15 +16,16 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>MovePilot — Real math. No spam.</title>
     <script>
-      // Apply persisted / OS theme BEFORE first paint to avoid a flash.
-      // The header toggle overrides OS preference and persists to localStorage.
+      // Apply the saved theme BEFORE first paint. Public pages default to dark and
+      // account pages to light (src/routes.tsx), so any other start would flash. The header toggle saves the visitor's choice.
       (function () {
         try {
           var stored = localStorage.getItem('mp-theme');
-          var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          var pageDefault = /^\/(dashboard|admin)(\/|$)/.test(location.pathname) ? 'light' : 'dark';
+          var theme = stored === 'light' || stored === 'dark' ? stored : pageDefault;
           document.documentElement.setAttribute('data-theme', theme);
         } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.setAttribute('data-theme', 'dark');
         }
       })();
     </script>
