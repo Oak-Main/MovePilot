@@ -257,7 +257,7 @@ Task D1 corrected semantic list markup, meter required attributes, visible-label
 
 ## Data and upkeep
 
-- **ZIP locations:** `node scripts/build-zip-centers.mjs` rebuilds `functions/lib/zip-centers.js` from the US Census Bureau gazetteer and [GeoNames](https://www.geonames.org/) postal codes ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), adapted). The credit on the distance page must stay.
+- **ZIP locations:** `node scripts/build-zip-centers.mjs <US.txt> <census.json>` (inputs described in the script) rebuilds `functions/lib/zip-centers.js` from US Census Bureau ZIP area centers and [GeoNames](https://www.geonames.org/) postal codes ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), adapted). The credit on the distance page must stay.
 - **Fuel price:** change `FUEL_PRICE_USD_PER_GAL` and `FUEL_PRICE_AS_OF` in both `functions/lib/constants.js` and `src/lib/model.ts`, using the [EIA weekly U.S. regular gasoline price](https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_nus_w.htm), then run `node scripts/build-public-routes.mjs`.
 - **City-pair pages:** the published list is `functions/lib/public-routes.js`. After a change, run `node scripts/build-public-routes.mjs`, then add the page to `aeo.config.json` and `public/sitemap.xml`. Any other `/move/*` address answers 404, or is served `noindex` when the pair exists in D1.
 - **Prerendering:** the build writes one HTML file per public page and a bare `app-shell.html` that serves account pages (`noindex`) and unknown addresses (404).
