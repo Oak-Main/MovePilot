@@ -2,12 +2,14 @@ import { describe, it } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { onRequest } from '../functions/_middleware.js';
-import { APP_PATHS, isAppPath } from '../functions/lib/seo.js';
+import { PUBLIC_ROUTES } from '../functions/lib/public-routes.js';
+import { APP_PATHS, classifyPath } from '../functions/lib/seo.js';
 
 const ORIGIN = 'https://relocationstation.app';
 const SHELL = '<!doctype html><html><head><title>Shell</title></head><body><div id="root"></div></body></html>';
-const get = (path, { method = 'GET', body = SHELL, type = 'text/html; charset=utf-8' } = {}) =>
+const get = (path, { method = 'GET', body = SHELL, type = 'text/html; charset=utf-8', env } = {}) =>
   onRequest({
+    env,
     request: new Request(ORIGIN + path, { method }),
     next: async () => new Response(method === 'HEAD' ? null : body, { headers: { 'content-type': type } }),
   });
@@ -43,13 +45,67 @@ describe('addresses the app has no page for', () => {
         assert.equal((await get(form)).status, 200, form);
       }
     }
-    assert.equal((await get('/move/austin-tx_denver-co')).status, 200);
-    assert.ok(isAppPath('/index.html'));
+    for (const { slug } of PUBLIC_ROUTES) assert.equal((await get(`/move/${slug}`)).status, 200, slug);
+    assert.equal(classifyPath('/index.html').kind, 'page');
   });
 
   it('leaves files and API answers alone', async () => {
     assert.equal((await get('/assets/zz.js', { type: 'text/javascript' })).status, 200);
     assert.equal((await get('/api/zz', { type: 'application/json', body: '{}' })).status, 200);
+  });
+});
+
+describe('addresses without their own HTML file', () => {
+  const HOME = '<!doctype html><html><head><title>Home</title></head><body>HOME TEXT</body></html>';
+  /** Pages answers a missing file with the home page; ASSETS has the bare shell. */
+  const env = (rows = {}) => ({
+    ASSETS: {
+      fetch: async (request) =>
+        new URL(request.url).pathname === '/app-shell'
+          ? new Response(SHELL, { headers: { 'content-type': 'text/html' } })
+          : new Response('', { status: 404 }),
+    },
+    MP_DB: {
+      prepare: () => ({ bind: (slug) => ({ first: async () => rows[slug] ?? null }) }),
+    },
+  });
+
+  it('never sends the home page text for an unknown address', async () => {
+    const response = await get('/zz-not-a-page', { body: HOME, env: env() });
+    assert.equal(response.status, 404);
+    assert.ok(!(await response.text()).includes('HOME TEXT'));
+  });
+
+  for (const path of ['/login', '/join', '/dashboard', '/dashboard/vault', '/admin']) {
+    it(`sends the bare app and noindex for ${path}`, async () => {
+      const response = await get(path, { body: HOME, env: env() });
+      const html = await response.text();
+      assert.equal(response.status, 200);
+      assert.ok(!html.includes('HOME TEXT'));
+      assert.match(html, /<meta name='robots' content='noindex'>/);
+      assert.doesNotMatch(html, /index,follow/);
+    });
+  }
+
+  it('answers 404 for a well-formed city pair that does not exist', async () => {
+    const response = await get('/move/san-diego-ca_new-york-ny', { body: HOME, env: env() });
+    assert.equal(response.status, 404);
+  });
+
+  it('serves a city pair from the database and follows its noindex flag', async () => {
+    const rows = { 'austin-tx_denver-co': { noindex: 0 }, 'lost-springs-wy_monowi-ne': { noindex: 1 } };
+    const open = await get('/move/austin-tx_denver-co', { body: HOME, env: env(rows) });
+    assert.equal(open.status, 200);
+    assert.match(await open.text(), /index,follow/);
+    const thin = await get('/move/lost-springs-wy_monowi-ne', { body: HOME, env: env(rows) });
+    assert.equal(thin.status, 200);
+    assert.match(await thin.text(), /content='noindex'/);
+  });
+
+  it('keeps a city pair reachable, but out of search, when the database fails', async () => {
+    const response = await get('/move/austin-tx_denver-co', { body: HOME, env: { ASSETS: env().ASSETS } });
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), /content='noindex'/);
   });
 });
 
@@ -60,7 +116,7 @@ describe('links inside the app', () => {
     for (const file of files) {
       const source = readFileSync(new URL(file, dir), 'utf8');
       for (const [, path] of source.matchAll(/\b(?:to|href)(?:=|: )["'](\/[^"'#?]*)/g)) {
-        assert.ok(isAppPath(path), `${file} links to ${path}`);
+        assert.notEqual(classifyPath(path).kind, 'unknown', `${file} links to ${path}`);
       }
     }
   });

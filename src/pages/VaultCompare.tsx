@@ -48,7 +48,7 @@ function ScenarioTable({ data }: { data: ScenarioResult }) {
     <div className="overflow-x-auto">
       <table className="w-full min-w-[36rem] border-collapse text-body-sm">
         <caption className="sr-only">
-          Cost by scenario and cost driver. Recommended: {recommended}.
+          Cost by scenario and cost driver. Lowest total: {recommended}.
         </caption>
         <thead>
           <tr className="border-b border-[color:var(--border-strong)]">
@@ -70,7 +70,7 @@ function ScenarioTable({ data }: { data: ScenarioResult }) {
                     <span className="text-h5 font-semibold text-text">{s.name}</span>
                     {isRec && (
                       <Badge tone="accent" icon={<Trophy />}>
-                        Recommended
+                        Lowest total
                       </Badge>
                     )}
                   </span>
@@ -220,8 +220,8 @@ export function VaultCompare() {
           Compare your options
         </h1>
         <p className="max-w-prose text-body-lg text-text-muted">
-          DIY truck, portable container, or full-service — priced by cost driver, with the cheapest
-          scenario recommended. The math runs server-side; nothing here is estimated in your browser.
+          DIY truck, portable container, or full-service — priced by cost driver, with the lowest
+          total marked. The math runs server-side; nothing here is estimated in your browser.
         </p>
       </header>
 

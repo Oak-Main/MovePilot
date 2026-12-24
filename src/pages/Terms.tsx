@@ -43,8 +43,8 @@ export function Terms() {
       {/* NON-KIT section */}
       <LegalHeading>Accounts</LegalHeading>
       <LegalText>
-        You can use the calculators and the carrier check without an account. An account is
-        optional; it is needed for timelines, the Relocation Vault and reminders, and you sign in
+        You can use the calculators, the carrier check and the timeline without an account. An
+        account is optional; it is needed for the Relocation Vault and reminders, and you sign in
         with an email address and a password. What an account stores is set out in the{' '}
         <Link to="/privacy" className={legalLinkClass}>
           Privacy Policy

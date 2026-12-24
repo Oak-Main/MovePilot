@@ -1,26 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Scale, AlertTriangle, Zap } from 'lucide-react';
+import { AlertTriangle, Scale } from 'lucide-react';
 import { api, ApiError, type DimWeightResult } from '@/lib/api';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { StatTile } from '@/components/ui/StatTile';
 import { SegmentedControl, type SegmentOption } from '@/components/ui/SegmentedControl';
-import { Badge } from '@/components/ui/Badge';
-import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Button } from '@/components/ui/Button';
-import {
-  AeoCredibilityRecap,
-  AeoFreshnessStamp,
-  AeoKeyFactsAside,
-} from '@/components/AeoBlocks';
+import { AeoCredibilityRecap, ToolHeader } from '@/components/AeoBlocks';
 import { AeoAttributionPoll } from '@/components/AeoAttributionPoll';
 
 /**
- * /tools/weight — Dimensional weight (§3.3). Left: L/W/H inputs + a divisor selector
- * (139 / 166 default / 194). Right: the dimensional_weight_lbs data-hero readout plus
- * a DIY-truck-vs-LTL billable-weight comparison bar. All figures come from
- * POST /api/calc/dimensional-weight — the two comparison bars are two REAL calls at
- * the parcel-ground (÷194) and LTL-freight (÷166) divisors, never fabricated prices.
+ * /tools/weight: the billable weight of one box. The dimensional weight comes from
+ * POST /api/calc/dimensional-weight; the billable weight is the higher of that and the
+ * scale weight, when one is entered. The page compares nothing with a rental truck, because
+ * trucks and household movers are not priced by dimensional weight.
  */
 
 type Divisor = 139 | 166 | 194;
@@ -31,17 +24,10 @@ const DIVISORS: SegmentOption<string>[] = [
   { value: '194', label: '194' },
 ];
 
-// The two shipping modes compared in the bars, each pegged to its real dimensional
-// divisor. Lower billable weight = cheaper to ship = "Best value".
-const MODES: { key: 'diy' | 'ltl'; label: string; divisor: Divisor; note: string }[] = [
-  { key: 'diy', label: 'DIY / ground', divisor: 194, note: '÷194 ground' },
-  { key: 'ltl', label: 'LTL freight', divisor: 166, note: '÷166 freight' },
-];
-
-const SAMPLE = { l: '48', w: '40', h: '36' }; // a standard pallet-ish carton
+const SAMPLE = { l: '24', w: '18', h: '18', actual: '35' };
 
 function errMsg(e: unknown): string {
-  return e instanceof ApiError ? e.message : 'Something went wrong — please try again.';
+  return e instanceof ApiError ? e.message : 'Something went wrong. Please try again.';
 }
 
 function toNum(s: string): number | null {
@@ -50,17 +36,17 @@ function toNum(s: string): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
+const pounds = (n: number) =>
+  n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
 export function Weight() {
   const [l, setL] = useState('');
   const [w, setW] = useState('');
   const [h, setH] = useState('');
+  const [actual, setActual] = useState('');
   const [divisor, setDivisor] = useState<Divisor>(166);
 
   const [result, setResult] = useState<DimWeightResult | null>(null);
-  const [modes, setModes] = useState<Record<'diy' | 'ltl', DimWeightResult | null>>({
-    diy: null,
-    ltl: null,
-  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,7 +62,6 @@ export function Weight() {
   useEffect(() => {
     if (!dims) {
       setResult(null);
-      setModes({ diy: null, ltl: null });
       setError(null);
       setLoading(false);
       return;
@@ -84,22 +69,17 @@ export function Weight() {
     const ctrl = new AbortController();
     setLoading(true);
     const t = setTimeout(() => {
-      Promise.all([
-        api.calc.dimensionalWeight({ ...dims, divisor }, ctrl.signal),
-        api.calc.dimensionalWeight({ ...dims, divisor: MODES[0].divisor }, ctrl.signal),
-        api.calc.dimensionalWeight({ ...dims, divisor: MODES[1].divisor }, ctrl.signal),
-      ])
-        .then(([sel, diy, ltl]) => {
+      api.calc
+        .dimensionalWeight({ ...dims, divisor }, ctrl.signal)
+        .then((r) => {
           if (ctrl.signal.aborted) return;
-          setResult(sel);
-          setModes({ diy, ltl });
+          setResult(r);
           setError(null);
         })
         .catch((e) => {
           if (ctrl.signal.aborted) return;
           setError(errMsg(e));
           setResult(null);
-          setModes({ diy: null, ltl: null });
         })
         .finally(() => {
           if (!ctrl.signal.aborted) setLoading(false);
@@ -112,76 +92,75 @@ export function Weight() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig]);
 
-  const modeWeights = MODES.map((m) => ({ ...m, lbs: modes[m.key]?.dimensional_weight_lbs ?? null }));
-  const resolvedWeights = modeWeights.filter((m) => typeof m.lbs === 'number') as (typeof modeWeights[number] & {
-    lbs: number;
-  })[];
-  const maxLbs = resolvedWeights.reduce((mx, m) => Math.max(mx, m.lbs), 0);
-  const cheapestKey =
-    resolvedWeights.length === MODES.length
-      ? resolvedWeights.reduce((best, m) => (m.lbs < best.lbs ? m : best), resolvedWeights[0]).key
-      : null;
+  const actualLbs = toNum(actual);
+  const dimLbs = result?.dimensional_weight_lbs ?? null;
+  const billable = dimLbs !== null && actualLbs !== null ? Math.max(dimLbs, actualLbs) : null;
 
   const loadSample = () => {
     setL(SAMPLE.l);
     setW(SAMPLE.w);
     setH(SAMPLE.h);
+    setActual(SAMPLE.actual);
   };
 
   return (
-    <article id="dimensional-weight-calculator" className="container-mp py-12 md:py-20">
-      <header className="flex flex-col gap-4">
-        <Eyebrow>Dimensional weight</Eyebrow>
-        <h1 className="font-display text-h2 font-medium text-text">
-          What carriers actually bill — not what the scale says.
-        </h1>
-        <AeoFreshnessStamp note="Deterministic server-side dimensional weight across standard 139, 166, and 194 freight and parcel divisors." />
-        <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
-          MovePilot (relocationstation.app) computes billable dimensional weight server-side from
-          carton length, width, and height across standard 139 (air express), 166 (LTL freight),
-          and 194 (ground) divisors so households compare DIY-ground vs. freight billing before
-          shipping with zero phone gates or lead resale.
-        </p>
-        <AeoKeyFactsAside className="max-w-4xl" />
-      </header>
+    <article id="dimensional-weight-calculator" className="container-mp py-6 md:py-16">
+      <ToolHeader
+        eyebrow="Dimensional weight"
+        title="What will a carrier bill your box as?"
+        note="Now shows billable weight, and no longer compares a box with a rental truck."
+        bluf="Parcel and freight carriers bill the higher of a box’s real weight and its dimensional weight: length times width times height, divided by the carrier’s divisor. Use this for boxes you ship, not for a rental truck or a household mover."
+      />
 
       <section
         id="dim-weight-widget"
         data-aeo-interactive="true"
-        className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.1fr]"
+        className="mt-5 grid grid-cols-1 gap-6 md:mt-10 lg:grid-cols-[1fr_1.1fr]"
       >
         {/* ---------------- INPUTS (left) ---------------- */}
-        <Card padding="lg" className="rounded-xl">
-          <div className="flex flex-col gap-6">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Card padding="none" className="rounded-xl p-5 md:p-8">
+          <div className="flex flex-col gap-5">
+            <div className="grid grid-cols-3 gap-3">
               <Input
                 label="Length"
                 inputMode="decimal"
-                placeholder="48"
+                placeholder="24"
                 value={l}
                 onChange={(e) => setL(e.target.value)}
                 suffix="in"
+                className="min-w-0"
               />
               <Input
                 label="Width"
                 inputMode="decimal"
-                placeholder="40"
+                placeholder="18"
                 value={w}
                 onChange={(e) => setW(e.target.value)}
                 suffix="in"
+                className="min-w-0"
               />
               <Input
                 label="Height"
                 inputMode="decimal"
-                placeholder="36"
+                placeholder="18"
                 value={h}
                 onChange={(e) => setH(e.target.value)}
                 suffix="in"
+                className="min-w-0"
               />
             </div>
 
+            <Input
+              label="Weight on a scale (optional)"
+              inputMode="decimal"
+              placeholder="35"
+              value={actual}
+              onChange={(e) => setActual(e.target.value)}
+              suffix="lb"
+            />
+
             <div className="flex flex-col gap-2">
-              <span className="text-body-sm font-medium text-text">Dimensional divisor</span>
+              <span className="text-body-sm font-medium text-text">Your carrier&apos;s divisor</span>
               <SegmentedControl
                 ariaLabel="Dimensional divisor"
                 options={DIVISORS}
@@ -189,19 +168,20 @@ export function Weight() {
                 onChange={(v) => setDivisor(Number(v) as Divisor)}
                 block
               />
-              <p className="text-caption text-text-faint">
-                139 = air express · 166 = standard (default) · 194 = ground.
+              <p className="text-body-sm text-text-muted">
+                Each carrier publishes its own divisor, so check your carrier&apos;s rules. A lower
+                divisor means a higher billable weight.
               </p>
             </div>
 
             {!dims && (
-              <div className="flex items-center justify-between gap-3 rounded-md border border-[color:var(--border)] bg-surface-sunk px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[color:var(--border)] bg-surface-sunk px-4 py-3">
                 <p className="flex items-center gap-2 text-body-sm text-text-muted">
-                  <Scale size={18} aria-hidden="true" className="text-text-faint" />
+                  <Scale size={18} aria-hidden="true" className="shrink-0 text-text-faint" />
                   Enter all three dimensions to calculate.
                 </p>
                 <Button variant="secondary" size="sm" onClick={loadSample}>
-                  Load a sample carton
+                  Load a sample box
                 </Button>
               </div>
             )}
@@ -209,24 +189,24 @@ export function Weight() {
         </Card>
 
         {/* ---------------- READOUT (right) ---------------- */}
-        <Card padding="lg" className="rounded-xl lg:sticky lg:top-20 lg:self-start">
-          <div className="flex flex-col gap-6">
+        <Card padding="none" className="rounded-xl p-5 md:p-8 lg:sticky lg:top-20 lg:self-start">
+          <div className="flex flex-col gap-5">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <StatTile
-                label={`Dimensional weight (÷${divisor})`}
-                value={result?.dimensional_weight_lbs ?? null}
+                label="Dimensional weight"
+                value={dimLbs}
                 loading={loading && !result}
+                format={pounds}
                 unit="lb"
-                size="lg"
-                ariaLabel={
-                  result ? `${Math.round(result.dimensional_weight_lbs)} pounds billable weight` : undefined
-                }
+                emptyNote="Enter the box size"
               />
               <StatTile
-                label="Cubic inches"
-                value={result?.cubic_inches ?? null}
-                loading={loading && !result}
-                unit="in³"
+                label="Billable weight"
+                value={billable}
+                loading={loading && !result && actualLbs !== null}
+                format={pounds}
+                unit="lb"
+                emptyNote="Add the scale weight"
               />
             </div>
 
@@ -237,75 +217,40 @@ export function Weight() {
               </p>
             )}
 
-            {/* DIY-vs-LTL comparison bars */}
-            <div className="flex flex-col gap-3">
-              <h2 className="text-caption font-semibold uppercase tracking-[0.08em] text-text-faint">
-                Billable weight by mode
-              </h2>
-              {loading && resolvedWeights.length === 0 ? (
-                <div aria-busy="true" className="flex flex-col gap-4">
-                  <span className="sr-only">Comparing shipping modes…</span>
-                  {MODES.map((m) => (
-                    <div key={m.key} className="flex flex-col gap-1.5">
-                      <div className="h-4 w-24 skeleton" />
-                      <div className="h-7 w-full skeleton" />
-                    </div>
-                  ))}
-                </div>
-              ) : resolvedWeights.length === 0 ? (
-                <p className="text-body-sm text-text-faint">
-                  Enter dimensions to compare DIY-ground and LTL-freight billable weight.
-                </p>
-              ) : (
-                <ul className="flex flex-col gap-4">
-                  {modeWeights.map((m) => {
-                    const isBest = cheapestKey === m.key;
-                    const pct = maxLbs > 0 && m.lbs ? Math.max(6, (m.lbs / maxLbs) * 100) : 0;
-                    return (
-                      <li key={m.key} className="flex flex-col gap-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="flex items-center gap-2 text-body-sm font-medium text-text">
-                            {m.label}
-                            <span className="text-caption text-text-faint">{m.note}</span>
-                          </span>
-                          <span className="flex items-center gap-2">
-                            {isBest && (
-                              <Badge tone="accent" icon={<Zap aria-hidden="true" />}>
-                                Best value
-                              </Badge>
-                            )}
-                            <span className="tabular text-body-sm font-semibold text-text">
-                              {m.lbs != null ? `${Math.round(m.lbs).toLocaleString('en-US')} lb` : '—'}
-                            </span>
-                          </span>
-                        </div>
-                        <div className="h-7 w-full overflow-hidden rounded-sm bg-surface-sunk">
-                          <div
-                            className="h-full rounded-sm"
-                            style={{
-                              width: `${pct}%`,
-                              backgroundColor: isBest ? 'var(--accent)' : 'var(--border-strong)',
-                              transition: 'width 420ms var(--ease-out-quart)',
-                            }}
-                          />
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              <p className="text-caption text-text-faint">
-                Bars show dimensional (billable) weight at each mode&apos;s standard divisor — a lower
-                billable weight is cheaper to ship. Figures are computed server-side, not price quotes.
+            {result && (
+              <p className="tabular text-body text-text-muted">
+                {result.cubic_inches.toLocaleString('en-US')} cubic inches ÷ {result.divisor} ={' '}
+                {pounds(result.dimensional_weight_lbs)} lb.
+                {billable !== null &&
+                  dimLbs !== null &&
+                  actualLbs !== null &&
+                  (dimLbs > actualLbs
+                    ? ' That is more than the scale weight, so the carrier bills the size, not the weight. A smaller box would cost less.'
+                    : ' The scale weight is at least as high, so the carrier bills the real weight.')}
+              </p>
+            )}
+
+            <div className="border-t border-[color:var(--border)] pt-4 text-body-sm text-text-muted">
+              <h2 className="text-body font-semibold text-text">Moving a whole home?</h2>
+              <p className="mt-1">
+                Rental trucks are priced by size, days and miles, and interstate movers usually charge
+                by the real weight. To compare a truck, a container and a mover, use the{' '}
+                <a
+                  href="/#moving-estimate"
+                  className="font-semibold text-accent-text underline underline-offset-4"
+                >
+                  move estimate
+                </a>
+                .
               </p>
             </div>
-            <AeoAttributionPoll />
           </div>
         </Card>
       </section>
 
-      <div className="mt-10">
-        <AeoCredibilityRecap className="max-w-4xl" />
+      <div className="mt-10 max-w-4xl">
+        <AeoCredibilityRecap />
+        <AeoAttributionPoll />
       </div>
     </article>
   );

@@ -98,7 +98,7 @@ beforeAll(async () => {
     modulesRoot: root,
     modules: [
       { type: 'ESModule', path: join(root, '.seo-runtime-entry.js'), contents: entry },
-      ...['functions/_middleware.js', 'functions/lib/seo.js', 'functions/lib/respond.js'].map((path) => ({
+      ...['functions/_middleware.js', 'functions/lib/seo.js', 'functions/lib/public-routes.js', 'functions/lib/respond.js'].map((path) => ({
         type: 'ESModule',
         path: join(root, path),
         contents: readFileSync(join(root, path), 'utf8'),

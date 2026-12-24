@@ -2,7 +2,7 @@
 import { describe, it } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { injectHead } from '../functions/lib/seo.js';
+import { ROUTE_META, injectHead } from '../functions/lib/seo.js';
 
 const SHELL = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const ORIGIN = 'https://relocationstation.app';
@@ -11,12 +11,12 @@ const DEFAULT_DESCRIPTION = 'MovePilot calculates your exact cubic volume, shipp
 const ROUTES = [
   ['/tools', 'Moving calculators: volume, weight, distance, carrier check | MovePilot', 'Free moving calculators: cubic volume from your own inventory, shipping weight, distance cost, and how to check a mover’s federal FMCSA record. No phone, no email, no lead brokers.'],
   ['/pricing', 'MovePilot pricing: what the tools cost', 'What MovePilot costs, what is free, and why the moving tools sell math instead of your contact information.'],
-  ['/timeline', 'Moving timeline: week-by-week plan | MovePilot', 'A week-by-week moving timeline built around your actual move date and inventory, not a generic checklist.'],
+  ['/timeline', 'Moving timeline: week-by-week plan | MovePilot', 'Enter your move date and get a dated week-by-week moving checklist, from checking your mover to changing your address. No account needed.'],
   ['/trust', 'Why to trust MovePilot: data sources and verification', "Where MovePilot's moving math comes from, how to check a mover's federal record, and what the tool will never do with your data."],
   ['/privacy', 'Privacy Policy | MovePilot', 'What MovePilot, operated by Oak and Main Developers LLC, collects when you visit or create an account, and what you can do about it.'],
   ['/terms', 'Terms of Use | MovePilot', 'The terms that govern your use of MovePilot, operated by Oak and Main Developers LLC.'],
-  ['/move/chicago-il_austin-tx', 'Chicago, IL to Austin, TX moving costs: the real math | MovePilot', 'What it actually costs to move from Chicago, IL to Austin, TX: distance-based linehaul math, volume and weight from your own inventory, and how to check a mover’s federal FMCSA record. No lead brokers.'],
-  ['/move/san-diego-ca_new-york-ny', 'San Diego, CA to New York, NY moving costs: the real math | MovePilot', 'What it actually costs to move from San Diego, CA to New York, NY: distance-based linehaul math, volume and weight from your own inventory, and how to check a mover’s federal FMCSA record. No lead brokers.'],
+  ['/move/chicago-il_austin-tx', 'Chicago, IL to Austin, TX moving costs: the real math | MovePilot', 'Planning costs to move from Chicago, IL to Austin, TX: a rental truck, a portable container and a full-service mover compared by home size, with estimated road miles and fuel. No phone number or email.'],
+  ['/move/san-diego-ca_new-york-ny', 'San Diego, CA to New York, NY moving costs: the real math | MovePilot', 'Planning costs to move from San Diego, CA to New York, NY: a rental truck, a portable container and a full-service mover compared by home size, with estimated road miles and fuel. No phone number or email.'],
 ];
 
 // Assertion readers are intentionally separate from the implementation.
@@ -43,11 +43,21 @@ describe('SEO head contract using the real application shell', () => {
   for (const [path, title, description] of ROUTES) {
     it(`emits all metadata for ${path}`, () => contract(rewrite(SHELL, path), path, title, description));
   }
-  for (const path of ['/', '/tools/volume', '/tools/weight', '/tools/distance', '/tools/carrier-check']) {
-    it(`preserves default copy and supplies route-correct OG metadata for ${path}`, () => {
-      contract(rewrite(SHELL, path), path, DEFAULT_TITLE, DEFAULT_DESCRIPTION);
+  it('keeps the default copy on the home page', () => {
+    contract(rewrite(SHELL, '/'), '/', DEFAULT_TITLE, DEFAULT_DESCRIPTION);
+  });
+  for (const path of ['/tools/volume', '/tools/weight', '/tools/distance', '/tools/carrier-check']) {
+    it(`gives ${path} its own title and description`, () => {
+      const { title, description } = ROUTE_META[path];
+      assert.notEqual(title, DEFAULT_TITLE);
+      contract(rewrite(SHELL, path), path, title, description);
     });
   }
+  it('never repeats a title or description between pages', () => {
+    const metas = Object.values(ROUTE_META);
+    assert.equal(new Set(metas.map((m) => m.title)).size, metas.length);
+    assert.equal(new Set(metas.map((m) => m.description)).size, metas.length);
+  });
   it('keeps apex metadata on Pages, drops query parameters, and preserves the trailing slash', () => {
     const [, title, description] = ROUTES[0];
     for (const path of ['/tools?utm_source=review&x=1', '/tools/?utm_source=review']) {
@@ -97,7 +107,7 @@ describe('SEO head repair and preservation', () => {
   it('preserves nested inert templates without taking their metadata as document metadata', () => {
     const template = '<template id="keep"><title>Template title</title><meta property="og:title" content="Template OG"><template><meta name="robots" content="noindex"></template><link rel="canonical" href="https://template.example/"></template>';
     const fixture = SHELL.replace('<head>', '<head>' + template);
-    for (const [path, title, description] of [['/tools/volume', DEFAULT_TITLE, DEFAULT_DESCRIPTION], ROUTES[0]]) {
+    for (const [path, title, description] of [['/', DEFAULT_TITLE, DEFAULT_DESCRIPTION], ROUTES[0]]) {
       const output = rewrite(fixture, path);
       assert.ok(output.includes(template));
       contract(output.replace(template, ''), path, title, description);

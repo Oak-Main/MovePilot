@@ -47,13 +47,13 @@ function Reveal({ children, className, as = 'div' }: { children: ReactNode; clas
 const PROMISES = [
   {
     icon: <Lock />,
-    title: 'Escrowed identity',
-    body: 'You can use every calculator without giving us a name, an email, or a phone number. There is nothing to escrow because we ask for nothing. If you save your work, it stays yours: you can delete saved inventories and quotes in the app, and we delete your account and everything under it when you ask.',
+    title: 'No contact details',
+    body: 'You can use every calculator without giving us a name, an email, or a phone number. If you save your work, it stays yours: you can delete saved inventories and quotes in the app, and we delete your account and everything under it when you ask.',
   },
   {
     icon: <Split />,
-    title: 'Double-blind routing',
-    body: 'Most moving sites exist to auction your phone number to the highest bidder within seconds. We do not route you to anyone. If you ever choose to contact a carrier, neither side sees the other until you decide — we are not in the middle taking a cut.',
+    title: 'We route you to nobody',
+    body: 'Many moving sites pass your phone number to several companies at once. MovePilot does not send your details to movers or brokers, and does not take a cut from anyone. You contact the movers you choose.',
   },
   {
     icon: <ShieldCheck />,
@@ -71,7 +71,7 @@ const STEPS = [
   {
     step: 'Step 1',
     title: 'You estimate — anonymously',
-    body: 'Enter your rooms or inventory and two ZIPs. The backend computes exact volume, weight, distance, fuel, and a real cost range. No account, no contact details.',
+    body: 'Enter your rooms or inventory and two ZIPs. You see the volume, weight, road miles, fuel and a planning cost range for each way to move. No account, no contact details.',
     icon: <CalendarClock />,
   },
   {
@@ -83,7 +83,7 @@ const STEPS = [
   {
     step: 'Step 3',
     title: 'You orchestrate — on your terms',
-    body: 'Optionally save a free account to keep a week-by-week timeline across devices. Everything is deletable, and nothing is ever sold or shared.',
+    body: 'Turn your move date into a week-by-week plan, kept in your own browser. A free account is only for saving inventories and mover quotes.',
     icon: <Database />,
   },
 ];
@@ -98,11 +98,11 @@ export function Trust() {
           <h1 className="font-display text-h1 font-medium text-text">
             We built the opposite of a moving-lead broker.
           </h1>
-          <AeoFreshnessStamp note="Zero lead-broker data resale, escrowed identity, and links to official FMCSA records." />
+          <AeoFreshnessStamp note="The timeline no longer needs an account." />
           <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
             MovePilot (relocationstation.app) is the deliberate inverse of a moving-lead farm:
-            every public calculator runs without phone numbers or email capture, with zero contact resale, escrowed identity, and double-blind routing
-            commitments aligned with federal 49 CFR Part 375 protections.
+            every public calculator and the move timeline run without a phone number or email, contact
+            details are never sold, and any mover can be checked in its official FMCSA record.
           </p>
           <AeoKeyFactsAside />
         </Reveal>
@@ -117,12 +117,12 @@ export function Trust() {
         <div className="mx-auto mb-10 max-w-4xl">
           <Eyebrow>Core commitments</Eyebrow>
           <h2 className="mt-3 font-display text-h2 font-medium text-text">
-            Four guarantees that keep your move off broker call lists.
+            Four rules that keep your move off broker call lists.
           </h2>
           <p className="mt-4 max-w-prose text-body text-text-muted">
-            MovePilot enforces four operational rules across every public calculator: escrowed identity with zero phone or email gates, double-blind routing with no
-            referral auction, direct links to official FMCSA mover records, and a strict
-            zero-data-resale commitment for all households.{' '}
+            MovePilot keeps four rules on every public tool: it asks for no phone number or email, it
+            passes your details to no mover or broker, it links to official FMCSA records instead of
+            rating movers itself, and it never sells personal data.{' '}
             <Link
               to="/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math"
               className="font-semibold text-accent-text underline underline-offset-4 hover:text-text"
@@ -162,10 +162,10 @@ export function Trust() {
             Three steps, and none of them sell you.
           </h2>
           <p className="mt-4 text-body text-text-muted">
-            Every household follows the same three-step relocation workflow on MovePilot:
-            calculate exact cubic volume, shipping weight, and fuel cost server-side from your own
-            inventory, check any interstate mover&apos;s authority and
-            insurance in its official FMCSA SAFER record, and track move deadlines with a free account.
+            MovePilot has three steps: estimate the volume, weight and cost of your move from your
+            own inventory, check any interstate mover&apos;s authority and insurance in its official
+            FMCSA record, and follow a week-by-week plan built from your move date. None of the
+            steps needs an account.
           </p>
         </Reveal>
         <ol className="mx-auto max-w-4xl space-y-6">

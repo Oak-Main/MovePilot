@@ -1,27 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MapPin, AlertTriangle, CheckCircle2, Loader2, Navigation } from 'lucide-react';
 import { api, ApiError, type DistanceFuelResult, type LatLng } from '@/lib/api';
+import {
+  FUEL_PRICE_DATE_TEXT,
+  FUEL_PRICE_SOURCE_URL,
+  FUEL_PRICE_TEXT,
+  formatDay,
+} from '@/lib/model';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { StatTile } from '@/components/ui/StatTile';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { RouteLine } from '@/components/ui/RouteLine';
-import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Button } from '@/components/ui/Button';
-import {
-  AeoCredibilityRecap,
-  AeoFreshnessStamp,
-  AeoKeyFactsAside,
-} from '@/components/AeoBlocks';
+import { AeoCredibilityRecap, ToolHeader } from '@/components/AeoBlocks';
 import { AeoAttributionPoll } from '@/components/AeoAttributionPoll';
 
 /**
- * /tools/distance — Distance + fuel (§3.3). Left: origin/destination inputs. A ZIP is
- * resolved to real coordinates via GET /api/geo/resolve?zip= (seeded ZIP-3 centroids);
- * an unseeded prefix (found:false) prompts for a supported metro or lat/lng instead of
- * fabricating coordinates. Once both endpoints resolve, POST /api/calc/distance-fuel.
- * Right: driving_miles / gallons / fuel_cost readouts + the route-line arc + the
- * constants footnote — every figure fetched, none computed here.
+ * /tools/distance: a ZIP becomes a location through GET /api/geo/resolve; an unknown ZIP is
+ * reported, never guessed. Once both ends resolve, POST /api/calc/distance-fuel returns the
+ * miles, gallons and fuel cost. Every figure is fetched, none is computed here.
  */
 
 function errMsg(e: unknown): string {
@@ -91,7 +89,7 @@ function EndpointField({
             emit({ coord: { lat: g.lat, lng: g.lng }, label: lbl });
           } else {
             setStatus('notfound');
-            setMessage("That ZIP isn't in our supported metros yet — try a supported metro ZIP or enter lat/lng.");
+            setMessage("We don't recognize that ZIP code. Check the number, or try a nearby ZIP.");
             emit(null);
           }
         })
@@ -270,26 +268,18 @@ export function Distance() {
   const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   return (
-    <article id="distance-fuel-calculator" className="container-mp py-12 md:py-20">
-      <header className="flex flex-col gap-4">
-        <Eyebrow>Distance + fuel</Eyebrow>
-        <h1 className="font-display text-h2 font-medium text-text">
-          Real driving miles and fuel for your lane.
-        </h1>
-        <AeoFreshnessStamp note="Deterministic ZIP-3 centroid and coordinate lane distance using 1.2× road circuity, 10 MPG, and $3.50/gal fuel." />
-        <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
-          MovePilot (relocationstation.app) resolves origin and destination US ZIP codes or
-          latitude/longitude coordinates to compute deterministic driving miles (1.2× road
-          circuity), truck fuel gallons (10 MPG), and baseline fuel cost ($3.50/gal) server-side
-          with zero phone gates, zero email capture, and zero lead-broker resale.
-        </p>
-        <AeoKeyFactsAside className="max-w-4xl" />
-      </header>
+    <article id="distance-fuel-calculator" className="container-mp py-6 md:py-16">
+      <ToolHeader
+        eyebrow="Distance and fuel"
+        title="Estimated road miles and fuel for your move."
+        note={`ZIP codes across the country, and fuel at ${FUEL_PRICE_TEXT} (${FUEL_PRICE_DATE_TEXT}).`}
+        bluf={`MovePilot estimates the road miles between two US ZIP codes as the straight-line distance times 1.2, then the fuel for a moving truck at 10 miles per gallon and ${FUEL_PRICE_TEXT}. Your actual route can be longer or shorter.`}
+      />
 
       <section
         id="distance-fuel-widget"
         data-aeo-interactive="true"
-        className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.1fr]"
+        className="mt-5 grid grid-cols-1 gap-6 md:mt-10 lg:grid-cols-[1fr_1.1fr]"
       >
         {/* ---------------- INPUTS (left) ---------------- */}
         <Card padding="lg" className="rounded-xl">
@@ -333,7 +323,7 @@ export function Distance() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <StatTile
-                label="Driving miles"
+                label="Road miles (est.)"
                 value={result?.driving_miles ?? null}
                 loading={loading && !result}
                 unit="mi"
@@ -343,7 +333,7 @@ export function Distance() {
                 label="Fuel"
                 value={result?.gallons ?? null}
                 loading={loading && !result}
-                format={(n) => n.toFixed(3)}
+                format={(n) => n.toFixed(1)}
                 unit="gal"
               />
               <StatTile
@@ -370,28 +360,71 @@ export function Distance() {
                   <dd className="tabular font-medium text-text">{result.constants.mpg} mpg</dd>
                 </div>
                 <div className="flex flex-col">
-                  <dt className="text-caption text-text-faint">Fuel price</dt>
+                  <dt className="text-caption text-text-faint">
+                    Fuel, {formatDay(result.constants.fuel_price_as_of)}
+                  </dt>
                   <dd className="tabular font-medium text-text">{usd(result.constants.fuel_price_usd_per_gal)}/gal</dd>
                 </div>
                 <div className="flex flex-col">
-                  <dt className="text-caption text-text-faint">Circuity</dt>
+                  <dt className="text-caption text-text-faint">Road factor</dt>
                   <dd className="tabular font-medium text-text">×{result.constants.circuity}</dd>
                 </div>
               </dl>
             )}
             {result && (
               <p className="tabular text-caption text-text-faint">
-                Great-circle {result.great_circle_miles.toLocaleString('en-US')} mi · driving distance
-                applies the circuity factor above.
+                {result.same_area
+                  ? 'Both ends are in the same place, so this counts a short local drive of 5 miles.'
+                  : `${result.great_circle_miles.toLocaleString('en-US')} miles in a straight line, times the road factor above.`}
               </p>
             )}
-            <AeoAttributionPoll />
           </div>
         </Card>
       </section>
 
-      <div className="mt-10">
-        <AeoCredibilityRecap className="max-w-4xl" />
+      <p className="mt-6 max-w-prose text-caption text-text-faint">
+        ZIP code locations come from the{' '}
+        <a
+          href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-4"
+        >
+          US Census Bureau
+        </a>{' '}
+        and{' '}
+        <a
+          href="https://www.geonames.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-4"
+        >
+          GeoNames
+        </a>{' '}
+        (
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-4"
+        >
+          CC BY 4.0
+        </a>
+        , adapted). The fuel price is the{' '}
+        <a
+          href={FUEL_PRICE_SOURCE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-4"
+        >
+          US Energy Information Administration
+        </a>{' '}
+        average for regular gasoline.
+      </p>
+
+      <div className="mt-10 max-w-4xl">
+        <AeoCredibilityRecap />
+        <AeoAttributionPoll />
       </div>
     </article>
   );

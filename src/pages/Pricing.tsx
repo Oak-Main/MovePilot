@@ -9,6 +9,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { m } from 'framer-motion';
+import { AeoFreshnessStamp } from '@/components/AeoBlocks';
+import { PUBLIC_ROUTES, routeName } from '@/lib/public-routes';
 import { Badge, Button, Card, Eyebrow } from '@/components/ui';
 import { getAuthToken, getPremium } from '@/lib/api';
 import { inViewOnce, revealUp, usePrefersReducedMotion } from '@/lib/motion';
@@ -40,19 +42,26 @@ function Reveal({ children, className }: { children: ReactNode; className?: stri
 
 const FREE_FEATURES = [
   'Inventory → cubic volume & CBM calculator',
-  'Dimensional-weight & DIY-vs-LTL comparison',
-  'Distance, fuel, and cost estimates',
+  'Billable weight of a box you ship',
+  'Rental truck, container, and full-service estimates side by side',
+  'Road miles and fuel between ZIP codes',
   'Direct links to any mover’s official FMCSA record',
-  'Week-by-week move timeline (free account)',
-  'Calculators with no email or phone required',
+  'Week-by-week move timeline',
+  'No account, email, or phone required for any of these',
 ];
 
 const PASS_FEATURES = [
   'Everything in Free',
   'Relocation Vault — quote normalization & anomaly flags',
-  'Multi-scenario cost comparison (DIY / container / full-service)',
+  'Cost comparison with your own weight, distance, and labor hours',
   'Quote text kept with each saved quote',
 ];
+
+// The sample comparison is the site's own estimate for a published route.
+const SAMPLE_ROUTE = PUBLIC_ROUTES[0];
+const SAMPLE_COSTS =
+  SAMPLE_ROUTE.costs.find((c) => c.bedrooms === 'two') ?? SAMPLE_ROUTE.costs[0];
+const SAMPLE_LABEL = { diy: 'Truck', container: 'Container', full_service: 'Full service' };
 
 interface GatedPreview {
   icon: ReactNode;
@@ -86,20 +95,18 @@ const GATED: GatedPreview[] = [
     title: 'Multi-scenario comparison',
     sample: (
       <table className="w-full text-body-sm">
-        <caption className="sr-only">Sample scenario totals</caption>
+        <caption className="pb-2 text-left text-caption text-text-faint">
+          Two bedrooms, {routeName(SAMPLE_ROUTE)}
+        </caption>
         <tbody className="tabular">
-          <tr className="border-b border-[color:var(--border)]">
-            <td className="py-1.5 text-text-muted">DIY truck</td>
-            <td className="py-1.5 text-right font-medium text-text">$2,180</td>
-          </tr>
-          <tr className="border-b border-[color:var(--border)]">
-            <td className="py-1.5 text-text-muted">Container</td>
-            <td className="py-1.5 text-right font-medium text-text">$3,050</td>
-          </tr>
-          <tr>
-            <td className="py-1.5 font-semibold text-text">Full-service</td>
-            <td className="py-1.5 text-right font-semibold text-text">$4,420</td>
-          </tr>
+          {SAMPLE_COSTS.options.map((o) => (
+            <tr key={o.key} className="border-b border-[color:var(--border)] last:border-0">
+              <td className="py-1.5 text-text-muted">{SAMPLE_LABEL[o.key]}</td>
+              <td className="py-1.5 text-right font-medium text-text">
+                ${o.low_usd.toLocaleString('en-US')} to ${o.high_usd.toLocaleString('en-US')}
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
     ),
@@ -116,21 +123,23 @@ export function Pricing() {
   const unlockLabel = premium ? 'Open the Vault' : 'Open the free preview';
 
   return (
-    <div className="relative">
-      <section className="container-mp py-16 md:py-24">
-        <Reveal className="mx-auto max-w-2xl text-center">
+    <article id="pricing" className="relative">
+      <div className="container-mp py-10 md:py-20">
+        <header className="mx-auto flex max-w-2xl flex-col items-center text-center">
           <Eyebrow>Pricing</Eyebrow>
           <h1 className="mt-3 font-display text-h1 font-medium text-text">
             Free calculators. A free preview of the Vault.
           </h1>
-          <p className="mt-4 text-body-lg text-text-muted">
-            The calculators are free and need no account. The timeline and the Relocation Vault need a
-            free account, and the Vault is a free preview while we build it.
+          <p className="aeo-bluf mb-4 mt-4 text-body text-text-muted md:text-body-lg">
+            MovePilot&apos;s calculators and week-by-week timeline are free and need no account. The
+            Relocation Vault, which stores and compares written quotes, needs a free account and is a
+            free preview while we build it. No payment is taken anywhere on the site.
           </p>
-        </Reveal>
+          <AeoFreshnessStamp note="The timeline no longer needs an account." />
+        </header>
 
         {/* Free vs Project Pass */}
-        <div className="mx-auto mt-14 grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="mx-auto mt-8 grid md:mt-14 max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
           <Reveal>
             <Card padding="lg" className="flex h-full flex-col">
               <Eyebrow tone="muted">Free</Eyebrow>
@@ -212,7 +221,7 @@ export function Pricing() {
         </div>
 
         {/* Gated-feature previews with sample data */}
-        <div className="mx-auto mt-20 max-w-4xl">
+        <div className="mx-auto mt-14 max-w-4xl">
           <Reveal className="mb-8 text-center">
             <Eyebrow className="!text-copper-ink">Inside the Vault</Eyebrow>
             <h2 className="mt-3 font-display text-h3 font-medium text-text">
@@ -223,7 +232,7 @@ export function Pricing() {
             </p>
           </Reveal>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {GATED.map((g) => (
               <Reveal key={g.title}>
                 <Card padding="md" className="relative h-full overflow-hidden">
@@ -260,16 +269,16 @@ export function Pricing() {
         </div>
 
         {/* Reassurance */}
-        <Reveal className="mx-auto mt-20 max-w-prose text-center">
+        <Reveal className="mx-auto mt-14 max-w-prose text-center">
           <div className="inline-flex items-center gap-2 text-body-sm text-text-muted">
             <Boxes size={18} aria-hidden="true" className="text-accent-ink dark:text-accent" />
-            No account is ever required to use the calculators.
+            No account is ever required to use the calculators or the timeline.
           </div>
           <p className="mt-3 text-body-sm text-text-faint">
             We never sell your data or your leads. Delete your saved inventories anytime in Settings.
           </p>
         </Reveal>
-      </section>
-    </div>
+      </div>
+    </article>
   );
 }

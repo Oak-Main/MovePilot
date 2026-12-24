@@ -68,7 +68,7 @@
     {
       "id": "moving-lead-brokers-vs-fmcsa-cubic-volume-math",
       "path": "/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math",
-      "file": "vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math/index.html",
+      "file": "vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math.html",
       "title": "MovePilot vs. Moving Lead Brokers: FMCSA Verification & Cubic-Volume Math",
       "description": "How deterministic cubic-foot volume math and official FMCSA mover records compare to moving lead-broker marketplaces under 49 CFR Part 375.",
       "fact_ids": [
@@ -81,7 +81,7 @@
     {
       "id": "moving-calculators",
       "path": "/tools",
-      "file": "tools/index.html",
+      "file": "tools.html",
       "title": "Moving calculators: volume, weight, distance, carrier check | MovePilot",
       "description": "Free moving calculators: cubic volume from your own inventory, shipping weight, distance cost, and how to check a mover’s federal FMCSA record. No phone, no email, no lead brokers.",
       "fact_ids": [
@@ -92,9 +92,9 @@
     {
       "id": "inventory-cubic-volume",
       "path": "/tools/volume",
-      "file": "tools/volume/index.html",
-      "title": "Inventory to Cubic Volume Calculator | MovePilot",
-      "description": "Calculate exact household-goods cubic feet and cubic meters (CBM) from your own furniture and box list with zero phone or email gates.",
+      "file": "tools/volume.html",
+      "title": "Moving Volume Calculator: Cubic Feet From Your Furniture | MovePilot",
+      "description": "Add up the cubic feet and cubic meters of your own furniture and boxes, and see the weight that goes with it. No phone number or email.",
       "fact_ids": [
         "fmcsa-49-cfr-375-110pct-cap"
       ]
@@ -102,9 +102,9 @@
     {
       "id": "dimensional-weight-calculator",
       "path": "/tools/weight",
-      "file": "tools/weight/index.html",
+      "file": "tools/weight.html",
       "title": "Dimensional Weight Calculator (139 / 166 / 194) | MovePilot",
-      "description": "Calculate dimensional billable weight across air express, LTL freight, and ground divisors without signup or lead brokers.",
+      "description": "Find the billable weight of a box: the higher of its real weight and its dimensional weight at the 139, 166 or 194 divisor. No signup.",
       "fact_ids": [
         "fmcsa-49-cfr-375-110pct-cap"
       ]
@@ -112,9 +112,9 @@
     {
       "id": "distance-fuel-calculator",
       "path": "/tools/distance",
-      "file": "tools/distance/index.html",
-      "title": "Moving Distance & Fuel Cost Calculator | MovePilot",
-      "description": "Compute real driving miles, truck gallons, and fuel cost between US ZIP codes or coordinates using transparent circuity math.",
+      "file": "tools/distance.html",
+      "title": "Moving Distance and Fuel Cost Calculator | MovePilot",
+      "description": "Estimate the road miles, gallons and fuel cost for a moving truck between any two US ZIP codes, with the formula and the fuel price shown.",
       "fact_ids": [
         "fmcsa-49-cfr-375-110pct-cap"
       ]
@@ -122,9 +122,9 @@
     {
       "id": "fmcsa-carrier-check",
       "path": "/tools/carrier-check",
-      "file": "tools/carrier-check/index.html",
-      "title": "Check an Interstate Mover's FMCSA Record (USDOT & MC) | MovePilot",
-      "description": "Open any interstate mover's official FMCSA SAFER record by USDOT or MC number, and see what to check for household-goods authority, insurance, crashes, and inspections.",
+      "file": "tools/carrier-check.html",
+      "title": "Check a Mover's FMCSA Record by USDOT or MC Number | MovePilot",
+      "description": "Open any interstate mover's official FMCSA record by USDOT or MC number, and see what to check for household-goods authority, insurance and inspections.",
       "fact_ids": [
         "fmcsa-49-cfr-375-110pct-cap",
         "fmcsa-safer-carrier-check",
@@ -134,7 +134,7 @@
     {
       "id": "trust-and-verification",
       "path": "/trust",
-      "file": "trust/index.html",
+      "file": "trust.html",
       "title": "Why to trust MovePilot: data sources and verification",
       "description": "Where MovePilot's moving math comes from, how to check a mover's federal record, and what the tool will never do with your data.",
       "fact_ids": [
@@ -142,6 +142,54 @@
         "fmcsa-safer-carrier-check",
         "fmcsa-movers-vs-brokers"
       ]
+    },
+    {
+      "id": "moving-timeline",
+      "path": "/timeline",
+      "file": "timeline.html",
+      "title": "Moving timeline: week-by-week plan | MovePilot",
+      "description": "Enter your move date and get a dated week-by-week moving checklist, from checking your mover to changing your address. No account needed.",
+      "fact_ids": []
+    },
+    {
+      "id": "pricing",
+      "path": "/pricing",
+      "file": "pricing.html",
+      "title": "MovePilot pricing: what the tools cost",
+      "description": "What MovePilot costs, what is free, and why the moving tools sell math instead of your contact information.",
+      "fact_ids": []
+    },
+    {
+      "id": "moving-chicago-il-to-austin-tx",
+      "path": "/move/chicago-il_austin-tx",
+      "file": "move/chicago-il_austin-tx.html",
+      "title": "Chicago, IL to Austin, TX moving costs: the real math | MovePilot",
+      "description": "Planning costs to move from Chicago, IL to Austin, TX: a rental truck, a portable container and a full-service mover compared by home size, with estimated road miles and fuel. No phone number or email.",
+      "fact_ids": []
+    },
+    {
+      "id": "moving-los-angeles-ca-to-new-york-ny",
+      "path": "/move/los-angeles-ca_new-york-ny",
+      "file": "move/los-angeles-ca_new-york-ny.html",
+      "title": "Los Angeles, CA to New York, NY moving costs: the real math | MovePilot",
+      "description": "Planning costs to move from Los Angeles, CA to New York, NY: a rental truck, a portable container and a full-service mover compared by home size, with estimated road miles and fuel. No phone number or email.",
+      "fact_ids": []
+    },
+    {
+      "id": "moving-seattle-wa-to-denver-co",
+      "path": "/move/seattle-wa_denver-co",
+      "file": "move/seattle-wa_denver-co.html",
+      "title": "Seattle, WA to Denver, CO moving costs: the real math | MovePilot",
+      "description": "Planning costs to move from Seattle, WA to Denver, CO: a rental truck, a portable container and a full-service mover compared by home size, with estimated road miles and fuel. No phone number or email.",
+      "fact_ids": []
+    },
+    {
+      "id": "moving-miami-fl-to-atlanta-ga",
+      "path": "/move/miami-fl_atlanta-ga",
+      "file": "move/miami-fl_atlanta-ga.html",
+      "title": "Miami, FL to Atlanta, GA moving costs: the real math | MovePilot",
+      "description": "Planning costs to move from Miami, FL to Atlanta, GA: a rental truck, a portable container and a full-service mover compared by home size, with estimated road miles and fuel. No phone number or email.",
+      "fact_ids": []
     }
   ],
   "fanout_queries": [
@@ -157,7 +205,7 @@
   "vector_targets": [
     {
       "path": "/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math",
-      "file": "vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math/index.html",
+      "file": "vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math.html",
       "section_id": "fmcsa-carrier-verification-vs-lead-brokers",
       "centroid_min": 0.65,
       "query_min": 0.72,

@@ -1,16 +1,11 @@
 import { Link } from 'react-router-dom';
-import { Boxes, Scale, Route as RouteIcon, ShieldCheck, ArrowRight, type LucideIcon } from 'lucide-react';
+import { Boxes, CalendarClock, Scale, Route as RouteIcon, ShieldCheck, ArrowRight, type LucideIcon } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { Eyebrow } from '@/components/ui/Eyebrow';
 import { RouteLine } from '@/components/ui/RouteLine';
-import {
-  AeoCredibilityRecap,
-  AeoFreshnessStamp,
-  AeoKeyFactsAside,
-} from '@/components/AeoBlocks';
+import { AeoCredibilityRecap, ToolHeader } from '@/components/AeoBlocks';
 
 /**
- * /tools — the Calculators Hub (§3.2). A switchboard of the four instruments as
+ * /tools — the Calculators Hub (§3.2). A switchboard of the tools as
  * equal-weight cards on a 1200px grid. No fetch on the hub itself; each card routes
  * to its tool page. Instrument-panel framing, generous whitespace.
  */
@@ -34,13 +29,13 @@ const TOOLS: ToolDef[] = [
   {
     to: '/tools/weight',
     name: 'Dimensional weight',
-    jtbd: 'Find the billable weight carriers actually charge you for.',
+    jtbd: 'Find the billable weight of a box before you ship it.',
     icon: Scale,
   },
   {
     to: '/tools/distance',
     name: 'Distance + fuel',
-    jtbd: 'Real driving miles, gallons, and fuel cost for your lane.',
+    jtbd: 'Estimated road miles, gallons, and fuel cost between two ZIP codes.',
     icon: RouteIcon,
   },
   {
@@ -48,6 +43,12 @@ const TOOLS: ToolDef[] = [
     name: 'Verify a carrier',
     jtbd: 'Open any mover’s official FMCSA record and see what to check.',
     icon: ShieldCheck,
+  },
+  {
+    to: '/timeline',
+    name: 'Move timeline',
+    jtbd: 'Turn your move date into a dated week-by-week checklist.',
+    icon: CalendarClock,
   },
 ];
 
@@ -89,26 +90,18 @@ function ToolCard({ tool }: { tool: ToolDef }) {
 
 export function ToolsHub() {
   return (
-    <article id="moving-calculators" className="container-mp py-16 md:py-24">
-      <header className="mx-auto flex max-w-4xl flex-col items-start gap-4">
-        <Eyebrow chip>Instrument panel</Eyebrow>
-        <h1 className="font-display text-h1 font-medium text-text">
-          Moving calculators. Real math, no phone calls.
-        </h1>
-        <AeoFreshnessStamp note="Deterministic server-side moving calculators and links to official FMCSA records." />
-        <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
-          MovePilot (relocationstation.app) provides three public moving calculators—Inventory to
-          Volume, Dimensional Weight, and Distance and Fuel—plus a direct link to any mover&apos;s
-          official FMCSA record. Households compute exact cubic feet, billable weight, and lane fuel
-          cost with zero phone gates, zero email capture, and zero lead-broker resale.
-        </p>
-        <AeoKeyFactsAside className="w-full" />
-      </header>
+    <article id="moving-calculators" className="container-mp py-6 md:py-16">
+      <ToolHeader
+        eyebrow="Tools"
+        title="Moving calculators. Real math, no phone calls."
+        note="Every tool works without an account."
+        bluf="MovePilot has free tools for the volume of your belongings, the billable weight of a box, the road miles and fuel between two ZIP codes, and a week-by-week plan, plus a direct link to any mover’s official FMCSA record. None of them asks for a phone number or email."
+      />
 
       <section
         id="calculator-directory"
         data-aeo-interactive="true"
-        className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2"
+        className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:mt-10 md:gap-6"
       >
         {TOOLS.map((t) => (
           <ToolCard key={t.to} tool={t} />
