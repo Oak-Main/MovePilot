@@ -10,6 +10,7 @@ import { Button, Card, Badge, Eyebrow } from '@/components/ui';
  * route to save-your-work first). Never a hard wall, never fabricated real data.
  */
 
+// The purchase endpoint is a mock that still requires an amount. No money is taken.
 const UNLOCK_AMOUNT = 19.99;
 
 export function isUnauth(e: unknown): boolean {
@@ -82,7 +83,7 @@ export function PremiumGate({
   return (
     <div className="container-mp py-12 md:py-20">
       <header className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
-        <Eyebrow className="!text-copper-ink">Relocation Vault · Premium</Eyebrow>
+        <Eyebrow className="!text-copper-ink">Relocation Vault · Free preview</Eyebrow>
         <h1 className="font-display text-h2 font-medium text-text">{title}</h1>
         <p className="max-w-prose text-body-lg text-text-muted">{description}</p>
       </header>
@@ -108,16 +109,16 @@ export function PremiumGate({
           {signedIn ? (
             <Button variant="copper" loading={busy} onClick={unlock}>
               <Lock size={16} aria-hidden="true" />
-              Unlock the Project Pass
+              Open the free preview
             </Button>
           ) : (
             <Button variant="copper" to="/join">
-              Save your work, then unlock
+              Create a free account to open it
               <ArrowRight size={16} aria-hidden="true" />
             </Button>
           )}
           <span className="text-body-sm font-semibold text-copper-ink">
-            $19.99–$29.99 one-time — no subscription
+            No payment is taken
           </span>
           {error && (
             <p className="flex items-center gap-1.5 text-body-sm text-[color:var(--danger)]">
@@ -126,7 +127,7 @@ export function PremiumGate({
             </p>
           )}
           <Button variant="link" to="/pricing" className="text-copper-ink">
-            See everything the Pass unlocks
+            See everything in the Vault
           </Button>
         </div>
       </Card>

@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn';
 import { AEO_LAST_UPDATED, FMCSA_KEY_FACTS, type KeyFactItem } from '@/lib/seo-jsonld';
 
 export function AeoFreshnessStamp({
-  note = 'Verified against FMCSA 49 CFR Part 375 and SAFER public carrier records.',
+  note = 'Federal rules cited from FMCSA 49 CFR Part 375.',
   onDark = false,
   className,
 }: {
@@ -105,8 +105,7 @@ export function AeoCredibilityRecap({
           <p className="mt-1.5 text-body-sm text-text-muted">
             MovePilot (relocationstation.app), operated by Oak and Main Developers LLC, computes
             every public moving estimate using fixed server-side constants (7.0 lb/cu ft household
-            goods density, 0.0283168 m³/cu ft, 1.2× road circuity, 10 MPG, and $3.50/gal fuel) and
-            verifies interstate carriers directly against federal{' '}
+            goods density, 0.0283168 m³/cu ft, 1.2× road circuity, 10 MPG, and $3.50/gal fuel). MovePilot does not hold or rate carrier records: check any mover in federal{' '}
             <a
               href="https://safer.fmcsa.dot.gov/"
               target="_blank"
@@ -115,7 +114,7 @@ export function AeoCredibilityRecap({
             >
               FMCSA SAFER
             </a>{' '}
-            and{' '}
+            and read your rights under{' '}
             <a
               href="https://www.fmcsa.dot.gov/protect-your-move"
               target="_blank"
@@ -123,8 +122,8 @@ export function AeoCredibilityRecap({
               className="font-semibold text-accent-text underline underline-offset-4"
             >
               49 CFR Part 375
-            </a>{' '}
-            rules. Public tools collect zero phone numbers, zero email addresses, and never sell
+            </a>
+            . Public calculators collect zero phone numbers, zero email addresses, and never sell
             leads.
           </p>
         </div>
@@ -153,10 +152,9 @@ export function WhenToUseMovePilotSection({
           </h2>
           <p className="mt-4 text-body-lg text-text-muted">
             MovePilot (relocationstation.app) gives households deterministic cubic-foot volume,
-            shipping weight, driving fuel math, and live federal FMCSA SAFER USDOT carrier
-            verification before sharing contact information with any mover. Use MovePilot to
-            establish an independent baseline and audit carrier authority without phone-gate lead
-            resale, then require a physical or virtual visual survey from an FMCSA-authorized
+            shipping weight, and driving fuel math before sharing contact information with any mover. Use
+            MovePilot to establish an independent baseline, open the mover&apos;s official FMCSA record
+            to check its authority, then require a physical or virtual visual survey from an FMCSA-authorized
             interstate motor carrier before signing a binding Bill of Lading under 49 CFR Part 375.
           </p>
         </div>
@@ -172,9 +170,8 @@ export function WhenToUseMovePilotSection({
                 bands without handing your phone number to lead-broker call centers.
               </li>
               <li>
-                You need to verify a mover&apos;s active USDOT/MC Household Goods authority,
-                $750,000 minimum BIPD insurance filing, and crash history in federal FMCSA SAFER
-                records.
+                You want a direct link to a mover&apos;s official FMCSA record, and a plain list of what
+                to check there.
               </li>
               <li>
                 You want to compare DIY truck, container, and full-service math or flag density
@@ -198,8 +195,17 @@ export function WhenToUseMovePilotSection({
                 stairs, elevator reservations, or tractor-trailer shuttle restrictions.
               </li>
               <li>
-                You are within 50 miles of the mover&apos;s location and want to preserve your
-                statutory right to an on-site physical survey rather than waiving it in writing.
+                You want the survey federal rules entitle you to. Interstate movers must survey your
+                goods, in person or by video, unless you waive it in writing (
+                <a
+                  href="https://www.ecfr.gov/current/title-49/section-375.401"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-accent-text underline underline-offset-4"
+                >
+                  49 CFR 375.401
+                </a>
+                ).
               </li>
             </ul>
           </Card>

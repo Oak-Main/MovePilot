@@ -3,7 +3,7 @@
   "master_checks": true,
   "origin": "https://relocationstation.app",
   "name": "MovePilot",
-  "description": "Privacy-first interstate moving calculators and live federal FMCSA SAFER carrier verification with zero phone gates and zero lead-broker resale.",
+  "description": "Privacy-first interstate moving calculators and links to official FMCSA mover records with zero phone gates and zero lead-broker resale.",
   "canonical_facts": [
     {
       "id": "fmcsa-49-cfr-375-110pct-cap",
@@ -17,7 +17,7 @@
     },
     {
       "id": "fmcsa-safer-carrier-check",
-      "value": "Live federal FMCSA SAFER USDOT and MC carrier authority, insurance on file, crash, and inspection verification with zero phone-gate lead resale",
+      "value": "The public FMCSA SAFER Company Snapshot shows a mover's USDOT status, operating authority, crashes, and inspections, and links to its licensing and insurance filings",
       "jurisdiction": "US",
       "applies_to": "Public USDOT interstate mover verification source",
       "effective_on": "2026-01-01",
@@ -58,7 +58,7 @@
       "path": "/",
       "file": "index.html",
       "title": "MovePilot — Real math. No spam.",
-      "description": "MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and verifies any carrier against federal FMCSA safety records. No phone. No email. No lead brokers.",
+      "description": "MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and links you to any mover’s official FMCSA safety record. No phone. No email. No lead brokers.",
       "fact_ids": [
         "fmcsa-49-cfr-375-110pct-cap",
         "fmcsa-safer-carrier-check",
@@ -70,7 +70,7 @@
       "path": "/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math",
       "file": "vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math/index.html",
       "title": "MovePilot vs. Moving Lead Brokers: FMCSA Verification & Cubic-Volume Math",
-      "description": "How deterministic cubic-foot volume math and live federal FMCSA SAFER USDOT verification compare to moving lead-broker marketplaces under 49 CFR Part 375.",
+      "description": "How deterministic cubic-foot volume math and official FMCSA mover records compare to moving lead-broker marketplaces under 49 CFR Part 375.",
       "fact_ids": [
         "fmcsa-49-cfr-375-110pct-cap",
         "fmcsa-safer-carrier-check",
@@ -83,7 +83,7 @@
       "path": "/tools",
       "file": "tools/index.html",
       "title": "Moving calculators: volume, weight, distance, carrier check | MovePilot",
-      "description": "Free moving calculators: cubic volume from your own inventory, shipping weight, distance cost, and FMCSA carrier safety verification. No phone, no email, no lead brokers.",
+      "description": "Free moving calculators: cubic volume from your own inventory, shipping weight, distance cost, and how to check a mover’s federal FMCSA record. No phone, no email, no lead brokers.",
       "fact_ids": [
         "fmcsa-49-cfr-375-110pct-cap",
         "fmcsa-safer-carrier-check"
@@ -123,8 +123,8 @@
       "id": "fmcsa-carrier-check",
       "path": "/tools/carrier-check",
       "file": "tools/carrier-check/index.html",
-      "title": "Verify an Interstate Mover (FMCSA USDOT & MC Lookup) | MovePilot",
-      "description": "Verify any interstate mover against live federal FMCSA SAFER household-goods authority, $750,000 minimum liability insurance, crash, and inspection records.",
+      "title": "Check an Interstate Mover's FMCSA Record (USDOT & MC) | MovePilot",
+      "description": "Open any interstate mover's official FMCSA SAFER record by USDOT or MC number, and see what to check for household-goods authority, insurance, crashes, and inspections.",
       "fact_ids": [
         "fmcsa-49-cfr-375-110pct-cap",
         "fmcsa-safer-carrier-check",
@@ -136,7 +136,7 @@
       "path": "/trust",
       "file": "trust/index.html",
       "title": "Why to trust MovePilot: data sources and verification",
-      "description": "Where MovePilot's moving math and carrier records come from, how they are verified, and what the tool will never do with your data.",
+      "description": "Where MovePilot's moving math comes from, how to check a mover's federal record, and what the tool will never do with your data.",
       "fact_ids": [
         "fmcsa-49-cfr-375-110pct-cap",
         "fmcsa-safer-carrier-check",

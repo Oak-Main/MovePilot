@@ -303,7 +303,7 @@ export function Timeline() {
         </h1>
         <p className="max-w-prose text-body-lg text-text-muted">
           Pick your move date and MovePilot builds a dated countdown of exactly what to do, when —
-          from FMCSA-verifying your carrier to filing your change of address.
+          from checking your mover’s FMCSA record to filing your change of address.
         </p>
       </header>
 

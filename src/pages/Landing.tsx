@@ -12,8 +12,6 @@ import {
   Ban,
   Boxes,
   CalendarClock,
-  CheckCircle2,
-  Gauge,
   Lock,
   MapPin,
   PackageCheck,
@@ -26,11 +24,9 @@ import {
   Truck,
 } from 'lucide-react';
 import {
-  Badge,
   Button,
   Card,
   Eyebrow,
-  GaugeArc,
   Input,
   RouteLine,
   SegmentedControl,
@@ -45,7 +41,6 @@ import {
   type BedroomKey,
   type CatalogResult,
   type EstimateResult,
-  type FmcsaResult,
 } from '@/lib/api';
 import {
   inViewOnce,
@@ -59,6 +54,7 @@ import {
   AeoKeyFactsAside,
   WhenToUseMovePilotSection,
 } from '@/components/AeoBlocks';
+import { FederalRecordChecks } from '@/components/FederalRecordChecks';
 import { AeoAttributionPoll } from '@/components/AeoAttributionPoll';
 import { HOME_FAQS } from '@/lib/seo-jsonld';
 import type { WebMcpSubmitEvent } from '@/vite-env';
@@ -67,8 +63,7 @@ import type { WebMcpSubmitEvent } from '@/vite-env';
    Landing — the full marketing page (Blueprint §3.1 + §5 Split-Proof Hero).
    Dark cockpit theme (set by routes.tsx theme:'dark'). Every number on this
    page is fetched from /api/* — the hero estimator calls
-   POST /api/calc/estimate, the spotlight calls GET /api/fmcsa/lookup. No
-   fabricated data: pending -> skeleton, 422 -> inline prompt, error -> "—".
+   POST /api/calc/estimate. No fabricated data: pending -> skeleton, 422 -> inline prompt, error -> "—".
    ========================================================================== */
 
 // ---------------------------------------------------------------------------
@@ -608,8 +603,7 @@ function Hero() {
           <m.p {...fade(0.34, 20)} className="aeo-bluf max-w-prose text-body-lg text-[#A6B6C9]">
             MovePilot (relocationstation.app) calculates exact household-goods cubic volume,
             7.0 lb/cu ft shipping weight, driving fuel cost, and interstate cost bands from your
-            own inventory while verifying any USDOT or MC carrier against live federal FMCSA SAFER
-            records. Public calculators require zero phone numbers, zero email addresses, and zero
+            own inventory, and links you to any mover&apos;s official FMCSA record. Public calculators require zero phone numbers, zero email addresses, and zero
             lead-broker data resale.
           </m.p>
 
@@ -642,7 +636,7 @@ function Hero() {
             </li>
             <li className="flex items-center gap-2">
               <ShieldCheck size={16} aria-hidden="true" className="text-[#2FD3C1]" />
-              FMCSA safety-verified data
+              Links to official FMCSA records
             </li>
             <li className="flex items-center gap-2">
               <Ban size={16} aria-hidden="true" className="text-[#2FD3C1]" />
@@ -706,7 +700,7 @@ const TOOLS: Tool[] = [
   {
     to: '/tools/carrier-check',
     name: 'Verify a Carrier',
-    jtbd: 'Check any mover against federal FMCSA authorization and insurance.',
+    jtbd: 'Open any mover’s official FMCSA record and see what to check.',
     icon: <ShieldCheck />,
   },
 ];
@@ -721,13 +715,13 @@ function ToolsBento() {
         <Reveal className="mb-12 max-w-prose">
           <Eyebrow>The instrument panel</Eyebrow>
           <h2 className="mt-3 font-display text-h2 font-medium text-text">
-            Four precise tools. Zero sales pressure.
+            Precise tools. Zero sales pressure.
           </h2>
           <p className="mt-4 text-body-lg text-text-muted">
-            MovePilot (relocationstation.app) provides four public moving calculators—Inventory to
-            Volume, Dimensional Weight, Distance and Fuel, and FMCSA Carrier Check—so households
-            compute exact cubic feet, shipping weight, road fuel cost, and federal USDOT/MC
-            operating authority directly from server-side constants with zero phone gates, zero
+            MovePilot (relocationstation.app) provides three public moving calculators—Inventory to
+            Volume, Dimensional Weight, and Distance and Fuel—plus a direct link to any mover&apos;s
+            official FMCSA record. Households compute exact cubic feet, shipping weight, and road
+            fuel cost from server-side constants with zero phone gates, zero
             accounts, and zero lead-broker sales traps.
           </p>
         </Reveal>
@@ -795,8 +789,8 @@ const MANIFESTO = [
   },
   {
     icon: <ShieldCheck />,
-    label: 'FMCSA-verified',
-    body: 'Carrier safety comes straight from federal SAFER records — not paid placement.',
+    label: 'The federal record',
+    body: 'We link to each mover’s official FMCSA record. No ratings of our own, no paid placement.',
   },
 ];
 
@@ -818,7 +812,7 @@ function Manifesto() {
             Moving lead-broker sites monetize household phone numbers by auctioning shopper contact
             information to commission call centers before revealing pricing. MovePilot
             (relocationstation.app) reverses that model through escrowed identity, double-blind
-            routing commitments, and live federal FMCSA SAFER carrier verification—keeping your
+            routing commitments, and direct links to official FMCSA mover records—keeping your
             planning data completely off broker lists.
           </p>
           <div className="mt-5">
@@ -867,7 +861,7 @@ const STEPS = [
   {
     step: 'Step 2',
     title: 'Verify',
-    body: 'Enter any carrier’s USDOT or MC number. See federal authorization, insurance, and safety history.',
+    body: 'Enter a mover’s USDOT or MC number to open its official FMCSA record, then check its status and authority.',
     icon: <ShieldCheck />,
   },
   {
@@ -888,11 +882,10 @@ function HowItWorks() {
             Estimate, verify, orchestrate.
           </h2>
           <p className="mt-4 text-body-lg text-text-muted">
-            MovePilot guides interstate households through three transparent steps without phone or
-            email gates: first compute exact cubic volume and shipping weight from your rooms or
-            inventory, next verify any carrier&apos;s USDOT or MC authority and $750,000 liability
-            coverage in FMCSA SAFER, and finally organize move milestones on a week-by-week
-            timeline.
+            MovePilot guides interstate households through three transparent steps: first compute exact cubic volume and shipping weight from your rooms or
+            inventory, next check any mover&apos;s authority and insurance filings in
+            its official FMCSA record, and finally organize move milestones on a week-by-week
+            timeline with a free account.
           </p>
         </Reveal>
 
@@ -925,39 +918,10 @@ function HowItWorks() {
 }
 
 // ---------------------------------------------------------------------------
-// Section 6 — FMCSA verification spotlight (live /api/fmcsa/lookup)
+// Section 6 — how to read a mover's official FMCSA record
 // ---------------------------------------------------------------------------
 
 function FmcsaSpotlight() {
-  const [state, setState] = useState<'loading' | 'found' | 'notfound' | 'stale'>('loading');
-  const [data, setData] = useState<FmcsaResult | null>(null);
-  const DEMO_USDOT = '1234567';
-
-  useEffect(() => {
-    const ctrl = new AbortController();
-    api.fmcsa
-      .lookup({ usdot: DEMO_USDOT }, ctrl.signal)
-      .then((res) => {
-        setData(res);
-        setState(res.found ? 'found' : 'notfound');
-      })
-      .catch((e) => {
-        if ((e as Error)?.name === 'AbortError') return;
-        // 502 UPSTREAM -> staleness banner; any other error -> not-verifiable note.
-        setState('stale');
-      });
-    return () => ctrl.abort();
-  }, []);
-
-  const found = state === 'found' && data?.found ? data : null;
-  const authorized = found?.authorized_for_hhg ?? false;
-  const verdict = found ? (authorized ? 'success' : 'danger') : 'neutral';
-  // Score is illustrative of authorization + insurance status, derived only from
-  // the fetched record's booleans — never a fabricated safety metric.
-  const score = found
-    ? (authorized ? 60 : 0) + (found.meets_750k_minimum ? 40 : 0)
-    : null;
-
   return (
     <section
       id="fmcsa-safer-spotlight"
@@ -970,158 +934,26 @@ function FmcsaSpotlight() {
             The hardest thing to fake: a real FMCSA record.
           </h2>
           <p className="mt-4 text-body-lg text-text-muted">
-            Every MovePilot carrier verification reads live federal FMCSA SAFER records—checking
-            active interstate Household Goods (HHG) operating authority, BIPD insurance coverage
-            against the $750,000 minimum required under 49 CFR Part 387, crash history, and roadside
-            inspection totals—presented in plain English with weekly updates and zero paid mover
-            placement.
+            Every interstate mover has a public record with the Federal Motor Carrier Safety
+            Administration (FMCSA). MovePilot does not keep a copy or score movers. Enter a
+            mover&apos;s USDOT or MC number and we open the official record, where you can check
+            these four things before you sign or pay a deposit.
           </p>
         </Reveal>
 
         <Reveal>
-          <Card
-            padding="lg"
-            className="rounded-xl"
-            as="div"
-            role="region"
-            aria-labelledby="fmcsa-spotlight-title"
-          >
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-[auto_1fr] md:items-center">
-              {/* Gauge */}
-              <div className="flex flex-col items-center gap-3">
-                <GaugeArc
-                  value={score}
-                  verdict={verdict}
-                  scanning={state === 'loading'}
-                  ariaLabel="Carrier authorization score"
-                >
-                  {state === 'loading' ? (
-                    <Skeleton className="h-8 w-12" />
-                  ) : found ? (
-                    <>
-                      <span className="data-hero text-h2 font-semibold text-text">{score}</span>
-                      <span className="text-caption uppercase tracking-[0.08em] text-text-faint">
-                        of 100
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-h3 text-text-faint">—</span>
-                  )}
-                </GaugeArc>
-                {found &&
-                  (authorized ? (
-                    <span className="relative inline-flex">
-                      <Badge tone="success" icon={<CheckCircle2 />}>
-                        Authorized
-                      </Badge>
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-0 -z-10 animate-ping2 rounded-pill bg-[color:var(--success)]/30"
-                      />
-                    </span>
-                  ) : (
-                    <Badge tone="danger" icon={<Ban />}>
-                      Not authorized
-                    </Badge>
-                  ))}
-              </div>
-
-              {/* Record */}
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Gauge size={18} aria-hidden="true" className="text-accent-ink dark:text-accent" />
-                  <h3 id="fmcsa-spotlight-title" className="font-sans text-h5 font-semibold text-text">
-                    {state === 'loading' ? (
-                      <Skeleton className="h-6 w-56" />
-                    ) : found ? (
-                      found.carrier_name || 'Carrier record'
-                    ) : (
-                      'Live FMCSA lookup'
-                    )}
-                  </h3>
-                </div>
-
-                {state === 'stale' ? (
-                  <div className="mt-4 flex items-start gap-2 rounded-md border border-[color:var(--warn)]/40 bg-[color:var(--warn)]/10 p-4">
-                    <ShieldCheck
-                      size={18}
-                      aria-hidden="true"
-                      className="mt-0.5 shrink-0 text-[color:var(--warn)]"
-                    />
-                    <p className="text-body-sm text-text-muted">
-                      FMCSA source temporarily unavailable — no cached record to show right now. Try
-                      a live lookup on the carrier-check tool.
-                    </p>
-                  </div>
-                ) : state === 'notfound' ? (
-                  <p className="mt-4 text-body text-text-muted">
-                    That USDOT isn&apos;t verifiable or cached yet. Run any real USDOT or MC number
-                    through the full carrier check to see its federal record.
-                  </p>
-                ) : state === 'loading' ? (
-                  <div className="mt-4 space-y-3">
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-5/6" />
-                    <Skeleton className="h-4 w-4/6" />
-                  </div>
-                ) : found ? (
-                  <>
-                    <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
-                      <Row term="Operating status" val={found.operating_status} />
-                      <Row
-                        term="Authorized for HHG"
-                        val={found.authorized_for_hhg ? 'Yes' : 'No'}
-                      />
-                      <Row
-                        term="Insurance on file"
-                        val={
-                          found.insurance_on_file_usd != null
-                            ? money(found.insurance_on_file_usd)
-                            : '—'
-                        }
-                      />
-                      <Row
-                        term="Meets $750k minimum"
-                        val={found.meets_750k_minimum ? 'Yes' : 'No'}
-                      />
-                      <Row term="Crashes on record" val={String(found.crash_total ?? '—')} />
-                      <Row term="Inspections" val={String(found.inspection_total ?? '—')} />
-                    </dl>
-                    {found.plain_english?.length > 0 && (
-                      <ul className="mt-4 space-y-1.5 text-body-sm text-text-muted">
-                        {found.plain_english.map((line, i) => (
-                          <li key={i}>{line}</li>
-                        ))}
-                      </ul>
-                    )}
-                    <p className="data-raw mt-4 text-body-sm text-text-faint">
-                      USDOT {found.usdot} · source {found.source} · last queried{' '}
-                      <time dateTime={found.fetched_at}>{found.fetched_at}</time>
-                    </p>
-                  </>
-                ) : null}
-
-                <div className="mt-6">
-                  <Button to="/tools/carrier-check" variant="secondary" size="sm">
-                    Verify a carrier
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </Button>
-                </div>
-              </div>
+          <Card padding="lg" className="rounded-xl">
+            <FederalRecordChecks />
+            <div className="mt-6">
+              <Button to="/tools/carrier-check" variant="secondary" size="sm">
+                Check a mover
+                <ArrowRight size={16} aria-hidden="true" />
+              </Button>
             </div>
           </Card>
         </Reveal>
       </div>
     </section>
-  );
-}
-
-function Row({ term, val }: { term: string; val: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-caption uppercase tracking-[0.08em] text-text-faint">{term}</dt>
-      <dd className="text-body font-medium text-text tabular">{val}</dd>
-    </div>
   );
 }
 
@@ -1150,11 +982,11 @@ function TimelinePreview() {
             MovePilot converts your target move date into an eight-week interstate relocation
             countdown covering room-by-room volume lock, FMCSA carrier verification, written
             binding or non-binding estimate collection under 49 CFR Part 375, utility transfers,
-            and move-week arrival logistics, with optional free account sync across devices.
+            and move-week arrival logistics, saved to a free account.
           </p>
           <div className="mt-6">
             <Button to="/timeline" variant="secondary">
-              Preview the timeline
+              Open the timeline
               <ArrowRight size={16} aria-hidden="true" />
             </Button>
           </div>
@@ -1200,12 +1032,12 @@ function VaultTeaser() {
           >
             <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr_auto] md:items-center">
               <div>
-                <Eyebrow className="!text-copper-ink">Relocation Vault · Premium</Eyebrow>
+                <Eyebrow className="!text-copper-ink">Relocation Vault · Free preview</Eyebrow>
                 <h2 className="mt-3 font-display text-h2 font-medium text-text">
                   Normalize every quote. Catch the padded ones.
                 </h2>
                 <p className="mt-4 max-w-prose text-body-lg text-text-muted">
-                  The optional Relocation Vault ($19.99–$29.99 one-time, no subscription) lets
+                  The optional Relocation Vault, a free preview with no payment taken, lets
                   households drop in competing written interstate estimates to normalize implied
                   price per pound, flag density anomalies outside the 5.95 to 8.05 lb/cu ft band,
                   and rank DIY truck, portable container, and full-service carrier scenarios
@@ -1223,10 +1055,10 @@ function VaultTeaser() {
                 </ul>
                 <div className="mt-7 flex flex-wrap items-center gap-4">
                   <Button to="/pricing" variant="copper" size="lg">
-                    Unlock the Vault
+                    See the Vault
                   </Button>
                   <span className="text-body font-semibold text-copper-ink">
-                    $19.99–$29.99 one-time — no subscription
+                    Free preview — no payment taken
                   </span>
                 </div>
               </div>
@@ -1406,13 +1238,13 @@ function HomeFaqSection() {
         <div className="max-w-3xl">
           <Eyebrow>Frequently asked questions</Eyebrow>
           <h2 className="mt-3 font-display text-h2 font-medium text-text">
-            Verified answers on MovePilot math, FMCSA records, and pricing
+            Answers on MovePilot math, FMCSA records, and pricing
           </h2>
           <p className="mt-4 text-body text-text-muted">
             MovePilot (relocationstation.app) answers the core questions households ask before
             estimating interstate cubic volume, checking a carrier&apos;s USDOT or MC safety
             record in federal FMCSA SAFER, or choosing between free public calculators and the
-            optional one-time Relocation Vault pass.
+            optional Relocation Vault preview.
           </p>
         </div>
         <div className="mt-8 grid max-w-4xl grid-cols-1 gap-4">

@@ -48,7 +48,7 @@ const PROMISES = [
   {
     icon: <Lock />,
     title: 'Escrowed identity',
-    body: 'You can use every calculator and carrier check without giving us a name, an email, or a phone number. There is nothing to escrow because we ask for nothing. If you save your work, it stays yours: you can delete saved inventories and quotes in the app, and we delete your account and everything under it when you ask.',
+    body: 'You can use every calculator without giving us a name, an email, or a phone number. There is nothing to escrow because we ask for nothing. If you save your work, it stays yours: you can delete saved inventories and quotes in the app, and we delete your account and everything under it when you ask.',
   },
   {
     icon: <Split />,
@@ -57,8 +57,8 @@ const PROMISES = [
   },
   {
     icon: <ShieldCheck />,
-    title: 'FMCSA-native verification',
-    body: 'Carrier safety comes straight from federal SAFER records — authorization, insurance on file, crashes, inspections — updated weekly. No pay-to-rank, no sponsored movers, no fabricated star counts. Just the government record, in plain English.',
+    title: 'The federal record, not ours',
+    body: 'We do not hold carrier records or rate movers. We link you to a mover’s official FMCSA record and explain what to read there. No pay-to-rank, no sponsored movers, no star counts.',
   },
   {
     icon: <Ban />,
@@ -77,7 +77,7 @@ const STEPS = [
   {
     step: 'Step 2',
     title: 'You verify — with federal data',
-    body: 'Look up any carrier by USDOT or MC number and read its authorization, insurance, and safety history sourced directly from FMCSA SAFER.',
+    body: 'Enter a mover’s USDOT or MC number to open its official FMCSA record, then check its status, household-goods authority, and insurance filings there.',
     icon: <ShieldCheck />,
   },
   {
@@ -98,11 +98,10 @@ export function Trust() {
           <h1 className="font-display text-h1 font-medium text-text">
             We built the opposite of a moving-lead broker.
           </h1>
-          <AeoFreshnessStamp note="Zero lead-broker data resale, escrowed identity, and weekly FMCSA SAFER carrier verification." />
+          <AeoFreshnessStamp note="Zero lead-broker data resale, escrowed identity, and links to official FMCSA records." />
           <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
             MovePilot (relocationstation.app) is the deliberate inverse of a moving-lead farm:
-            every public calculator and FMCSA SAFER USDOT carrier check runs without phone numbers
-            or email capture, with zero contact resale, escrowed identity, and double-blind routing
+            every public calculator runs without phone numbers or email capture, with zero contact resale, escrowed identity, and double-blind routing
             commitments aligned with federal 49 CFR Part 375 protections.
           </p>
           <AeoKeyFactsAside />
@@ -121,9 +120,8 @@ export function Trust() {
             Four guarantees that keep your move off broker call lists.
           </h2>
           <p className="mt-4 max-w-prose text-body text-text-muted">
-            MovePilot enforces four operational rules across every public calculator and carrier
-            lookup: escrowed identity with zero phone or email gates, double-blind routing with no
-            referral auction, federal FMCSA SAFER verification updated weekly, and a strict
+            MovePilot enforces four operational rules across every public calculator: escrowed identity with zero phone or email gates, double-blind routing with no
+            referral auction, direct links to official FMCSA mover records, and a strict
             zero-data-resale commitment for all households.{' '}
             <Link
               to="/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math"
@@ -164,10 +162,10 @@ export function Trust() {
             Three steps, and none of them sell you.
           </h2>
           <p className="mt-4 text-body text-text-muted">
-            Every household follows the same anonymous three-step relocation workflow on MovePilot:
+            Every household follows the same three-step relocation workflow on MovePilot:
             calculate exact cubic volume, shipping weight, and fuel cost server-side from your own
-            inventory, audit any interstate mover&apos;s USDOT or MC authority and insurance in
-            federal FMCSA SAFER records, and track move deadlines on your own terms.
+            inventory, check any interstate mover&apos;s authority and
+            insurance in its official FMCSA SAFER record, and track move deadlines with a free account.
           </p>
         </Reveal>
         <ol className="mx-auto max-w-4xl space-y-6">
@@ -211,7 +209,7 @@ export function Trust() {
                   The &ldquo;Delete my data&rdquo; control in Settings deletes your saved
                   inventories and signs you out. To delete the account itself and everything saved
                   under it, email admin@oakandmain.dev. No retention games, no dark patterns, and
-                  zero retention of public calculator lookups or FMCSA carrier queries.
+                  zero retention of public calculator entries.
                 </p>
               </div>
               <div className="flex shrink-0 flex-col gap-3">
@@ -232,7 +230,7 @@ export function Trust() {
         </div>
 
         <p className="mx-auto mt-10 max-w-prose text-center text-body-sm text-text-faint">
-          Powered by federal FMCSA SAFER records · updated weekly. MovePilot is not a moving broker
+          Check any mover in the official FMCSA record before you book. MovePilot is not a moving broker
           or lead-generation service.
         </p>
       </section>

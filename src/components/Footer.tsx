@@ -31,7 +31,7 @@ const COLUMNS: FooterColumn[] = [
       { label: 'Privacy Promise', to: '/trust' },
       { label: 'MovePilot vs. Lead Brokers', to: '/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math' },
       { label: 'We never sell your data', to: '/trust' },
-      { label: 'FMCSA data source', to: '/trust' },
+      { label: 'Our data sources', to: '/trust' },
       { label: 'Privacy', to: '/privacy' },
       { label: 'Terms', to: '/terms' },
     ],
@@ -79,7 +79,7 @@ export function Footer() {
 
         <div className="mt-12 flex items-center gap-2 border-t border-[#1D2B40] pt-6 text-body-sm text-[#8193A8]">
           <ShieldCheck size={16} aria-hidden="true" className="shrink-0 text-[#2FD3C1]" />
-          <span>Powered by federal FMCSA SAFER records · updated weekly</span>
+          <span>Check any mover in the official FMCSA record before you book</span>
         </div>
         <p className="mt-3 text-body-sm text-[#8193A8]">
           MovePilot is not a moving broker or lead-generation service.

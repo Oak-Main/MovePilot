@@ -142,7 +142,7 @@ describe.each([
 
   it('says no payment is taken and names no payment processor', () => {
     expect(text).toContain(
-      'No payment is taken on this site today: the pricing page shows a price for the Project Pass, but no payment processor is connected and the site does not ask for or store card details.',
+      'No payment is taken on this site today: the Project Pass is a free preview, no payment processor is connected and the site does not ask for or store card details.',
     );
     expect(text).not.toMatch(/Stripe|PayPal/i);
   });
@@ -303,7 +303,7 @@ describe('site claims match what the code does (2026-11-17)', () => {
   it('/pricing says no payment is taken yet, and promises no one-click deletion', () => {
     const text = textOf(renderPath('/pricing'));
     expect(text).not.toMatch(/Pay once|one click|one-click/i);
-    expect(text).toContain('No payment is taken yet: the price shown is what the pass will cost once payments open.');
+    expect(text).toContain('There is nothing to buy and no card to enter.');
   });
 
   it('no rendered page links to a placeholder partner domain', () => {

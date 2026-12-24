@@ -1,8 +1,8 @@
 // functions/api/routes/[slug].js  →  GET /api/routes/:slug
 // SPEC §3 feature 17, §5 (Routes). No auth. slug is a route_pages.id like
-// "chicago-il_austin-tx". Returns distance, fuel cost, and the seed-provided
-// FMCSA-authorized carrier counts for the origin/destination states; a route whose
-// combined carrier count is 0 is flagged noindex=true (§4.2 seed). Unknown slug → 404.
+// "chicago-il_austin-tx". Returns distance, fuel cost and the noindex flag.
+// The carrier counts stored on route_pages are placeholder seed values, not FMCSA data, so
+// they are never returned here. Unknown slug → 404.
 
 import { ok, HttpError } from '../../lib/respond.js';
 import { getDb } from '../../lib/db.js';
@@ -17,8 +17,6 @@ export async function onRequestGet({ env, params }) {
       destination: { city: row.dest_city, state: row.dest_state, lat: row.dest_lat, lng: row.dest_lng },
       distance_miles: row.distance_miles,
       fuel_cost_usd: row.fuel_cost_usd,
-      origin_carrier_count: row.origin_carrier_count,
-      dest_carrier_count: row.dest_carrier_count,
       noindex: Number(row.noindex) === 1,
       noindex_reason: row.noindex_reason,
     },

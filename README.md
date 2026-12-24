@@ -124,7 +124,7 @@ All endpoints are Cloudflare Pages Functions under `/api/*` (Workers runtime). F
 |---|---|---|
 | GET | `/api/geo/resolve?zip=` | ZIP → lat/lng/city/state (seeded ZIP-3 centroids) |
 | GET | `/api/catalog/items` | Named-item catalog + bedroom presets |
-| GET | `/api/fmcsa/lookup?usdot=\|mc=` | Plain-English FMCSA safety report + source/fetched_at |
+| GET | `/api/fmcsa/lookup?usdot=\|mc=` | FMCSA record when `FMCSA_WEBKEY` is set; otherwise only a link to the official record |
 | POST | `/api/address/standardize` | Standardized address + utility-transfer checklist |
 | GET | `/api/routes/[slug]` | City-pair: origin/dest coords, distance, fuel, carrier counts, noindex |
 | GET | `/api/config/ad-slots` | Ad-slot config |
