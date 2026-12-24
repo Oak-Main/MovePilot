@@ -3,13 +3,8 @@ import { ExternalLink, Search } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
-import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Button } from '@/components/ui/Button';
-import {
-  AeoCredibilityRecap,
-  AeoFreshnessStamp,
-  AeoKeyFactsAside,
-} from '@/components/AeoBlocks';
+import { AeoCredibilityRecap, ToolHeader } from '@/components/AeoBlocks';
 import { FederalRecordChecks } from '@/components/FederalRecordChecks';
 import { FMCSA_SEARCH_URL, federalRecordUrl, type CarrierIdType } from '@/lib/federal-record';
 import type { WebMcpSubmitEvent } from '@/vite-env';
@@ -68,26 +63,18 @@ export function CarrierCheck() {
   };
 
   return (
-    <article id="fmcsa-carrier-check" className="container-mp py-12 md:py-20">
-      <header className="flex flex-col gap-4">
-        <Eyebrow>Check a mover</Eyebrow>
-        <h1 className="font-display text-h2 font-medium text-text">
-          Check any mover against the federal record.
-        </h1>
-        <AeoFreshnessStamp note="Now links straight to the official FMCSA record." />
-        <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
-          MovePilot (relocationstation.app) opens any interstate mover&apos;s official FMCSA SAFER
-          record by USDOT or MC number and explains what to check there: active status,
-          household-goods authority, and insurance filings. MovePilot does not hold carrier records
-          or rate movers, so the answer always comes from the government page itself.
-        </p>
-        <AeoKeyFactsAside className="max-w-4xl" />
-      </header>
+    <article id="fmcsa-carrier-check" className="container-mp py-6 md:py-16">
+      <ToolHeader
+        eyebrow="Check a mover"
+        title="Check any mover against the federal record."
+        note="Links straight to the official FMCSA record."
+        bluf="Enter a USDOT or MC number to open the mover’s official FMCSA SAFER record and see what to check there: active status, household-goods authority and insurance filings. MovePilot does not hold carrier records or rate movers."
+      />
 
       <section
         id="usdot-carrier-verification-tool"
         data-aeo-interactive="true"
-        className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.15fr]"
+        className="mt-5 grid grid-cols-1 gap-6 md:mt-10 lg:grid-cols-[1fr_1.15fr]"
       >
         <Card padding="lg" className="rounded-xl lg:sticky lg:top-20 lg:self-start">
           <form

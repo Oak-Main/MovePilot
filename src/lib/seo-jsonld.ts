@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { FUEL_PRICE_TEXT } from '@/lib/model';
+import { PUBLIC_ROUTES, routeName, type PublicRoute } from '@/lib/public-routes';
 
 export const AEO_ORIGIN = 'https://relocationstation.app';
 export const AEO_LAST_UPDATED = '2026-12-24';
@@ -75,7 +77,7 @@ export const HOME_FAQS: readonly FaqItem[] = [
   {
     question: 'How does MovePilot calculate interstate moving cubic volume and cost without asking for my phone number?',
     answer:
-      'MovePilot (relocationstation.app) computes cubic feet from your room size or item inventory, converts volume to estimated shipping weight at 7.0 lb/cu ft, calculates ZIP-to-ZIP driving distance with a 1.2x road circuity factor, and outputs a transparent full-service vs. DIY range with zero phone or email gates.',
+      'MovePilot (relocationstation.app) computes cubic feet from your room size or item inventory, converts volume to estimated shipping weight at 7.0 lb/cu ft, estimates ZIP-to-ZIP road miles with a 1.2x road circuity factor, and shows planning ranges for a rental truck, a portable container, and a full-service mover side by side with zero phone or email gates.',
   },
   {
     question: 'Does MovePilot verify movers or hold USDOT and MC carrier records?',
@@ -85,7 +87,7 @@ export const HOME_FAQS: readonly FaqItem[] = [
   {
     question: 'What is included free versus in the optional Relocation Vault?',
     answer:
-      'All public calculators (Inventory to Volume, Dimensional Weight, Distance and Fuel, and Instant Estimate) are free and need no account. The move timeline and the Relocation Vault need a free account. The Vault adds quote normalization, density anomaly flags, and multi-scenario cost comparisons, and is a free preview: no payment is taken.',
+      'All public calculators (Inventory to Volume, Dimensional Weight, Distance and Fuel, and Instant Estimate) and the move timeline are free and need no account. The Relocation Vault needs a free account. The Vault adds quote normalization, density anomaly flags, and multi-scenario cost comparisons, and is a free preview: no payment is taken.',
   },
 ];
 
@@ -94,7 +96,8 @@ export interface RouteAeoMeta {
   articleId: string;
   title: string;
   description: string;
-  mdPath: string;
+  /** Markdown copy of the page, or null when it has none. */
+  mdPath: string | null;
   jsonLd: Record<string, unknown>;
 }
 
@@ -161,6 +164,52 @@ function articleNode(canonicalUrl: string, headline: string, description: string
   };
 }
 
+function pageNode(canonicalUrl: string, name: string, description: string) {
+  return {
+    '@type': 'WebPage',
+    '@id': `${canonicalUrl}#webpage`,
+    url: canonicalUrl,
+    name,
+    description,
+    dateModified: AEO_LAST_UPDATED,
+    publisher: { '@id': `${AEO_ORIGIN}/#organization` },
+  };
+}
+
+function plainPage(
+  path: string,
+  articleId: string,
+  title: string,
+  description: string,
+  mdPath: string | null,
+): RouteAeoMeta {
+  return {
+    path,
+    articleId,
+    title,
+    description,
+    mdPath,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [ORGANIZATION_NODE, pageNode(`${AEO_ORIGIN}${path}`, title, description)],
+    },
+  };
+}
+
+export const moveArticleId = (slug: string): string => `moving-${slug.replace('_', '-to-')}`;
+
+function movePage(route: PublicRoute): RouteAeoMeta {
+  const path = `/move/${route.slug}`;
+  const name = routeName(route);
+  return plainPage(
+    path,
+    moveArticleId(route.slug),
+    `${name} moving costs: the real math | MovePilot`,
+    `Planning costs to move from ${name}: a rental truck, a portable container and a full-service mover compared by home size, with estimated road miles and fuel. No phone number or email.`,
+    `${path}.md`,
+  );
+}
+
 export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
   '/': {
     path: '/',
@@ -176,12 +225,13 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
         webAppNode(
           `${AEO_ORIGIN}/`,
           'MovePilot Interstate Moving Calculator',
-          'MovePilot (relocationstation.app) calculates deterministic cubic volume, shipping weight (7.0 lb/cu ft), ZIP-to-ZIP driving distance, fuel cost, and interstate cost bands and links to any mover’s official FMCSA SAFER record, with zero phone or email gates.',
+          'MovePilot (relocationstation.app) calculates deterministic cubic volume, shipping weight (7.0 lb/cu ft), ZIP-to-ZIP estimated road miles, fuel cost, and interstate cost bands and links to any mover’s official FMCSA SAFER record, with zero phone or email gates.',
           [
             'Deterministic inventory-to-cubic-feet and CBM volume calculation',
             'Instant ZIP-to-ZIP interstate moving cost range without phone or email capture',
             'Direct link to any mover’s official FMCSA SAFER record by USDOT or MC number',
-            'Zero lead-broker data resale with escrowed identity and double-blind routing commitments',
+            'Rental truck, portable container and full-service planning costs side by side',
+            'No contact details asked for, sold, or passed to movers',
           ],
         ),
         faqNode(`${AEO_ORIGIN}/`, HOME_FAQS),
@@ -222,11 +272,11 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
         webAppNode(
           `${AEO_ORIGIN}/tools`,
           'MovePilot Public Moving Calculators',
-          'Deterministic moving calculators for cubic volume, dimensional weight, and driving distance and fuel, plus a direct link to any mover’s official FMCSA record, with zero phone or email gates.',
+          'Deterministic moving calculators for cubic volume, dimensional weight, and estimated road miles and fuel, plus a direct link to any mover’s official FMCSA record, with zero phone or email gates.',
           [
             'Inventory to Cubic Volume (cu ft and CBM)',
             'Dimensional Weight (139 / 166 / 194 divisors)',
-            'ZIP-to-ZIP Driving Distance and Fuel Cost',
+            'ZIP-to-ZIP Road Miles and Fuel Cost',
             'Link to official FMCSA records by USDOT or MC number',
           ],
         ),
@@ -236,9 +286,9 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
   '/tools/volume': {
     path: '/tools/volume',
     articleId: 'inventory-cubic-volume',
-    title: 'MovePilot — Real math. No spam.',
+    title: "Moving Volume Calculator: Cubic Feet From Your Furniture | MovePilot",
     description:
-      'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and links you to any mover’s official FMCSA safety record. No phone. No email. No lead brokers.',
+      "Add up the cubic feet and cubic meters of your own furniture and boxes, and see the weight that goes with it. No phone number or email.",
     mdPath: '/tools/volume.md',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -256,9 +306,9 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
   '/tools/weight': {
     path: '/tools/weight',
     articleId: 'dimensional-weight-calculator',
-    title: 'MovePilot — Real math. No spam.',
+    title: "Dimensional Weight Calculator (139 / 166 / 194) | MovePilot",
     description:
-      'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and links you to any mover’s official FMCSA safety record. No phone. No email. No lead brokers.',
+      "Find the billable weight of a box: the higher of its real weight and its dimensional weight at the 139, 166 or 194 divisor. No signup.",
     mdPath: '/tools/weight.md',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -267,8 +317,8 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
         webAppNode(
           `${AEO_ORIGIN}/tools/weight`,
           'MovePilot Dimensional Weight Calculator',
-          'Server-side dimensional weight calculator comparing standard 139, 166, and 194 freight and parcel divisors with zero signup or lead resale.',
-          ['Air express divisor 139', 'LTL freight divisor 166', 'Ground parcel divisor 194'],
+          'Calculates the dimensional weight of a box at the 139, 166, or 194 divisor and the billable weight, the higher of dimensional and actual weight, with no signup.',
+          ['Divisors 139, 166, and 194', 'Billable weight as the higher of actual and dimensional weight'],
         ),
       ],
     },
@@ -276,9 +326,9 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
   '/tools/distance': {
     path: '/tools/distance',
     articleId: 'distance-fuel-calculator',
-    title: 'MovePilot — Real math. No spam.',
+    title: "Moving Distance and Fuel Cost Calculator | MovePilot",
     description:
-      'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and links you to any mover’s official FMCSA safety record. No phone. No email. No lead brokers.',
+      "Estimate the road miles, gallons and fuel cost for a moving truck between any two US ZIP codes, with the formula and the fuel price shown.",
     mdPath: '/tools/distance.md',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -287,8 +337,8 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
         webAppNode(
           `${AEO_ORIGIN}/tools/distance`,
           'MovePilot Distance & Fuel Cost Calculator',
-          'Deterministic ZIP-3 centroid and coordinate driving distance calculator applying a 1.2x road circuity factor, 10 MPG truck efficiency, and $3.50/gal fuel baseline.',
-          ['ZIP-3 centroid resolution and direct lat/lng input', '1.2x road circuity factor', 'Transparent truck gallon and fuel cost breakdown'],
+          `Estimates road miles between US ZIP codes or coordinates with a 1.2x road circuity factor, and truck fuel at 10 MPG and ${FUEL_PRICE_TEXT}.`,
+          ['US ZIP codes or direct lat/lng input', '1.2x road circuity factor', 'Transparent truck gallon and fuel cost breakdown'],
         ),
       ],
     },
@@ -296,9 +346,9 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
   '/tools/carrier-check': {
     path: '/tools/carrier-check',
     articleId: 'fmcsa-carrier-check',
-    title: 'MovePilot — Real math. No spam.',
+    title: "Check a Mover's FMCSA Record by USDOT or MC Number | MovePilot",
     description:
-      'MovePilot calculates your exact cubic volume, shipping weight, and cost from your own inventory — and links you to any mover’s official FMCSA safety record. No phone. No email. No lead brokers.',
+      "Open any interstate mover's official FMCSA record by USDOT or MC number, and see what to check for household-goods authority, insurance and inspections.",
     mdPath: '/tools/carrier-check.md',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -331,11 +381,40 @@ export const ROUTE_AEO_MAP: Record<string, RouteAeoMeta> = {
         articleNode(
           `${AEO_ORIGIN}/trust`,
           'Why to Trust MovePilot: Data Sources & Zero Lead Resale',
-          'How MovePilot (relocationstation.app) guarantees escrowed identity, double-blind routing, deterministic moving math, and direct links to official FMCSA mover records with zero lead resale.',
+          'How MovePilot (relocationstation.app) works without contact details, shows the math behind each estimate, and links to official FMCSA mover records with zero lead resale.',
         ),
       ],
     },
   },
+  '/pricing': plainPage(
+    '/pricing',
+    'pricing',
+    'MovePilot pricing: what the tools cost',
+    'What MovePilot costs, what is free, and why the moving tools sell math instead of your contact information.',
+    '/pricing.md',
+  ),
+  '/timeline': plainPage(
+    '/timeline',
+    'moving-timeline',
+    'Moving timeline: week-by-week plan | MovePilot',
+    'Enter your move date and get a dated week-by-week moving checklist, from checking your mover to changing your address. No account needed.',
+    '/timeline.md',
+  ),
+  '/privacy': plainPage(
+    '/privacy',
+    'privacy',
+    'Privacy Policy | MovePilot',
+    'What MovePilot, operated by Oak and Main Developers LLC, collects when you visit or create an account, and what you can do about it.',
+    null,
+  ),
+  '/terms': plainPage(
+    '/terms',
+    'terms',
+    'Terms of Use | MovePilot',
+    'The terms that govern your use of MovePilot, operated by Oak and Main Developers LLC.',
+    null,
+  ),
+  ...Object.fromEntries(PUBLIC_ROUTES.map((r) => [`/move/${r.slug}`, movePage(r)])),
 };
 
 export function getRouteAeoMeta(pathname: string): RouteAeoMeta | null {
@@ -343,15 +422,36 @@ export function getRouteAeoMeta(pathname: string): RouteAeoMeta | null {
   return ROUTE_AEO_MAP[clean] ?? null;
 }
 
-/**
- * Keep client-side <title> and synchronized JSON-LD in <head> aligned on SPA transitions.
- */
+/** Titles for the pages that search engines are told to skip. */
+const APP_TITLES: Record<string, string> = {
+  '/join': 'Create your account',
+  '/login': 'Sign in',
+  '/dashboard': 'Your move',
+  '/dashboard/vault': 'Relocation Vault',
+  '/dashboard/vault/compare': 'Compare quotes',
+  '/dashboard/alerts': 'Reminders',
+  '/dashboard/settings': 'Settings',
+  '/admin': 'Admin',
+};
+
+function titleFor(pathname: string): string {
+  const meta = getRouteAeoMeta(pathname);
+  if (meta) return meta.title;
+  const clean = pathname.replace(/\/+$/, '');
+  const name = APP_TITLES[clean] ?? (clean.startsWith('/move/') ? 'Moving costs' : 'Page not found');
+  return `${name} | ${AEO_BRAND_NAME}`;
+}
+
+/** Keep the document title and JSON-LD in step with the page on client-side navigation. */
 export function useAeoHead(pathname: string): void {
   useEffect(() => {
+    document.title = titleFor(pathname);
     const meta = getRouteAeoMeta(pathname);
-    if (!meta || typeof document === 'undefined') return;
-    document.title = meta.title;
     let script = document.head.querySelector('script[type="application/ld+json"][data-aeo-jsonld="true"]');
+    if (!meta) {
+      script?.remove();
+      return;
+    }
     if (!script) {
       script = document.createElement('script');
       script.setAttribute('type', 'application/ld+json');

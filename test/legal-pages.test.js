@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { StaticRouter } from 'react-router-dom/server';
+import { StaticRouter } from 'react-router-dom';
 import { LazyMotion, domAnimation } from 'framer-motion';
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 
@@ -83,7 +83,7 @@ describe('legal facts (src/lib/legal.ts)', () => {
     expect(LEGAL.postalAddress).toBe(ADDRESS);
     expect(LEGAL.contactEmail).toBe(EMAIL);
     expect(LEGAL.governingLaw).toBe('California');
-    expect(LEGAL.effectiveDate).toBe('November 17, 2026');
+    expect(LEGAL.effectiveDate).toBe('December 24, 2026');
     expect(LEGAL.siteUrl).toBe('https://relocationstation.app');
   });
 });
@@ -131,7 +131,7 @@ describe.each([
   });
 
   it('states the effective date and the site it covers', () => {
-    expect(text).toContain('Effective November 17, 2026.');
+    expect(text).toContain('Effective December 24, 2026.');
     expect(text).toContain('MovePilot (https://relocationstation.app), operated by Oak and Main Developers LLC');
   });
 
@@ -190,7 +190,7 @@ describe('/privacy wording', () => {
     expect(text).toContain('Sign-in is by email address and password only.');
     expect(text).toContain('local storage, not in a cookie');
     expect(text).toContain(`To ask us to delete your account and everything saved under it, email ${EMAIL}.`);
-    expect(text).toContain('it does not delete the account itself, timelines, Vault quotes or reminders');
+    expect(text).toContain('it does not delete the account itself, Vault quotes or reminders');
   });
 });
 

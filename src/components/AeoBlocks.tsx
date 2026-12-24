@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ExternalLink, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ChevronDown, ExternalLink, ShieldCheck } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { cn } from '@/lib/cn';
+import { FUEL_PRICE_DATE_TEXT, FUEL_PRICE_SOURCE_URL, FUEL_PRICE_TEXT } from '@/lib/model';
 import { AEO_LAST_UPDATED, FMCSA_KEY_FACTS, type KeyFactItem } from '@/lib/seo-jsonld';
 
 export function AeoFreshnessStamp({
@@ -40,41 +42,75 @@ export function AeoKeyFactsAside({
     <aside
       aria-label="Key facts"
       className={cn(
-        'aeo-key-facts rounded-lg border p-4 sm:p-5',
+        'aeo-key-facts rounded-lg border',
         onDark
           ? 'border-white/15 bg-white/[0.04] text-[#EAF1F7]'
           : 'border-[color:var(--border)] bg-surface text-text',
         className,
       )}
     >
-      <p
-        className={cn(
-          'text-caption font-semibold uppercase tracking-[0.08em]',
-          onDark ? 'text-[#2FD3C1]' : 'text-accent-text',
-        )}
-      >
-        Key facts &amp; primary federal sources
-      </p>
-      <ul className="mt-3 space-y-2.5 text-body-sm">
-        {facts.map((fact) => (
-          <li key={fact.id} className={cn(onDark ? 'text-[#A6B6C9]' : 'text-text-muted')}>
-            {fact.claim}{' '}
-            <a
-              href={fact.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn(
-                'inline-flex items-center gap-1 font-semibold underline underline-offset-4',
-                onDark ? 'text-[#2FD3C1] hover:text-[#EAF1F7]' : 'text-accent-text hover:text-text',
-              )}
-            >
-              {fact.sourceLabel}
-              <ExternalLink size={13} aria-hidden="true" />
-            </a>
-          </li>
-        ))}
-      </ul>
+      {/* Closed by default so the tool below stays on the first screen of a phone. */}
+      <details className="group">
+        <summary
+          className={cn(
+            'flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-body-sm font-semibold',
+            onDark ? 'text-[#2FD3C1]' : 'text-accent-text',
+          )}
+        >
+          Key facts and federal sources
+          <ChevronDown
+            size={18}
+            aria-hidden="true"
+            className="shrink-0 transition-transform duration-fast group-open:rotate-180"
+          />
+        </summary>
+        <ul className="space-y-2.5 px-4 pb-4 text-body-sm">
+          {facts.map((fact) => (
+            <li key={fact.id} className={cn(onDark ? 'text-[#A6B6C9]' : 'text-text-muted')}>
+              {fact.claim}{' '}
+              <a
+                href={fact.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  'inline-flex items-center gap-1 font-semibold underline underline-offset-4',
+                  onDark ? 'text-[#2FD3C1] hover:text-[#EAF1F7]' : 'text-accent-text hover:text-text',
+                )}
+              >
+                {fact.sourceLabel}
+                <ExternalLink size={13} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
     </aside>
+  );
+}
+
+/**
+ * The top of a tool page: what it is, when it changed, the short answer, and the sources
+ * folded away. Kept short enough that the first input is visible on a phone.
+ */
+export function ToolHeader({
+  eyebrow,
+  title,
+  note,
+  bluf,
+}: {
+  eyebrow: string;
+  title: string;
+  note: string;
+  bluf: ReactNode;
+}) {
+  return (
+    <header className="flex flex-col gap-2.5 md:gap-4">
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h1 className="font-display text-h4 font-medium text-text sm:text-h3 md:text-h2">{title}</h1>
+      <p className="aeo-bluf max-w-prose text-body text-text-muted md:text-body-lg">{bluf}</p>
+      <AeoFreshnessStamp note={note} />
+      <AeoKeyFactsAside className="max-w-4xl" />
+    </header>
   );
 }
 
@@ -105,7 +141,18 @@ export function AeoCredibilityRecap({
           <p className="mt-1.5 text-body-sm text-text-muted">
             MovePilot (relocationstation.app), operated by Oak and Main Developers LLC, computes
             every public moving estimate using fixed server-side constants (7.0 lb/cu ft household
-            goods density, 0.0283168 m³/cu ft, 1.2× road circuity, 10 MPG, and $3.50/gal fuel). MovePilot does not hold or rate carrier records: check any mover in federal{' '}
+            goods density, 0.0283168 m³/cu ft, 1.2× road circuity, 10 MPG, and {FUEL_PRICE_TEXT} fuel,
+            the{' '}
+            <a
+              href={FUEL_PRICE_SOURCE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-accent-text underline underline-offset-4"
+            >
+              EIA average for regular gasoline
+            </a>{' '}
+            on {FUEL_PRICE_DATE_TEXT}). MovePilot does not hold or rate carrier records: check any
+            mover in federal{' '}
             <a
               href="https://safer.fmcsa.dot.gov/"
               target="_blank"

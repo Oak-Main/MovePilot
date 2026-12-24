@@ -9,6 +9,7 @@ import {
   WhenToUseMovePilotSection,
 } from '@/components/AeoBlocks';
 import { AeoAttributionPoll } from '@/components/AeoAttributionPoll';
+import { FUEL_PRICE_DATE_TEXT, FUEL_PRICE_TEXT } from '@/lib/model';
 import { VS_BROKERS_FAQS } from '@/lib/seo-jsonld';
 
 const COMPARISON_ROWS: ReadonlyArray<{
@@ -25,7 +26,7 @@ const COMPARISON_ROWS: ReadonlyArray<{
   },
   {
     dimension: 'Contact resale & routing',
-    movepilot: 'Zero lead resale; escrowed identity and double-blind routing commitments.',
+    movepilot: 'Contact details are not asked for, sold, or passed to movers.',
     brokers: 'Auctions shopper contact details to multiple paying call centers.',
     fmcsaRule: 'Brokers arrange transport without owning trucks (49 CFR Part 371/375).',
   },
@@ -180,15 +181,15 @@ export function VsLeadBrokers() {
             <Card padding="md">
               <h3 className="font-sans text-h5 font-semibold text-text">Road circuity &amp; fuel</h3>
               <p className="mt-2 text-body-sm text-text-muted">
-                ZIP-3 centroid or coordinate distance multiplied by 1.2× road circuity, 10 MPG
-                truck fuel economy, and $3.50/gal baseline fuel cost.
+                Straight-line distance between ZIP codes multiplied by 1.2× road circuity, 10 MPG
+                truck fuel economy, and {FUEL_PRICE_TEXT} fuel ({FUEL_PRICE_DATE_TEXT}).
               </p>
             </Card>
             <Card padding="md">
               <h3 className="font-sans text-h5 font-semibold text-text">Dimensional divisors</h3>
               <p className="mt-2 text-body-sm text-text-muted">
-                Compare billable parcel and LTL freight weight across standard 139 (air express),
-                166 (freight), and 194 (ground) divisors.
+                Work out the billable weight of a box you ship at the 139, 166, or 194 divisor in
+                your carrier&apos;s own rules.
               </p>
             </Card>
           </div>
@@ -204,7 +205,6 @@ export function VsLeadBrokers() {
             </Button>
           </div>
 
-          <AeoAttributionPoll className="mt-6 max-w-2xl" />
         </div>
       </section>
 
@@ -241,6 +241,7 @@ export function VsLeadBrokers() {
 
       <div className="container-mp pb-20">
         <AeoCredibilityRecap className="max-w-4xl" />
+        <AeoAttributionPoll className="max-w-4xl" />
       </div>
     </article>
   );

@@ -30,7 +30,7 @@ export function Privacy() {
       <LegalHeading>What we collect</LegalHeading>
       <LegalText>
         {/* NON-KIT (first sentence; replaces the kit's "We do not ask you to create an account.") */}
-        You can use the calculators and the carrier check without an account. When you visit, our
+        You can use the calculators, the carrier check and the timeline without an account. When you visit, our
         hosting and security provider (Cloudflare) processes technical data such as your IP address,
         browser type and the pages you request, to deliver and protect the site. We use the
         following analytics tools to understand which pages are read:
@@ -64,6 +64,16 @@ export function Privacy() {
         email address attached. Your browser&apos;s local storage also holds your theme choice and
         whether the Project Pass is unlocked.
       </LegalText>
+      <LegalText>
+        If you use the timeline, your move date is sent to our server to work out the task dates and
+        is not stored there. The plan and the tasks you tick stay in your browser&apos;s local
+        storage until you clear the plan on that page.
+      </LegalText>
+      <LegalText>
+        To slow down password guessing, we count sign-in and sign-up attempts. The count is kept
+        under a keyed hash made from your IP address and the email address tried, not the addresses
+        themselves. Counts older than a day are removed the next time someone signs in or signs up.
+      </LegalText>
 
       {/* NON-KIT section */}
       <LegalHeading>What you save</LegalHeading>
@@ -71,7 +81,6 @@ export function Privacy() {
       <LegalList
         items={[
           'Inventories: the name of the inventory, the items and quantities in it, and the calculated volume totals.',
-          'Timelines: your move date and the task list generated from it.',
           'Relocation Vault quotes: the mover’s name, its USDOT number if you enter one, the quoted price, weight and volume, and any quote text you paste in.',
           'Reminders: the reminder text, the phone number you enter and the time you choose.',
           'Project Pass: whether the pass is unlocked on your account and when it was unlocked.',
@@ -126,8 +135,8 @@ export function Privacy() {
       <LegalText>
         In the app you can delete saved inventories from the dashboard and quotes from the
         Relocation Vault. The &ldquo;Delete my data&rdquo; control in Settings deletes your saved
-        inventories and signs you out; it does not delete the account itself, timelines, Vault
-        quotes or reminders.
+        inventories and signs you out; it does not delete the account itself, Vault quotes
+        or reminders.
       </LegalText>
 
       <LegalHeading>Children</LegalHeading>

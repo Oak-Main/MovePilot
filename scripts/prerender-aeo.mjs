@@ -34,7 +34,6 @@ const escapeHtml = (s) =>
 function injectRouteHead(template, meta) {
   const origin = 'https://relocationstation.app';
   const canonical = `${origin}${meta.path}`;
-  const mdHref = `${origin}${meta.mdPath}`;
   const safeTitle = escapeHtml(meta.title);
   const safeDesc = escapeHtml(meta.description);
   const jsonLdStr = JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c');
@@ -48,9 +47,12 @@ function injectRouteHead(template, meta) {
 
   const extraTags = [
     `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
-    `<link rel="alternate" type="text/markdown" href="${escapeHtml(mdHref)}" />`,
+    ...(meta.mdPath
+      ? [`<link rel="alternate" type="text/markdown" href="${escapeHtml(origin + meta.mdPath)}" />`]
+      : []),
     `<meta name="robots" content="index,follow,max-image-preview:large" />`,
     `<meta property="og:title" content="${safeTitle}" />`,
+    `<meta property="og:description" content="${safeDesc}" />`,
     `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
     `<script type="application/ld+json" data-aeo-jsonld="true">${jsonLdStr}</script>`,
   ].join('\n    ');
@@ -64,16 +66,19 @@ async function main() {
   const ssrEntryUrl = pathToFileURL(path.join(ssrDir, 'entry-server.js')).href;
   const { renderRoute, ROUTE_AEO_MAP } = await import(ssrEntryUrl);
 
+  // The app without a page drawn into it. functions/lib/seo.js serves it for account pages and
+  // unknown addresses, which would otherwise get the home page's HTML.
+  await writeFile(path.join(distDir, 'app-shell.html'), shell, 'utf8');
+
   const routesToRender = Object.keys(ROUTE_AEO_MAP);
   for (const routePath of routesToRender) {
     const { html, meta } = renderRoute(routePath);
     let pageHtml = injectRouteHead(shell, meta);
     pageHtml = pageHtml.replace('<div id="root"></div>', `<div id="root">${html}</div>`);
 
-    const outFile =
-      routePath === '/'
-        ? path.join(distDir, 'index.html')
-        : path.join(distDir, routePath.replace(/^\/+/, ''), 'index.html');
+    // <route>.html, not <route>/index.html: Cloudflare Pages then answers the address in the
+    // sitemap directly instead of redirecting to one with a slash.
+    const outFile = path.join(distDir, routePath === '/' ? 'index.html' : `${routePath.slice(1)}.html`);
 
     await mkdir(path.dirname(outFile), { recursive: true });
     await writeFile(outFile, pageHtml, 'utf8');

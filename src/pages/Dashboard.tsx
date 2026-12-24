@@ -18,18 +18,16 @@ import {
   ApiError,
   getAuthToken,
   type InventorySummary,
-  type Timeline,
 } from '@/lib/api';
+import { readPlan, todayIso } from '@/lib/plan';
 import { Button, Card, Input, Eyebrow, Badge, Skeleton, StatTile } from '@/components/ui';
 
 /**
  * /dashboard — the registered "Ivory" app home (§3.10). Active-move summary +
- * saved inventory list (GET /api/inventory/list) + timeline progress. Every figure
- * is fetched; inventory rows support edit (PUT) and delete (DELETE). No number is
+ * saved inventory list (GET /api/inventory/list) + progress of the plan kept in this browser. Every figure
+ * is read, none invented; inventory rows support edit (PUT) and delete (DELETE). No number is
  * fabricated — 401 renders a sign-in gate, failures render inline banners.
  */
-
-const TIMELINE_KEY = 'mp-timeline-id';
 
 function errMsg(e: unknown): string {
   return e instanceof ApiError ? e.message : 'Something went wrong — please try again.';
@@ -52,8 +50,8 @@ function SignInGate() {
         </span>
         <h1 className="font-display text-h3 font-medium text-text">Sign in to see your move</h1>
         <p className="max-w-prose text-body text-text-muted">
-          Your saved inventory, timeline, and Vault live behind a free account. No spam, ever — we
-          never sell your data.
+          Your saved inventories and the Vault need a free account. The timeline and every calculator
+          work without one. We never sell your data.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Button to="/login" variant="secondary">
@@ -234,8 +232,8 @@ export function Dashboard() {
   const [unauth, setUnauth] = useState(false);
   const [reload, setReload] = useState(0);
 
-  const [timeline, setTimeline] = useState<Timeline | null>(null);
-  const [timelineLoading, setTimelineLoading] = useState(false);
+  // The move plan is kept in this browser, not in the account.
+  const [timeline] = useState(() => readPlan(todayIso()));
 
   // Saved inventory
   useEffect(() => {
@@ -253,30 +251,6 @@ export function Dashboard() {
       })
       .finally(() => {
         if (!ctrl.signal.aborted) setInvLoading(false);
-      });
-    return () => ctrl.abort();
-  }, [signedIn, reload]);
-
-  // Timeline progress — fetch the last-generated timeline if one is known locally.
-  useEffect(() => {
-    if (!signedIn) return;
-    let id: string | null = null;
-    try {
-      id = localStorage.getItem(TIMELINE_KEY);
-    } catch {
-      id = null;
-    }
-    if (!id) return;
-    const ctrl = new AbortController();
-    setTimelineLoading(true);
-    api.timeline
-      .get(id)
-      .then((t) => setTimeline(t))
-      .catch(() => {
-        /* stale/removed id — leave the empty prompt, never fabricate progress */
-      })
-      .finally(() => {
-        if (!ctrl.signal.aborted) setTimelineLoading(false);
       });
     return () => ctrl.abort();
   }, [signedIn, reload]);
@@ -335,10 +309,9 @@ export function Dashboard() {
           <StatTile
             label="Timeline progress"
             value={timeline ? pct : null}
-            loading={timelineLoading && !timeline}
             unit="%"
             sublabel={timeline ? `${doneCount} of ${taskTotal} tasks done` : undefined}
-            emptyNote={!timeline && !timelineLoading ? 'No timeline yet' : undefined}
+            emptyNote={!timeline ? 'No timeline yet' : undefined}
           />
         </div>
       </section>
@@ -402,14 +375,7 @@ export function Dashboard() {
             Move timeline
           </h2>
           <Card padding="lg" className="flex flex-col gap-4">
-            {timelineLoading && !timeline ? (
-              <div aria-busy="true" className="flex flex-col gap-3">
-                <span className="sr-only">Loading your timeline…</span>
-                <Skeleton className="h-3 w-full" />
-                <Skeleton className="h-6 w-40" />
-                <Skeleton className="h-6 w-full" />
-              </div>
-            ) : timeline ? (
+            {timeline ? (
               <>
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="text-body-sm text-text-muted">
@@ -446,7 +412,7 @@ export function Dashboard() {
               <div className="flex flex-col items-center gap-3 py-2 text-center">
                 <CalendarClock size={26} aria-hidden="true" className="text-text-faint" />
                 <p className="text-body text-text-muted">
-                  Pick your move date to generate a week-by-week countdown.
+                  Pick your move date to make a week-by-week plan.
                 </p>
                 <Button to="/timeline">
                   Create my timeline

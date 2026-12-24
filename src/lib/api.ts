@@ -28,6 +28,7 @@ export type ApiErrorCode =
   | 'INTERNAL'
   | 'UPSTREAM'
   | 'UNRESOLVED_LOCATION'
+  | 'NO_ROAD_ROUTE'
   | 'NETWORK';
 
 export class ApiError extends Error {
@@ -205,7 +206,15 @@ export interface DistanceFuelResult {
   driving_miles: number;
   gallons: number;
   fuel_cost_usd: number;
-  constants: { mpg: number; fuel_price_usd_per_gal: number; circuity: number };
+  /** Both ends share one location, so the distance is a nominal short local drive. */
+  same_area: boolean;
+  constants: {
+    mpg: number;
+    fuel_price_usd_per_gal: number;
+    fuel_price_as_of: string;
+    fuel_price_source: string;
+    circuity: number;
+  };
 }
 
 export interface QuoteAnomalyResult {
@@ -218,16 +227,36 @@ export interface QuoteAnomalyResult {
   reason: string;
 }
 
+export type MoveOptionKey = 'diy' | 'container' | 'full_service';
+export interface MoveOption {
+  key: MoveOptionKey;
+  label: string;
+  line_items: { label: string; amount_usd: number }[];
+  total_usd: number;
+  low_usd: number;
+  high_usd: number;
+  /** True on the one option with the lowest computed total. */
+  lowest: boolean;
+}
 export interface EstimateResult {
   total_cuft: number;
   est_weight_lbs: number;
   distance_miles: number;
+  same_area: boolean;
+  /** Short enough that movers usually charge by the hour. */
+  local: boolean;
   fuel_cost_usd: number;
-  cost_low_usd: number;
-  cost_high_usd: number;
-  full_service_mid_usd: number;
-  recommendation: 'full_service' | 'diy';
+  options: MoveOption[];
+  recommendation: MoveOptionKey;
   recommendation_text: string;
+  assumptions: {
+    labor_hours: number;
+    labor_rate_usd_per_hr: number;
+    fuel_price_usd_per_gal: number;
+    fuel_price_as_of: string;
+    fuel_price_source: string;
+    range_pct: number;
+  };
   origin: { lat: number; lng: number; city?: string; state?: string };
   destination: { lat: number; lng: number; city?: string; state?: string };
 }
@@ -328,7 +357,8 @@ export interface TimelineTask {
   overdue: boolean;
 }
 export interface Timeline {
-  id: string;
+  /** null when nobody is signed in: the plan is returned but not stored on the server. */
+  id: string | null;
   move_date: string;
   tasks: TimelineTask[];
 }
@@ -526,8 +556,7 @@ export const api = {
   // --- Timeline (Bearer: user) ---
   timeline: {
     generate: (body: { move_date: string; origin?: string; destination?: string }) =>
-      apiFetch<Timeline>('/api/timeline/generate', { method: 'POST', body, auth: true }),
-    get: (id: string) => apiFetch<Timeline>(`/api/timeline/${id}`, { auth: true }),
+      apiFetch<Timeline>('/api/timeline/generate', { method: 'POST', body }),
   },
 
   // --- Vault (PREMIUM-gated; 402 -> preview-with-sample-data) ---

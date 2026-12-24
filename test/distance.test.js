@@ -24,11 +24,11 @@ describe('haversine + driving (§6.4)', () => {
 });
 
 describe('fuelCost (§6.4)', () => {
-  it('Fuel Example A: driving 1000.00 → 350.00', () => {
-    expect(fuelCost(1000)).toBe(350.0);
+  it('Fuel Example A: driving 1000.00 → 332.00 at $3.32/gal', () => {
+    expect(fuelCost(1000)).toBe(332.0);
   });
 
-  it('Fuel Example B: driving 82.91 → 29.02', () => {
-    expect(fuelCost(82.91)).toBe(29.02);
+  it('Fuel Example B: driving 82.91 → 27.53', () => {
+    expect(fuelCost(82.91)).toBe(27.53);
   });
 });

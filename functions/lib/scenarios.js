@@ -2,11 +2,13 @@
 // SPEC §6.6 Multi-scenario cost modeling (premium; §3 feature 15, §5 /api/vault/scenario).
 // Fixed constants (functions/lib/constants.js):
 //   TRUCK_BASE_USD=40.00, TRUCK_MILEAGE_USD_PER_MI=1.00, LABOR_RATE_USD_PER_HR=60.00,
-//   CONTAINER_BASE_USD=200.00, CONTAINER_MILEAGE_USD_PER_MI=2.50, FULLSERVICE_USD_PER_LB=0.70.
+//   CONTAINER_BASE_USD=200.00, CONTAINER_MILEAGE_USD_PER_MI=2.50,
+//   FS_BASE_USD_PER_LB=0.55, FS_DIST_COEFF=0.00017 (per lb, per driving mile).
 // Fuel reuses §6.4 fuelCost(distance).
 //   DIY truck    = TRUCK_BASE + distance×TRUCK_MILEAGE + fuel_cost(distance) + labor_hours×LABOR_RATE
-//   Container    = CONTAINER_BASE + distance×CONTAINER_MILEAGE
-//   Full-service = weight_lbs × FULLSERVICE_USD_PER_LB
+//   Container    = CONTAINER_BASE + distance×CONTAINER_MILEAGE + labor_hours×LABOR_RATE
+//   Full-service = weight_lbs × (FS_BASE + distance×FS_DIST_COEFF)
+// You load a container yourself just as you load a truck, so both carry the same labor.
 //   ranked = scenarios sorted by total ascending (ties broken alphabetically by name)
 // Rounding (§6): USD → 2 dec at the response boundary.
 
@@ -18,7 +20,8 @@ import {
   LABOR_RATE_USD_PER_HR,
   CONTAINER_BASE_USD,
   CONTAINER_MILEAGE_USD_PER_MI,
-  FULLSERVICE_USD_PER_LB,
+  FS_BASE_USD_PER_LB,
+  FS_DIST_COEFF,
 } from './constants.js';
 import { HttpError } from './respond.js';
 
@@ -61,18 +64,19 @@ export function scenarioModel({ distance_miles, labor_hours, weight_lbs } = {}) 
   // --- Container (§6.6) ---
   const containerBase = CONTAINER_BASE_USD; // 200.00
   const containerMileage = distance_miles * CONTAINER_MILEAGE_USD_PER_MI; // distance × 2.50
-  const containerTotal = containerBase + containerMileage;
+  const containerTotal = containerBase + containerMileage + diyLabor;
   const container = {
     name: 'Container',
     line_items: [
       { label: 'Container base fee', amount_usd: round(containerBase, 2) },
       { label: 'Mileage', amount_usd: round(containerMileage, 2) },
+      { label: 'Labor', amount_usd: round(diyLabor, 2) },
     ],
     total_usd: round(containerTotal, 2),
   };
 
   // --- Full-service (§6.6) ---
-  const fullTotal = weight_lbs * FULLSERVICE_USD_PER_LB; // weight × 0.70
+  const fullTotal = weight_lbs * (FS_BASE_USD_PER_LB + FS_DIST_COEFF * distance_miles);
   const fullService = {
     name: 'Full-service',
     line_items: [{ label: 'Weight-based full service', amount_usd: round(fullTotal, 2) }],

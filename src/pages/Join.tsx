@@ -66,8 +66,8 @@ export function AuthShell({
             Your work stays yours.
           </p>
           <p className="mt-4 text-body-lg text-[#A6B6C9]">
-            No spam, ever. We never sell your info. An account just keeps your inventory, estimates,
-            and move timeline in sync across devices.
+            No spam, ever. We never sell your info. An account keeps your saved inventories and
+            quotes, so you can open them on any device.
           </p>
           <ul className="mt-8 space-y-3 text-body text-[#A6B6C9]">
             <li className="flex items-center gap-2.5">
@@ -148,7 +148,7 @@ export function Join() {
           const up = await api.session.upgrade({ email, password });
           setAuthToken(up.auth_token);
           setMigrated(up.inventory_migrated);
-          navigate('/timeline');
+          navigate('/dashboard');
           return;
         } catch (err) {
           // Anon token missing/expired → fall through to a fresh registration.
@@ -160,7 +160,7 @@ export function Join() {
       const reg = await api.auth.register({ email, password });
       setAuthToken(reg.auth_token);
       setPremium(false);
-      navigate('/timeline');
+      navigate('/dashboard');
     } catch (err) {
       if (err instanceof ApiError && err.code === 'CONFLICT') {
         setFormError('An account with that email already exists — sign in instead.');
@@ -177,7 +177,7 @@ export function Join() {
   return (
     <AuthShell eyebrow="Save your work" heading="Create your free account">
       <p className="mt-3 text-body text-text-muted">
-        Keep your estimates, saved inventory, and move timeline in one private place.
+        Keep your saved inventories and mover quotes in one private place.
       </p>
 
       {migrated !== null && (
@@ -225,23 +225,6 @@ export function Join() {
           Create account
         </Button>
       </form>
-
-      <div className="my-6 flex items-center gap-3 text-caption uppercase tracking-[0.08em] text-text-faint">
-        <span className="h-px flex-1 bg-[color:var(--border)]" />
-        or
-        <span className="h-px flex-1 bg-[color:var(--border)]" />
-      </div>
-      <Button
-        variant="secondary"
-        block
-        type="button"
-        onClick={() =>
-          setFormError('Magic-link sign-in is coming soon — use email and a password for now.')
-        }
-      >
-        <Mail size={16} aria-hidden="true" />
-        Email me a sign-in link
-      </Button>
 
       <p className="mt-8 text-body-sm text-text-muted">
         Already have an account?{' '}

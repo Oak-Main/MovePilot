@@ -11,6 +11,11 @@ const routes = [
   '/trust',
   '/tools/carrier-check',
   '/tools',
+  '/tools/volume',
+  '/tools/weight',
+  '/tools/distance',
+  '/timeline',
+  '/move/chicago-il_austin-tx',
   '/login',
   '/pricing',
   '/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math',
@@ -104,7 +109,7 @@ try {
     }
   }
 
-  // Exercise the same five destinations through real client-side transitions from home.
+  // Exercise the same destinations through real client-side transitions from home.
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     reducedMotion: 'reduce',

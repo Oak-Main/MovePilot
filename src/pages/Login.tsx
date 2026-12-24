@@ -123,7 +123,7 @@ export function Login() {
       const res = await api.auth.login({ email, password });
       setAuthToken(res.auth_token);
       setPremium(Boolean(res.is_premium));
-      navigate('/timeline');
+      navigate('/dashboard');
     } catch (err) {
       if (err instanceof ApiError && (err.code === 'UNAUTHENTICATED' || err.status === 401)) {
         setFormError('Email or password is incorrect.');
@@ -140,7 +140,7 @@ export function Login() {
   return (
     <AuthShell eyebrow="Save your work" heading="Sign in to MovePilot">
       <p className="mt-3 text-body text-text-muted">
-        Pick your move back up — your inventory, estimates, and timeline are waiting.
+        Open your saved inventories and mover quotes.
       </p>
 
       <form className="mt-6 flex flex-col gap-4" onSubmit={onSubmit} noValidate>
@@ -179,23 +179,6 @@ export function Login() {
           Sign in
         </Button>
       </form>
-
-      <div className="my-6 flex items-center gap-3 text-caption uppercase tracking-[0.08em] text-text-faint">
-        <span className="h-px flex-1 bg-[color:var(--border)]" />
-        or
-        <span className="h-px flex-1 bg-[color:var(--border)]" />
-      </div>
-      <Button
-        variant="secondary"
-        block
-        type="button"
-        onClick={() =>
-          setFormError('Magic-link sign-in is coming soon — use email and a password for now.')
-        }
-      >
-        <Mail size={16} aria-hidden="true" />
-        Email me a sign-in link
-      </Button>
 
       <p className="mt-8 text-body-sm text-text-muted">
         New to MovePilot?{' '}

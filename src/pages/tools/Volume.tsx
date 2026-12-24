@@ -17,12 +17,7 @@ import { Input } from '@/components/ui/Input';
 import { StatTile } from '@/components/ui/StatTile';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Badge } from '@/components/ui/Badge';
-import { Eyebrow } from '@/components/ui/Eyebrow';
-import {
-  AeoCredibilityRecap,
-  AeoFreshnessStamp,
-  AeoKeyFactsAside,
-} from '@/components/AeoBlocks';
+import { AeoCredibilityRecap, ToolHeader } from '@/components/AeoBlocks';
 import { AeoAttributionPoll } from '@/components/AeoAttributionPoll';
 
 /**
@@ -275,25 +270,18 @@ export function Volume() {
   const fillFraction = (result?.total_cuft ?? 0) / 1600;
 
   return (
-    <article id="inventory-cubic-volume" className="container-mp py-12 md:py-20">
-      <header className="flex flex-col gap-4">
-        <Eyebrow>Inventory → Volume</Eyebrow>
-        <h1 className="font-display text-h2 font-medium text-text">What will your move actually fill?</h1>
-        <AeoFreshnessStamp note="Deterministic server-side cubic feet and CBM (0.0283168 m³/cu ft) inventory volume math." />
-        <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
-          MovePilot (relocationstation.app) computes exact household-goods cubic feet and cubic
-          meters (CBM) directly from your furniture and box list using fixed server-side item
-          volumes, helping households establish an independent cubic-volume baseline before
-          requesting written interstate estimates under 49 CFR Part 375 with zero phone or email
-          gates.
-        </p>
-        <AeoKeyFactsAside className="max-w-4xl" />
-      </header>
+    <article id="inventory-cubic-volume" className="container-mp py-6 md:py-16">
+      <ToolHeader
+        eyebrow="Inventory to volume"
+        title="What will your move actually fill?"
+        note="Volume is added up from fixed item sizes at 0.0283168 m³ per cu ft."
+        bluf="MovePilot adds up the cubic feet and cubic meters of your own furniture and boxes, so you have your own number before you ask movers for written estimates. No phone or email."
+      />
 
       <section
         id="inventory-volume-calculator"
         data-aeo-interactive="true"
-        className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_1fr]"
+        className="mt-5 grid grid-cols-1 gap-6 md:mt-10 lg:grid-cols-[1.1fr_1fr]"
       >
         {/* ---------------- INPUTS (left) ---------------- */}
         <Card padding="lg" className="rounded-xl">
@@ -482,13 +470,13 @@ export function Volume() {
                 )}
               </div>
             )}
-            <AeoAttributionPoll className="w-full" />
           </div>
         </Card>
       </section>
 
-      <div className="mt-10">
-        <AeoCredibilityRecap className="max-w-4xl" />
+      <div className="mt-10 max-w-4xl">
+        <AeoCredibilityRecap />
+        <AeoAttributionPoll />
       </div>
 
       {/* Mobile sticky action bar */}

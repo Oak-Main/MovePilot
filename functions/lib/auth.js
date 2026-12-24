@@ -97,11 +97,14 @@ export function mintToken() {
 
 /**
  * Compute the DB-stored hash of a bearer token: HMAC-SHA256(token, AUTH_TOKEN_SECRET),
- * hex-encoded. Falls back to a fixed dev key if AUTH_TOKEN_SECRET is unset.
+ * hex-encoded. Without the secret no token can be issued or accepted: a built-in key would
+ * be public in this repository.
  * @param {string} token @param {object} env @returns {Promise<string>} hex
+ * @throws {HttpError} 503 when AUTH_TOKEN_SECRET is not set
  */
 export async function hashToken(token, env) {
-  const secret = (env && env.AUTH_TOKEN_SECRET) || 'movepilot-dev-token-secret';
+  const secret = env && env.AUTH_TOKEN_SECRET;
+  if (!secret) throw new HttpError('INTERNAL', 'Accounts are not available right now.', 503);
   const key = await crypto.subtle.importKey(
     'raw',
     enc.encode(secret),

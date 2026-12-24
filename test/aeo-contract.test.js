@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { StaticRouter } from 'react-router-dom/server';
+import { StaticRouter } from 'react-router-dom';
 import { LazyMotion, domAnimation } from 'framer-motion';
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { metaFor } from '../functions/lib/seo.js';

@@ -6,6 +6,7 @@ import { ok, HttpError } from '../../lib/respond.js';
 import { readJson } from '../../_middleware.js';
 import { getDb, id, now } from '../../lib/db.js';
 import { verifyPassword, mintToken, hashToken } from '../../lib/auth.js';
+import { countAttempt } from '../../lib/attempts.js';
 
 export async function onRequestPost({ request, env }) {
   const body = await readJson(request);
@@ -18,6 +19,9 @@ export async function onRequestPost({ request, env }) {
 
   const db = getDb(env);
   const emailLower = email.toLowerCase();
+  await countAttempt(request, env, 'login_caller');
+  await countAttempt(request, env, 'login', emailLower);
+
   const user = await db
     .prepare(`SELECT * FROM users WHERE email_lower = ?`)
     .bind(emailLower)

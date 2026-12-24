@@ -32,7 +32,7 @@ function RouteView({ theme, bare, children }: { theme?: Theme; bare?: boolean; c
 function NotFound() {
   return (
     <div className="container-mp flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
-      <p className="font-display text-h2 text-text">Page not found</p>
+      <h1 className="font-display text-h2 text-text">Page not found</h1>
       <p className="max-w-prose text-body text-text-muted">
         That route doesn&apos;t exist yet. Try the calculators or head back home.
       </p>
@@ -54,13 +54,18 @@ function NotFound() {
   );
 }
 
-/** Reset scroll to top and sync AEO document head on SPA navigation. */
-function ScrollToTop() {
-  const { pathname } = useLocation();
+/**
+ * On navigation, scroll to the element named in the hash (/#moving-estimate) or to the top,
+ * and keep the document head in step with the page.
+ */
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
   useAeoHead(pathname);
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [pathname, hash]);
   return null;
 }
 
@@ -107,8 +112,8 @@ export default function App() {
       <LazyMotion features={domAnimation} strict>
         <BrowserRouter>
           <SkipLink />
-          <ScrollToTop />
           <AppRoutes list={routes} />
+          <ScrollManager />
         </BrowserRouter>
       </LazyMotion>
     </ThemeProvider>

@@ -1,6 +1,7 @@
 // test/timeline.test.js — SPEC §6.7 fixtures EXACT (mocked today 2026-06-01).
 import { describe, it, expect } from 'vitest';
 import { generateTimeline } from '../functions/lib/timeline.js';
+import { onRequestPost as generate } from '../functions/api/timeline/generate.js';
 
 // §6.7 example: move_date 2026-08-01 with today mocked BEFORE 2026-06-06 so nothing
 // is overdue. Offsets 8 / 4 / -1 → due 2026-06-06 / 2026-07-04 / 2026-08-08.
@@ -60,5 +61,24 @@ describe('generateTimeline (§6.7)', () => {
 
   it('rejects a move_date in the past relative to today', () => {
     expect(() => generateTimeline('2026-05-01', TODAY)).toThrow();
+  });
+});
+
+describe('POST /api/timeline/generate without an account', () => {
+  it('returns the plan and stores nothing', async () => {
+    const move_date = new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10);
+    const request = new Request('https://x/api/timeline/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ move_date }),
+    });
+    // No database binding at all: any attempt to save would fail the request.
+    const response = await generate({ request, env: {} });
+    expect(response.status).toBe(200);
+    const { data } = await response.json();
+    expect(data.id).toBeNull();
+    expect(data.move_date).toBe(move_date);
+    expect(data.tasks).toHaveLength(10);
+    expect(new Set(data.tasks.map((t) => t.title)).size).toBe(10); // the page ticks tasks by title
   });
 });

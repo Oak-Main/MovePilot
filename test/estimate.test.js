@@ -1,50 +1,45 @@
-// test/estimate.test.js — SPEC §12.5 anonymous-estimate fixtures A & B, EXACT.
-// Explicit lat/lng so the fixtures are self-contained (no KV needed); driving/fuel
-// reuse §6.4. Every returned field is asserted.
+// test/estimate.test.js — the free move estimate (functions/lib/estimate.js).
+// Explicit lat/lng keeps the arithmetic easy to check by hand; driving and fuel reuse §6.4.
 import { describe, it, expect } from 'vitest';
 import { computeEstimate } from '../functions/lib/estimate.js';
 
+const point = (lat, lng) => ({ lat, lng });
+const totals = (out) => Object.fromEntries(out.options.map((o) => [o.key, o.total_usd]));
+
 describe('computeEstimate (§12.5)', () => {
-  it('Example A: total_cuft=840, (0,0)→(1,0) → diy band', async () => {
-    const out = await computeEstimate(
-      { total_cuft: 840, origin: { lat: 0, lng: 0 }, destination: { lat: 1, lng: 0 } },
-      {}
-    );
-    expect(out).toEqual({
+  it('Example A: 840 cu ft over 82.91 miles', async () => {
+    const out = await computeEstimate({ total_cuft: 840, origin: point(0, 0), destination: point(1, 0) });
+    expect(out).toMatchObject({
       total_cuft: 840,
-      est_weight_lbs: 5880, // round(840 × 7)
-      distance_miles: 82.91, // round(haversine × 1.2, 2)
-      fuel_cost_usd: 29.02, // round((82.91/10) × 3.50, 2)
-      full_service_mid_usd: 3316.88, // round(5880 × (0.55 + 0.00017×82.91), 2)
-      cost_low_usd: 2819, // round(3316.88 × 0.85)
-      cost_high_usd: 3814, // round(3316.88 × 1.15)
-      recommendation: 'diy', // 82.91 < 150
-      recommendation_text:
-        'At 82.91 driving miles, a DIY truck rental or portable container is typically more economical than full-service.',
-      origin: { lat: 0, lng: 0 },
-      destination: { lat: 1, lng: 0 },
+      est_weight_lbs: 5880, // 840 × 7
+      distance_miles: 82.91, // haversine × 1.2
+      fuel_cost_usd: 27.53, // 82.91/10 × 3.32
+      local: false,
+      same_area: false,
+      recommendation: 'diy',
     });
+    expect(out.assumptions.labor_hours).toBe(8); // 840/105
+    expect(totals(out)).toEqual({
+      diy: 630.44, // 40 + 82.91 + 27.53 + 8×60
+      container: 887.28, // 200 + 82.91×2.50 + 8×60
+      full_service: 3316.88, // 5880 × (0.55 + 0.00017×82.91)
+    });
+    const diy = out.options.find((o) => o.key === 'diy');
+    expect([diy.low_usd, diy.high_usd]).toEqual([536, 725]); // ±15%
+    expect(out.recommendation_text).toBe(
+      'Over about 83 estimated road miles, a rental truck has the lowest total, about $630.'
+    );
   });
 
-  it('Example B: total_cuft=1300, (0,0)→(2,0) → full_service band', async () => {
-    const out = await computeEstimate(
-      { total_cuft: 1300, origin: { lat: 0, lng: 0 }, destination: { lat: 2, lng: 0 } },
-      {}
-    );
-    expect(out).toEqual({
-      total_cuft: 1300,
-      est_weight_lbs: 9100, // round(1300 × 7)
-      distance_miles: 165.83, // round(haversine × 1.2, 2)
-      fuel_cost_usd: 58.04, // round((165.83/10) × 3.50, 2)
-      full_service_mid_usd: 5261.54, // round(9100 × (0.55 + 0.00017×165.83), 2)
-      cost_low_usd: 4472, // round(5261.54 × 0.85)
-      cost_high_usd: 6051, // round(5261.54 × 1.15)
-      recommendation: 'full_service', // 165.83 ≥ 150
-      recommendation_text:
-        'At 165.83 driving miles, a full-service interstate carrier is typically the best value; use the FMCSA lookup to verify any mover before booking.',
-      origin: { lat: 0, lng: 0 },
-      destination: { lat: 2, lng: 0 },
+  it('Example B: 1,300 cu ft over 165.83 miles', async () => {
+    const out = await computeEstimate({ total_cuft: 1300, origin: point(0, 0), destination: point(2, 0) });
+    expect(out.assumptions.labor_hours).toBe(12);
+    expect(totals(out)).toEqual({
+      diy: 980.89, // 40 + 165.83 + 55.06 + 12×60
+      container: 1334.58, // 200 + 414.58 + 12×60
+      full_service: 5261.54, // 9100 × (0.55 + 0.00017×165.83)
     });
+    expect(out.recommendation).toBe('diy');
   });
 
   it('bedrooms preset resolves total_cuft (two → 840, matches Example A math)', async () => {
@@ -70,7 +65,7 @@ describe('computeEstimate (§12.5)', () => {
       { total_cuft: 840, origin: { zip: '10001' }, destination: { lat: 1, lng: 0 } },
       {}
     );
-    expect(out.origin).toMatchObject({ lat: 40.7506, lng: -73.9971, city: 'New York', state: 'NY' });
+    expect(out.origin).toMatchObject({ lat: 40.751, lng: -73.997, city: 'New York', state: 'NY' });
   });
 
   it('unresolved ZIP → 422 UNRESOLVED_LOCATION', async () => {

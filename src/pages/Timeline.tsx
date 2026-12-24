@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -18,21 +18,14 @@ import {
 } from 'lucide-react';
 import { Button, Card, Eyebrow, Input, Skeleton } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import {
-  api,
-  ApiError,
-  getAuthToken,
-  type Timeline as TimelineData,
-  type TimelineTask,
-} from '@/lib/api';
+import { api, ApiError, type TimelineTask } from '@/lib/api';
+import { readPlan, todayIso, writePlan, type MovePlan } from '@/lib/plan';
+import { AeoCredibilityRecap, ToolHeader } from '@/components/AeoBlocks';
 
 /* ==========================================================================
-   /timeline — vertical route-line spine of week nodes generated from a move
-   date. POST /api/timeline/generate is auth-gated (§3.4): if there is no
-   session token we render the sign-in prompt; a signed-in user picks a date
-   and the real dated task list draws down the spine. Every task, date, and
-   overdue flag comes from the API — nothing is fabricated. Loading = skeleton
-   spine; empty = "pick your move date"; error = quiet inline banner.
+   /timeline: a week-by-week plan built from a move date. No account is needed.
+   POST /api/timeline/generate returns the dated tasks and stores nothing; the plan and
+   the ticked tasks are kept in this browser (src/lib/plan.ts).
    ========================================================================== */
 
 // Category -> monoline icon (categories come verbatim from the backend template).
@@ -72,44 +65,6 @@ const DATE_FMT = new Intl.DateTimeFormat('en-US', {
 function formatDue(iso: string): string {
   const ms = Date.parse(`${iso}T00:00:00Z`);
   return Number.isNaN(ms) ? iso : DATE_FMT.format(new Date(ms));
-}
-
-/** Today as YYYY-MM-DD (local) for the date-input `min`. */
-function todayIso(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
-    d.getDate(),
-  ).padStart(2, '0')}`;
-}
-
-// ---------------------------------------------------------------------------
-// Sign-in gate — shown when there is no session token (generate needs Bearer)
-// ---------------------------------------------------------------------------
-
-function SignInGate() {
-  return (
-    <Card padding="lg" className="mx-auto max-w-xl rounded-xl text-center">
-      <span
-        aria-hidden="true"
-        className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/10 text-accent-ink dark:text-accent [&_svg]:h-7 [&_svg]:w-7"
-      >
-        <CalendarClock />
-      </span>
-      <h2 className="mt-5 font-display text-h3 font-medium text-text">
-        Save your move date to build the countdown
-      </h2>
-      <p className="mx-auto mt-3 max-w-prose text-body text-text-muted">
-        Your week-by-week timeline is generated and stored to your account so it stays in sync across
-        devices. Create a free account or sign in — no spam, and we never sell your data.
-      </p>
-      <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-        <Button to="/join">Save your timeline — free</Button>
-        <Button to="/login" variant="secondary">
-          Sign in
-        </Button>
-      </div>
-    </Card>
-  );
 }
 
 // ---------------------------------------------------------------------------
@@ -242,28 +197,43 @@ function TaskNode({
 type Status = 'idle' | 'loading' | 'ready' | 'error';
 
 export function Timeline() {
-  const signedIn = Boolean(getAuthToken());
+  const min = todayIso();
 
+  const [plan, setPlan] = useState<MovePlan | null>(null);
   const [moveDate, setMoveDate] = useState('');
   const [status, setStatus] = useState<Status>('idle');
-  const [data, setData] = useState<TimelineData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [doneKeys, setDoneKeys] = useState<Set<string>>(new Set());
 
-  const min = todayIso();
+  // Bring back the plan saved in this browser.
+  useEffect(() => {
+    const saved = readPlan(todayIso());
+    if (!saved) return;
+    setPlan(saved);
+    setMoveDate(saved.move_date);
+    setStatus('ready');
+  }, []);
+
   const pastDate = moveDate !== '' && moveDate < min;
   const canGenerate = moveDate !== '' && !pastDate && status !== 'loading';
+
+  const update = (next: MovePlan | null) => {
+    setPlan(next);
+    writePlan(next);
+  };
 
   const generate = () => {
     if (!canGenerate) return;
     setStatus('loading');
     setError(null);
-    setData(null);
-    setDoneKeys(new Set());
     api.timeline
       .generate({ move_date: moveDate })
       .then((res) => {
-        setData(res);
+        // A new date moves the due dates; tasks already ticked stay ticked.
+        const ticked = new Set(plan?.tasks.filter((t) => t.done).map((t) => t.title));
+        update({
+          move_date: res.move_date,
+          tasks: res.tasks.map((t) => ({ ...t, done: ticked.has(t.title) })),
+        });
         setStatus('ready');
       })
       .catch((e) => {
@@ -272,50 +242,43 @@ export function Timeline() {
       });
   };
 
-  const tasks = data?.tasks ?? [];
-  const taskKey = (t: TimelineTask, i: number) => `${i}-${t.category}-${t.week_offset}`;
+  const reset = () => {
+    update(null);
+    setMoveDate('');
+    setStatus('idle');
+  };
 
-  const doneCount = doneKeys.size;
-  const total = tasks.length;
-  // First not-yet-done task is the "current" node on the spine.
-  const currentKey = useMemo(() => {
-    for (let i = 0; i < tasks.length; i++) {
-      const k = taskKey(tasks[i], i);
-      if (!doneKeys.has(k)) return k;
-    }
-    return null;
-  }, [tasks, doneKeys]);
-
-  const toggle = (key: string) =>
-    setDoneKeys((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
+  const toggle = (index: number) => {
+    if (!plan) return;
+    update({
+      ...plan,
+      tasks: plan.tasks.map((t, i) => (i === index ? { ...t, done: !t.done } : t)),
     });
+  };
+
+  const tasks = plan?.tasks ?? [];
+  const total = tasks.length;
+  const doneCount = tasks.filter((t) => t.done).length;
+  // The first task not yet done is the "current" node on the spine.
+  const currentIndex = tasks.findIndex((t) => !t.done);
 
   return (
-    <div className="container-mp py-12 md:py-20">
-      <header className="flex flex-col gap-3">
-        <Eyebrow>Your move, on rails</Eyebrow>
-        <h1 className="font-display text-h2 font-medium text-text">
-          A week-by-week timeline that keeps the whole move on schedule.
-        </h1>
-        <p className="max-w-prose text-body-lg text-text-muted">
-          Pick your move date and MovePilot builds a dated countdown of exactly what to do, when —
-          from checking your mover’s FMCSA record to filing your change of address.
-        </p>
-      </header>
+    <article id="moving-timeline" className="container-mp py-6 md:py-16">
+      <ToolHeader
+        eyebrow="Move timeline"
+        title="A week-by-week plan from your move date."
+        note="Now works without an account."
+        bluf="Pick your move date and MovePilot lists what to do and by when, from checking your mover’s federal record eight weeks out to changing your address. The plan and your ticks stay in this browser."
+      />
 
-      {!signedIn ? (
-        <div className="mt-10">
-          <SignInGate />
-        </div>
-      ) : (
-        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[22rem_1fr]">
+        <section
+          id="timeline-builder"
+          data-aeo-interactive="true"
+          className="mt-5 grid grid-cols-1 gap-6 md:mt-10 lg:grid-cols-[22rem_1fr] lg:gap-8"
+        >
           {/* ---------------- Date picker (left) ---------------- */}
           <div className="lg:sticky lg:top-20 lg:self-start">
-            <Card padding="lg" className="rounded-xl">
+            <Card padding="none" className="rounded-xl p-5 md:p-8">
               <div className="flex items-center gap-2">
                 <Sparkles size={18} aria-hidden="true" className="text-accent-ink dark:text-accent" />
                 <h2 className="font-sans text-h5 font-semibold text-text">Set your move date</h2>
@@ -334,24 +297,17 @@ export function Timeline() {
               <div className="mt-5 flex flex-wrap gap-3">
                 <Button onClick={generate} loading={status === 'loading'} disabled={!canGenerate}>
                   <CalendarClock size={18} aria-hidden="true" />
-                  Generate timeline
+                  {plan ? 'Update dates' : 'Make my plan'}
                 </Button>
-                {data && (
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      setData(null);
-                      setStatus('idle');
-                      setDoneKeys(new Set());
-                    }}
-                  >
+                {plan && (
+                  <Button variant="secondary" onClick={reset}>
                     <RotateCcw size={16} aria-hidden="true" />
-                    Reset
+                    Clear plan
                   </Button>
                 )}
               </div>
 
-              {data && total > 0 && (
+              {total > 0 && (
                 <div className="mt-6 border-t border-[color:var(--border)] pt-5" role="status">
                   <div className="flex items-baseline justify-between">
                     <span className="text-caption font-semibold uppercase tracking-[0.08em] text-text-faint">
@@ -389,21 +345,17 @@ export function Timeline() {
                   Try again
                 </Button>
               </div>
-            ) : data && total > 0 ? (
+            ) : total > 0 ? (
               <ol className="relative ml-2 space-y-6 border-l-2 border-dashed border-[color:var(--border-strong)] pl-8">
-                {tasks.map((t, i) => {
-                  const key = taskKey(t, i);
-                  const done = doneKeys.has(key);
-                  return (
-                    <TaskNode
-                      key={key}
-                      task={t}
-                      done={done}
-                      isCurrent={key === currentKey}
-                      onToggle={() => toggle(key)}
-                    />
-                  );
-                })}
+                {tasks.map((t, i) => (
+                  <TaskNode
+                    key={t.title}
+                    task={t}
+                    done={t.done}
+                    isCurrent={i === currentIndex}
+                    onToggle={() => toggle(i)}
+                  />
+                ))}
               </ol>
             ) : (
               // Empty / idle state
@@ -416,21 +368,23 @@ export function Timeline() {
                     <CalendarClock />
                   </span>
                   <p className="max-w-prose text-body text-text-muted">
-                    Pick your move date to generate your countdown. We&apos;ll date every task and flag
-                    anything already overdue.
+                    Your dated task list appears here, with anything already overdue marked.
                   </p>
                   <Link
                     to="/tools/volume"
                     className="text-body-sm font-semibold text-accent-text dark:text-accent"
                   >
-                    Or size your move first →
+                    Or add up your furniture first
                   </Link>
                 </div>
               </Card>
             )}
           </div>
-        </div>
-      )}
-    </div>
+        </section>
+
+      <div className="mt-10 max-w-4xl">
+        <AeoCredibilityRecap />
+      </div>
+    </article>
   );
 }

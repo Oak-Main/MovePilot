@@ -1,6 +1,6 @@
 import { createElement as h } from 'react';
 import { renderToString } from 'react-dom/server';
-import { StaticRouter } from 'react-router-dom/server';
+import { StaticRouter } from 'react-router-dom';
 import { LazyMotion, domAnimation } from 'framer-motion';
 import { AppRoutes } from '@/App';
 import { routes } from '@/routes';

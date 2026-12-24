@@ -10,7 +10,7 @@
 
 MovePilot is a deterministic **orchestration utility** for residential and commercial relocations — not a moving broker and categorically not a lead-generation farm. Users enter an origin, destination, and itemized household inventory to receive transparent, mathematically grounded estimates of cubic volume, dimensional weight, and logistical requirements. That structured data drives a week-by-week timeline (vendor quotes, utility transfers, address changes, school-enrollment deadlines) and an integrated FMCSA safety-verification tool that translates opaque federal regulatory data into plain-English trust signals.
 
-The defensible wedge: **escrowed identity**. Every core calculator, safety lookup, and checklist works fully anonymously — no phone number, no email — proving value before asking for any commitment. This positions MovePilot directly against the low-trust, spam-heavy incumbents that dominate moving search today.
+The defensible wedge: **no contact details needed**. Every core calculator, safety link, and the timeline works fully anonymously — no phone number, no email — proving value before asking for any commitment. This positions MovePilot directly against the low-trust, spam-heavy incumbents that dominate moving search today.
 
 ### Target users (research §6)
 
@@ -31,23 +31,23 @@ The market is saturated with lead brokers, affiliate farms, and closed-ecosystem
 | Rival | Their model | Their weakness | How MovePilot beats them |
 |---|---|---|---|
 | **MoveBuddha** | Programmatic SEO | Revenue inextricably tied to partnered movers; UI reads as heavily monetized. | Offers a genuinely **neutral, un-partnered** calculation layer that does not broker the user, capturing the affiliate-skeptical segment while matching their programmatic route footprint. |
-| **Moving.com** | Lead generation | Sells user data to multiple carriers instantly → spam calls within minutes; zero retention. | **Refuses to sell data.** Escrowed identity and double-blind routing eliminate the spam loop entirely, positioning MovePilot as consumer advocate. |
-| **U-Haul** | Direct DIY provider | Dense legacy UI; assumes the DIY decision is already made; no objective comparison tools. | Intercepts users earlier with **dimensional-weight calculators** that objectively prove whether DIY-truck or LTL freight is cheaper for their specific inventory. |
+| **Moving.com** | Lead generation | Sells user data to multiple carriers instantly → spam calls within minutes; zero retention. | **Refuses to sell data.** The tools never ask for a phone number or email, so there is no lead to sell. |
+| **U-Haul** | Direct DIY provider | Dense legacy UI; assumes the DIY decision is already made; no objective comparison tools. | Compares a rental truck, a portable container and a full-service mover **side by side**, with the arithmetic shown. |
 | **PODS** | Direct container provider | Closed ecosystem; no objective comparison with full-service movers or rival containers. | **Volume-to-container math** normalizes PODS pricing against FMCSA-authorized full-service carriers, giving neutral logistical clarity. |
 | **HireAHelper** | Labor marketplace | Scope-limited to labor; user still self-orchestrates truck, route, and timeline. | Integrates their **developer API** inside a holistic timeline, capturing value across the whole move lifecycle while earning labor commissions. |
 | **Move.org** | Content / affiliate | Affiliate farm; lacks deep interactive planning utilities. | Ships **interactive, proprietary calculators** (volume, dimensional weight, quote normalization) that editorial-only sites cannot match. |
 | **Angi** | Lead generation | Same lead-distribution spam flaws as Moving.com; no FMCSA specialization. | Privacy-first routing plus **FMCSA-native carrier verification** neither of which Angi provides. |
-| **Thumbtack** | Lead generation | Leads sold to local providers; high privacy friction. | Double-blind bidding — carriers see inventory/distance/dates, **never contact info** until the user explicitly accepts. |
+| **Thumbtack** | Lead generation | Leads sold to local providers; high privacy friction. | No bidding and no contact sharing: MovePilot does not pass users to carriers. |
 
 ---
 
 ## v1 feature list & acceptance criteria (research §11)
 
 ### Free MVP Utility (anonymous, top-of-funnel)
-- **Instant move estimate** — *From a home size (or volume) and a ZIP→ZIP lane, returns a composite estimate — cubic volume, shipping weight, distance, fuel, a rough full-service cost range, and DIY-vs-full-service guidance — with no login. Powers the landing hero.*
+- **Instant move estimate** — *From a home size (or volume) and a ZIP→ZIP lane, returns a composite estimate — cubic volume, shipping weight, distance, fuel, and a planning range for a rental truck, a portable container and a full-service mover — with no login. The lowest-priced option is always the one the site names. Powers the landing hero and the `/move/*` pages.*
 - **Distance & fuel estimator** — *Given an origin and destination, returns route distance and a theoretical fuel-cost estimate with no login.*
 - **Inventory-to-volume calculator** — *Maps household items to standard box sizes (1.5 / 3.0 / 4.5 cu ft) and returns total cubic feet and CBM.*
-- **Dimensional-weight estimator** — *Returns theoretical shipping weight from L×W×H using the 166 cu-in/lb divisor for DIY-vs-LTL comparison.*
+- **Dimensional-weight estimator** — *Returns theoretical shipping weight from L×W×H using a 139, 166 or 194 cu-in/lb divisor, plus the billable weight when the scale weight is given. For shipped boxes only; it does not compare moving methods.*
 - **FMCSA USDOT/MC lookup** — *Given a USDOT or MC number, returns a plain-English safety report (authorized status, $750k insurance) with a last-queried timestamp.*
 
 ### Registered Account (Free — adds persistence & orchestration)
@@ -111,7 +111,7 @@ All endpoints are Cloudflare Pages Functions under `/api/*` (Workers runtime). F
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/api/calc/estimate` | Composite anonymous move estimate: volume, weight, distance, fuel, cost range, recommendation |
+| POST | `/api/calc/estimate` | Composite anonymous move estimate: volume, weight, distance, fuel, and three priced options with the lowest named |
 | POST | `/api/calc/volume` | Inventory → total cu ft + CBM |
 | POST | `/api/calc/dimensional-weight` | L×W×H → dimensional weight (÷166/139/194) |
 | POST | `/api/calc/boxes` | Bedrooms → small/medium/large box counts |
@@ -122,11 +122,11 @@ All endpoints are Cloudflare Pages Functions under `/api/*` (Workers runtime). F
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/geo/resolve?zip=` | ZIP → lat/lng/city/state (seeded ZIP-3 centroids) |
+| GET | `/api/geo/resolve?zip=` | ZIP → lat/lng/city/state (41,114 ZIP codes in `functions/lib/zip-centers.js`; 404 for an unknown ZIP) |
 | GET | `/api/catalog/items` | Named-item catalog + bedroom presets |
 | GET | `/api/fmcsa/lookup?usdot=\|mc=` | FMCSA record when `FMCSA_WEBKEY` is set; otherwise only a link to the official record |
 | POST | `/api/address/standardize` | Standardized address + utility-transfer checklist |
-| GET | `/api/routes/[slug]` | City-pair: origin/dest coords, distance, fuel, carrier counts, noindex |
+| GET | `/api/routes/[slug]` | City-pair: origin/dest coords, distance, fuel, three priced options, noindex |
 | GET | `/api/config/ad-slots` | Ad-slot config |
 
 **Auth & sessions**
@@ -134,16 +134,16 @@ All endpoints are Cloudflare Pages Functions under `/api/*` (Workers runtime). F
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/api/session/anon` | Create anonymous session token |
-| POST | `/api/auth/register` · `/api/auth/login` · `/api/auth/logout` | Register / login / revoke |
+| POST | `/api/auth/register` · `/api/auth/login` · `/api/auth/logout` | Register / login / revoke. Too many tries answers **429** (`functions/lib/attempts.js`) |
 | POST | `/api/session/upgrade` | Anon → registered, preserving inventory (zero loss) |
 
-**Inventory & timeline — Bearer**
+**Inventory & timeline — Bearer, except generating a timeline**
 
 | Method | Path | Purpose |
 |---|---|---|
 | POST/GET | `/api/inventory/save` · `/api/inventory/list` | Save / list inventory states |
 | GET/PUT/DELETE | `/api/inventory/[id]` | Load / update / delete a state |
-| POST/GET | `/api/timeline/generate` · `/api/timeline/[id]` | Generate / fetch a week-by-week timeline |
+| POST/GET | `/api/timeline/generate` · `/api/timeline/[id]` | Generate a week-by-week timeline (no account needed, nothing stored without one) / fetch a saved one |
 
 **Relocation Vault & premium — Bearer premium (402 if not)**
 
@@ -251,6 +251,14 @@ npm run build
 npm run a11y:check
 ```
 
-The gate covers `/`, `/trust`, `/tools/carrier-check`, `/tools`, `/login`, and `/pricing` with direct loads at 390×844 and 1440×900, plus client-side transitions from `/` to the other five routes. It exits non-zero on any axe violation. Set `A11Y_OUTPUT_DIR` to save JSON evidence and `A11Y_CHROME_PATH` to use an installed Chrome executable. CI runs typecheck, build, installs Chromium, and then runs this gate.
+The gate covers `/`, `/trust`, the tools, `/timeline`, one `/move/*` page, `/login`, and `/pricing` with direct loads at 390×844 and 1440×900, plus client-side transitions from `/` to the others. It exits non-zero on any axe violation. Set `A11Y_OUTPUT_DIR` to save JSON evidence and `A11Y_CHROME_PATH` to use an installed Chrome executable. CI runs typecheck, build, installs Chromium, and then runs this gate.
 
 Task D1 corrected semantic list markup, meter required attributes, visible-label/name mismatches, themed text contrast, focus visibility, and skip-link target focus. The verified Task D1 evidence records zero axe violations across 17 scans and a Lighthouse accessibility score of 1.00 on all six routes; the evidence summary is maintained in the D1 workspace at `evidence/relocationstation.app/summary.md` (outside this repo).
+
+## Data and upkeep
+
+- **ZIP locations:** `node scripts/build-zip-centers.mjs <US.txt> <census.json>` (inputs described in the script) rebuilds `functions/lib/zip-centers.js` from US Census Bureau ZIP area centers and [GeoNames](https://www.geonames.org/) postal codes ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), adapted). The credit on the distance page must stay.
+- **Fuel price:** change `FUEL_PRICE_USD_PER_GAL` and `FUEL_PRICE_AS_OF` in both `functions/lib/constants.js` and `src/lib/model.ts`, using the [EIA weekly U.S. regular gasoline price](https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_nus_w.htm), then run `node scripts/build-public-routes.mjs`.
+- **City-pair pages:** the published list is `functions/lib/public-routes.js`. After a change, run `node scripts/build-public-routes.mjs`, then add the page to `aeo.config.json` and `public/sitemap.xml`. Any other `/move/*` address answers 404, or is served `noindex` when the pair exists in D1.
+- **Prerendering:** the build writes one HTML file per public page and a bare `app-shell.html` that serves account pages (`noindex`) and unknown addresses (404).
+- **Markdown copies:** `/*.md`, `/aeo/*.md` and `/llms.txt` come from the `AEO_MD_KV` namespace, not from the Pages deployment. After a text change, upload `dist/_aeo_kv/kv_upload.json`; the namespace is shared, so write only keys that start with `relocationstation.app/`.

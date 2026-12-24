@@ -8,15 +8,18 @@
 //   - <link rel="canonical"> on the apex origin for every HTML page
 //   - per-route <title>, meta description, og:title and og:url
 //     (/tools, /pricing, /timeline, /trust, /privacy, /terms, /move/{from}_{to})
-//   - a robots meta tag when the page has none
+//   - a robots meta tag when the page has none (noindex for account pages)
 // Preserve the existing route copy and application markup. Owned SEO tags are
 // inserted or updated idempotently; scripts, styles, and the body are untouched.
+
+import { isPublicRoute } from './public-routes.js';
 
 export const CANONICAL_ORIGIN = 'https://relocationstation.app';
 export const WWW_HOST = 'www.relocationstation.app';
 export const APEX_HOST = 'relocationstation.app';
 export const INDEXNOW_KEY = 'd390aee0a606d453b3585684871efd3e';
 export const ROBOTS_META = "<meta name='robots' content='index,follow,max-image-preview:large'>";
+export const NOINDEX_META = "<meta name='robots' content='noindex'>";
 
 export function canonicalUrl(url) {
   return `${CANONICAL_ORIGIN}${url.pathname}${url.search}`;
@@ -60,6 +63,26 @@ export const ROUTE_META = {
     description:
       'Free moving calculators: cubic volume from your own inventory, shipping weight, distance cost, and how to check a mover’s federal FMCSA record. No phone, no email, no lead brokers.',
   },
+  '/tools/volume': {
+    title: "Moving Volume Calculator: Cubic Feet From Your Furniture | MovePilot",
+    description:
+      "Add up the cubic feet and cubic meters of your own furniture and boxes, and see the weight that goes with it. No phone number or email.",
+  },
+  '/tools/weight': {
+    title: "Dimensional Weight Calculator (139 / 166 / 194) | MovePilot",
+    description:
+      "Find the billable weight of a box: the higher of its real weight and its dimensional weight at the 139, 166 or 194 divisor. No signup.",
+  },
+  '/tools/distance': {
+    title: "Moving Distance and Fuel Cost Calculator | MovePilot",
+    description:
+      "Estimate the road miles, gallons and fuel cost for a moving truck between any two US ZIP codes, with the formula and the fuel price shown.",
+  },
+  '/tools/carrier-check': {
+    title: "Check a Mover's FMCSA Record by USDOT or MC Number | MovePilot",
+    description:
+      "Open any interstate mover's official FMCSA record by USDOT or MC number, and see what to check for household-goods authority, insurance and inspections.",
+  },
   '/pricing': {
     title: 'MovePilot pricing: what the tools cost',
     description:
@@ -68,7 +91,7 @@ export const ROUTE_META = {
   '/timeline': {
     title: 'Moving timeline: week-by-week plan | MovePilot',
     description:
-      'A week-by-week moving timeline built around your actual move date and inventory, not a generic checklist.',
+      'Enter your move date and get a dated week-by-week moving checklist, from checking your mover to changing your address. No account needed.',
   },
   '/trust': {
     title: 'Why to trust MovePilot: data sources and verification',
@@ -98,7 +121,7 @@ export function metaFor(url) {
     if (places) {
       return {
         title: `${places.from} to ${places.to} moving costs: the real math | MovePilot`,
-        description: `What it actually costs to move from ${places.from} to ${places.to}: distance-based linehaul math, volume and weight from your own inventory, and how to check a mover’s federal FMCSA record. No lead brokers.`,
+        description: `Planning costs to move from ${places.from} to ${places.to}: a rental truck, a portable container and a full-service mover compared by home size, with estimated road miles and fuel. No phone number or email.`,
       };
     }
   }
@@ -130,31 +153,73 @@ export const APP_PATHS = new Set([
   '/admin',
 ]);
 
-/** True when the app has a page for this path. /move/{from-st}_{to-st} is checked by shape only. */
-export function isAppPath(pathname) {
+/** Pages for people with an account. They work, but search engines are told to skip them. */
+const ACCOUNT_PATH = /^\/(?:join|login|admin|dashboard(?:\/.*)?)$/;
+
+/**
+ * What an address is:
+ *   'page'    a public page, built as its own HTML file
+ *   'account' sign-in, dashboard and admin pages, drawn by the app shell
+ *   'route'   a well-formed /move/{from-st}_{to-st} that is not published; D1 may have it
+ *   'unknown' nothing is there
+ * @param {string} pathname
+ * @returns {{kind: 'page'|'account'|'route'|'unknown', slug?: string}}
+ */
+export function classifyPath(pathname) {
   const path = pathname.replace(/\/index\.html$/, '/').replace(/\/+$/, '');
-  if (APP_PATHS.has(path)) return true;
-  const move = path.match(/^\/move\/([^/]+)$/);
-  return Boolean(move && parseMoveSlug(move[1]));
+  if (APP_PATHS.has(path)) return { kind: ACCOUNT_PATH.test(path) ? 'account' : 'page' };
+  const slug = path.match(/^\/move\/([^/]+)$/)?.[1];
+  if (slug && isPublicRoute(slug)) return { kind: 'page' };
+  if (slug && parseMoveSlug(slug)) return { kind: 'route', slug };
+  return { kind: 'unknown' };
+}
+
+/** Is this route in D1? A database failure counts as "yes, but keep it out of search". */
+async function lookupRoute(env, slug) {
+  try {
+    const row = await env.MP_DB.prepare(`SELECT noindex FROM route_pages WHERE id = ?`).bind(slug).first();
+    return { found: Boolean(row), noindex: Number(row?.noindex) === 1 };
+  } catch {
+    return { found: true, noindex: true };
+  }
+}
+
+/** The app without any page drawn into it, written by scripts/prerender-aeo.mjs. */
+async function appShell(request, env) {
+  if (!env?.ASSETS) return null;
+  const shell = await env.ASSETS.fetch(new Request(new URL('/app-shell', request.url), { method: request.method }));
+  return shell.status === 200 ? shell : null;
 }
 
 /**
- * public/_redirects answers every unknown address with the app shell and a 200, so a
- * made-up address looks like a real page to a search engine. Keep the shell (the app
- * draws its own "not found" screen) but say 404 and noindex.
+ * public/_redirects answers every address that has no file with the home page and a 200.
+ * Public pages have their own files. For the rest, send the bare app shell instead of the
+ * home page's text, and say 404 when nothing is there.
  * @param {Request} request
  * @param {Response} response
- * @returns {Response}
+ * @param {object} [env]
+ * @returns {Promise<{response: Response, noindex: boolean}>}
  */
-export function withNotFoundStatus(request, response) {
+export async function withPageStatus(request, response, env) {
   const ctype = response.headers.get('content-type') || '';
-  if ((request.method !== 'GET' && request.method !== 'HEAD') || response.status !== 200 || !ctype.includes('text/html')) return response;
-  if (isAppPath(new URL(request.url).pathname)) return response;
-  const headers = new Headers(response.headers);
+  const isPage = (request.method === 'GET' || request.method === 'HEAD') && response.status === 200 && ctype.includes('text/html');
+  if (!isPage) return { response, noindex: false };
+
+  const { kind, slug } = classifyPath(new URL(request.url).pathname);
+  if (kind === 'page') return { response, noindex: false };
+
+  const shell = (await appShell(request, env)) ?? response;
+  if (kind === 'account') return { response: shell, noindex: true };
+  if (kind === 'route') {
+    const row = await lookupRoute(env, slug);
+    if (row.found) return { response: shell, noindex: row.noindex };
+  }
+
+  const headers = new Headers(shell.headers);
   headers.set('X-Robots-Tag', 'noindex');
   headers.set('Cache-Control', 'no-store');
   headers.delete('etag');
-  return new Response(response.body, { status: 404, headers });
+  return { response: new Response(shell.body, { status: 404, headers }), noindex: true };
 }
 
 const TAGS = /<!--[\s\S]*?-->|<(script|style|title)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^"'<>])*?>[\s\S]*?<\/\1(?=[\s/>])[^>]*>|<\/?[a-z][a-z0-9:-]*\b(?:"[^"]*"|'[^']*'|[^"'<>])*?>/gi;
@@ -167,7 +232,7 @@ function attr(tag, name) {
   return null;
 }
 
-export function injectHead(html, url) {
+export function injectHead(html, url, { noindex = false } = {}) {
   // Tokenize raw-text elements as whole units, preserving scripts/styles/comments.
   let templateDepth = 0;
   const tokens = [...html.matchAll(TAGS)].filter(([tag]) => {
@@ -195,6 +260,7 @@ export function injectHead(html, url) {
     ...(meta ? { description: `<meta name="description" content="${escapeHtml(meta.description)}">` } : {}),
     'og:title': `<meta property="og:title" content="${ogTitle}">`,
     'og:url': `<meta property="og:url" content="${canonical}">`,
+    ...(meta ? { 'og:description': `<meta property="og:description" content="${escapeHtml(meta.description)}">` } : {}),
   };
   const seen = new Set();
   let robots = false;
@@ -213,7 +279,7 @@ export function injectHead(html, url) {
       const property = (attr(tag, 'property') || '').toLowerCase();
       if (name === 'robots') robots = true;
       if (name === 'description' && meta) key = 'description';
-      else if (property === 'og:title' || property === 'og:url') key = property;
+      else if (property in wanted) key = property;
     }
     if (!key) pieces.push(tag);
     // Leave a separator so removing a duplicate cannot join surrounding text
@@ -227,7 +293,7 @@ export function injectHead(html, url) {
   pieces.push(head.slice(cursor));
   const rewritten = pieces.join('');
   const missing = Object.entries(wanted).filter(([key]) => !seen.has(key)).map(([, tag]) => tag);
-  if (!robots) missing.push(ROBOTS_META);
+  if (!robots) missing.push(noindex ? NOINDEX_META : ROBOTS_META);
   return html.slice(0, from) + rewritten + (missing.length ? '\n' + missing.join('\n') + '\n' : '') + html.slice(to);
 }
 
@@ -235,12 +301,13 @@ export function injectHead(html, url) {
  * Apply injectHead to a GET 200 HTML response; anything else passes through.
  * @param {Request} request
  * @param {Response} response
+ * @param {{noindex?: boolean}} [options]
  * @returns {Promise<Response>}
  */
-export async function withSeoHead(request, response) {
+export async function withSeoHead(request, response, options) {
   const ctype = response.headers.get('content-type') || '';
   if (request.method !== 'GET' || response.status !== 200 || !ctype.includes('text/html')) return response;
-  const html = injectHead(await response.text(), new URL(request.url));
+  const html = injectHead(await response.text(), new URL(request.url), options);
   const headers = new Headers(response.headers);
   headers.delete('content-length');
   headers.delete('content-encoding');

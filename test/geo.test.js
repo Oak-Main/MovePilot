@@ -1,49 +1,36 @@
 // test/geo.test.js — SPEC §12.6 geocode resolve + §12.7 catalog + §12.4 alerts list.
-// No live internet; no KV binding → geo.js falls back to its bundled starter table.
+// No live internet: geo.js reads its bundled ZIP table.
 import { describe, it, expect } from 'vitest';
 import { resolveZip } from '../functions/lib/geo.js';
 import { onRequestGet as catalogGet } from '../functions/api/catalog/items.js';
 import { onRequestGet as alertsGet } from '../functions/api/vault/alerts.js';
 
 describe('resolveZip (§12.6)', () => {
-  it('100 → New York NY', async () => {
-    const r = await resolveZip('10001', {});
+  it('10001 → New York NY', async () => {
+    const r = await resolveZip('10001');
     expect(r).toEqual({
       found: true,
       zip: '10001',
       zip3: '100',
-      lat: 40.7506,
-      lng: -73.9971,
+      lat: 40.751,
+      lng: -73.997,
       city: 'New York',
       state: 'NY',
     });
   });
 
-  it('303 → Atlanta GA', async () => {
-    const r = await resolveZip('30301', {});
+  it('30301, a PO box ZIP → Atlanta GA', async () => {
+    const r = await resolveZip('30301');
     expect(r).toMatchObject({ found: true, zip3: '303', city: 'Atlanta', state: 'GA' });
   });
 
-  it('unseeded prefix → found:false (200 semantics)', async () => {
-    expect(await resolveZip('99999', {})).toEqual({ found: false, zip: '99999' });
+  it('unknown ZIP → found:false (200 semantics)', async () => {
+    expect(await resolveZip('99999')).toEqual({ found: false, zip: '99999' });
   });
 
   it('malformed zip (not 5 digits) → found:false, malformed:true', async () => {
-    expect(await resolveZip('123', {})).toEqual({ found: false, malformed: true, zip: '123' });
-    expect(await resolveZip('abcde', {})).toMatchObject({ malformed: true });
-  });
-
-  it('KV geo:zip3:<prefix> overrides the bundled table when present', async () => {
-    const env = {
-      MP_KV: {
-        async get(k) {
-          return k === 'geo:zip3:100'
-            ? JSON.stringify({ lat: 1, lng: 2, city: 'KVOverride', state: 'ZZ' })
-            : null;
-        },
-      },
-    };
-    expect(await resolveZip('10001', env)).toMatchObject({ city: 'KVOverride', state: 'ZZ' });
+    expect(await resolveZip('123')).toEqual({ found: false, malformed: true, zip: '123' });
+    expect(await resolveZip('abcde')).toMatchObject({ malformed: true });
   });
 });
 
@@ -113,7 +100,7 @@ function mockAuthEnv({ isPremium, alerts = [] }) {
       };
     },
   };
-  return { MP_DB: db };
+  return { MP_DB: db, AUTH_TOKEN_SECRET: 'test-secret-key' };
 }
 
 function bearerRequest() {

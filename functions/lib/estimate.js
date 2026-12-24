@@ -7,35 +7,39 @@
 // Formula (§12.5), all rounding round-half-up via round():
 //   total_cuft     = total_cuft (if given) else BEDROOM_CUFT[bedrooms]
 //   est_weight_lbs = round(total_cuft × 7.0)                       // integer
-//   distance_miles = round( haversine(o,d) × 1.2 , 2 )            // reuse §6.4 driving
-//   fuel_cost_usd  = round( (distance_miles / 10) × 3.50 , 2 )    // reuse §6.4 fuel
-//   full_service_per_lb  = 0.55 + 0.00017 × distance_miles
-//   full_service_mid_usd = round( est_weight_lbs × per_lb , 2 )
-//   cost_low_usd   = round( mid × 0.85 )                          // integer dollars
-//   cost_high_usd  = round( mid × 1.15 )
-//   recommendation = distance_miles ≥ 150 ? 'full_service' : 'diy'
+//   distance_miles = laneMiles(o,d).driving_miles                  // reuse §6.4 driving
+//   labor_hours    = max(2, round(total_cuft / 105))
+//   options        = scenarioModel(distance, labor, weight)        // the same model as the Vault
+//   low / high     = total × 0.85 / × 1.15                         // integer dollars
+//   recommendation = the option with the lowest total, never a rule of thumb
+// cost_low_usd, cost_high_usd and full_service_mid_usd are the full-service option.
 
 import { round } from './round.js';
-import { haversineMiles, drivingMiles, fuelCost } from './distance.js';
+import { fuelCost, laneMiles } from './distance.js';
 import { resolveZip } from './geo.js';
+import { scenarioModel } from './scenarios.js';
 import { HttpError } from './respond.js';
 import {
   BEDROOM_CUFT,
   HHG_DENSITY_LB_PER_CUFT,
-  FS_BASE_USD_PER_LB,
-  FS_DIST_COEFF,
   ESTIMATE_RANGE_PCT,
-  FULLSERVICE_MIN_MILES,
+  LOADING_CUFT_PER_LABOR_HOUR,
+  CLOSE_CALL_PCT,
+  LOCAL_MOVE_MAX_MILES,
+  LABOR_RATE_USD_PER_HR,
+  FUEL_PRICE_USD_PER_GAL,
+  FUEL_PRICE_AS_OF,
+  FUEL_PRICE_SOURCE,
 } from './constants.js';
 
 /**
  * Resolve one lane endpoint to {lat,lng,city?,state?}.
  *  - explicit {lat,lng} → used as-is (city/state omitted)
- *  - {zip} → seeded ZIP-3 centroid (§12.6); unresolved/malformed → 422 UNRESOLVED_LOCATION
- * @param {object} point @param {object} env @param {string} name
+ *  - {zip} → ZIP center (§12.6); unknown/malformed → 422 UNRESOLVED_LOCATION
+ * @param {object} point @param {string} name
  * @returns {Promise<{lat:number,lng:number,city?:string,state?:string}>}
  */
-async function resolveEndpoint(point, env, name) {
+async function resolveEndpoint(point, name) {
   if (!point || typeof point !== 'object') {
     throw new HttpError('VALIDATION', `${name} must be a {lat,lng} or {zip} object.`);
   }
@@ -44,11 +48,13 @@ async function resolveEndpoint(point, env, name) {
     return { lat: point.lat, lng: point.lng }; // haversineMiles validates the range
   }
   if (point.zip != null) {
-    const r = await resolveZip(point.zip, env);
+    const r = await resolveZip(point.zip);
     if (!r.found) {
       throw new HttpError(
         'UNRESOLVED_LOCATION',
-        `Could not resolve ${name} ZIP "${r.zip}". Pass explicit lat/lng or use a supported metro ZIP.`,
+        r.malformed
+          ? `Enter a 5-digit ZIP code for the ${name}.`
+          : `We don't recognize the ${name} ZIP code ${r.zip}. Check the number, or try a nearby ZIP.`,
         422
       );
     }
@@ -65,14 +71,34 @@ function echoEndpoint(ep) {
   return out;
 }
 
+const OPTIONS = {
+  'DIY truck': { key: 'diy', label: 'Rental truck' },
+  Container: { key: 'container', label: 'Portable container' },
+  'Full-service': { key: 'full_service', label: 'Full-service mover' },
+};
+
+const usd = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
+
+/** One sentence or two about the lowest total, saying so when the runner-up is close. */
+function describeLowest(options, distance_miles, local) {
+  const [first, second] = [...options].sort((a, b) => a.total_usd - b.total_usd);
+  const miles = Math.max(1, Math.round(distance_miles)).toLocaleString('en-US');
+  const close = second.total_usd <= first.total_usd * (1 + CLOSE_CALL_PCT);
+  const lead = close
+    ? `Over about ${miles} estimated road miles, a ${first.label.toLowerCase()} (${usd(first.total_usd)}) and a ${second.label.toLowerCase()} (${usd(second.total_usd)}) come out close, so get prices for both.`
+    : `Over about ${miles} estimated road miles, a ${first.label.toLowerCase()} has the lowest total, about ${usd(first.total_usd)}.`;
+  return local
+    ? `${lead} Local movers usually charge by the hour, so ask for an hourly quote too.`
+    : lead;
+}
+
 /**
  * Compute the anonymous move estimate (§12.5).
  * @param {object} input { bedrooms?, total_cuft?, origin, destination }
- * @param {object} env
  * @returns {Promise<object>} the §12.4 estimate response body
- * @throws {HttpError} VALIDATION (400) / UNRESOLVED_LOCATION (422)
+ * @throws {HttpError} VALIDATION (400) / UNRESOLVED_LOCATION, NO_ROAD_ROUTE (422)
  */
-export async function computeEstimate(input, env) {
+export async function computeEstimate(input) {
   const body = input || {};
 
   // --- size input: EXACTLY one of bedrooms / total_cuft (§12.4) ---
@@ -99,38 +125,53 @@ export async function computeEstimate(input, env) {
   }
 
   // --- resolve lane endpoints ---
-  const origin = await resolveEndpoint(body.origin, env, 'origin');
-  const destination = await resolveEndpoint(body.destination, env, 'destination');
+  const origin = await resolveEndpoint(body.origin, 'origin');
+  const destination = await resolveEndpoint(body.destination, 'destination');
 
   // --- distance + fuel (reuse §6.4) ---
-  const gcRaw = haversineMiles(origin, destination); // unrounded great-circle
-  const distance_miles = round(drivingMiles(gcRaw), 2); // × 1.2, round 2 dec
-  const fuel_cost_usd = fuelCost(distance_miles); // (miles/10)×3.50, round 2 dec
+  const { driving_miles: distance_miles, same_area } = laneMiles(origin, destination);
+  const fuel_cost_usd = fuelCost(distance_miles);
+  const local = distance_miles < LOCAL_MOVE_MAX_MILES;
 
-  // --- weight + full-service cost band (§12.5) ---
+  // --- weight, labor and the three options (reuse §6.6) ---
   const est_weight_lbs = round(total_cuft * HHG_DENSITY_LB_PER_CUFT); // integer
-  const full_service_per_lb = FS_BASE_USD_PER_LB + FS_DIST_COEFF * distance_miles;
-  const full_service_mid_usd = round(est_weight_lbs * full_service_per_lb, 2);
-  const cost_low_usd = round(full_service_mid_usd * (1 - ESTIMATE_RANGE_PCT)); // integer $
-  const cost_high_usd = round(full_service_mid_usd * (1 + ESTIMATE_RANGE_PCT)); // integer $
-
-  // --- recommendation (§12.5) ---
-  const recommendation = distance_miles >= FULLSERVICE_MIN_MILES ? 'full_service' : 'diy';
-  const recommendation_text =
-    recommendation === 'full_service'
-      ? `At ${distance_miles} driving miles, a full-service interstate carrier is typically the best value; use the FMCSA lookup to verify any mover before booking.`
-      : `At ${distance_miles} driving miles, a DIY truck rental or portable container is typically more economical than full-service.`;
+  const labor_hours = Math.max(2, round(total_cuft / LOADING_CUFT_PER_LABOR_HOUR));
+  const { scenarios, ranked } = scenarioModel({
+    distance_miles,
+    labor_hours,
+    weight_lbs: est_weight_lbs,
+  });
+  const options = scenarios.map((s) => ({
+    ...OPTIONS[s.name],
+    line_items: s.line_items,
+    total_usd: s.total_usd,
+    low_usd: round(s.total_usd * (1 - ESTIMATE_RANGE_PCT)),
+    high_usd: round(s.total_usd * (1 + ESTIMATE_RANGE_PCT)),
+    lowest: s.name === ranked[0],
+  }));
+  const fullService = options.find((o) => o.key === 'full_service');
 
   return {
     total_cuft,
     est_weight_lbs,
     distance_miles,
+    same_area,
+    local,
     fuel_cost_usd,
-    cost_low_usd,
-    cost_high_usd,
-    full_service_mid_usd,
-    recommendation,
-    recommendation_text,
+    cost_low_usd: fullService.low_usd,
+    cost_high_usd: fullService.high_usd,
+    full_service_mid_usd: fullService.total_usd,
+    options,
+    recommendation: options.find((o) => o.lowest).key,
+    recommendation_text: describeLowest(options, distance_miles, local),
+    assumptions: {
+      labor_hours,
+      labor_rate_usd_per_hr: LABOR_RATE_USD_PER_HR,
+      fuel_price_usd_per_gal: FUEL_PRICE_USD_PER_GAL,
+      fuel_price_as_of: FUEL_PRICE_AS_OF,
+      fuel_price_source: FUEL_PRICE_SOURCE,
+      range_pct: ESTIMATE_RANGE_PCT * 100,
+    },
     origin: echoEndpoint(origin),
     destination: echoEndpoint(destination),
   };
