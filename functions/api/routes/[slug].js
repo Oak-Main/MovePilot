@@ -6,6 +6,7 @@
 
 import { ok, HttpError } from '../../lib/respond.js';
 import { getDb } from '../../lib/db.js';
+import { fuelCost } from '../../lib/distance.js';
 
 export async function onRequestGet({ env, params }) {
   const db = getDb(env);
@@ -16,7 +17,8 @@ export async function onRequestGet({ env, params }) {
       origin: { city: row.origin_city, state: row.origin_state, lat: row.origin_lat, lng: row.origin_lng },
       destination: { city: row.dest_city, state: row.dest_state, lat: row.dest_lat, lng: row.dest_lng },
       distance_miles: row.distance_miles,
-      fuel_cost_usd: row.fuel_cost_usd,
+      // Computed, not read from the row: the stored value used an older fuel price.
+      fuel_cost_usd: fuelCost(row.distance_miles),
       noindex: Number(row.noindex) === 1,
       noindex_reason: row.noindex_reason,
     },

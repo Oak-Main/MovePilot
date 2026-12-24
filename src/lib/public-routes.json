@@ -1,0 +1,530 @@
+[
+  {
+    "slug": "chicago-il_austin-tx",
+    "origin": {
+      "city": "Chicago",
+      "state": "IL",
+      "zip": "60601"
+    },
+    "destination": {
+      "city": "Austin",
+      "state": "TX",
+      "zip": "78701"
+    },
+    "distance_miles": 1175.9,
+    "fuel_cost_usd": 390.4,
+    "costs": [
+      {
+        "bedrooms": "studio",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 1518,
+            "high_usd": 2054,
+            "lowest": false
+          },
+          {
+            "key": "container",
+            "low_usd": 2822,
+            "high_usd": 3818,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 1339,
+            "high_usd": 1811,
+            "lowest": true
+          }
+        ]
+      },
+      {
+        "bedrooms": "one",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 1569,
+            "high_usd": 2123,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 2873,
+            "high_usd": 3887,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 2008,
+            "high_usd": 2717,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "bedrooms": "two",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 1773,
+            "high_usd": 2399,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 3077,
+            "high_usd": 4163,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 3748,
+            "high_usd": 5071,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "bedrooms": "three",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 1977,
+            "high_usd": 2675,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 3281,
+            "high_usd": 4439,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 5801,
+            "high_usd": 7848,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "bedrooms": "four",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 2232,
+            "high_usd": 3020,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 3536,
+            "high_usd": 4784,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 8031,
+            "high_usd": 10866,
+            "lowest": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "los-angeles-ca_new-york-ny",
+    "origin": {
+      "city": "Los Angeles",
+      "state": "CA",
+      "zip": "90012"
+    },
+    "destination": {
+      "city": "New York",
+      "state": "NY",
+      "zip": "10001"
+    },
+    "distance_miles": 2934.3,
+    "fuel_cost_usd": 974.19,
+    "costs": [
+      {
+        "bedrooms": "studio",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 3509,
+            "high_usd": 4748,
+            "lowest": false
+          },
+          {
+            "key": "container",
+            "low_usd": 6558,
+            "high_usd": 8873,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 1872,
+            "high_usd": 2533,
+            "lowest": true
+          }
+        ]
+      },
+      {
+        "bedrooms": "one",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 3560,
+            "high_usd": 4817,
+            "lowest": false
+          },
+          {
+            "key": "container",
+            "low_usd": 6609,
+            "high_usd": 8942,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 2808,
+            "high_usd": 3799,
+            "lowest": true
+          }
+        ]
+      },
+      {
+        "bedrooms": "two",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 3764,
+            "high_usd": 5093,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 6813,
+            "high_usd": 9218,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 5242,
+            "high_usd": 7092,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "bedrooms": "three",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 3968,
+            "high_usd": 5369,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 7017,
+            "high_usd": 9494,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 8113,
+            "high_usd": 10976,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "bedrooms": "four",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 4223,
+            "high_usd": 5714,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 7272,
+            "high_usd": 9839,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 11233,
+            "high_usd": 15198,
+            "lowest": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "seattle-wa_denver-co",
+    "origin": {
+      "city": "Seattle",
+      "state": "WA",
+      "zip": "98101"
+    },
+    "destination": {
+      "city": "Denver",
+      "state": "CO",
+      "zip": "80202"
+    },
+    "distance_miles": 1222.75,
+    "fuel_cost_usd": 405.95,
+    "costs": [
+      {
+        "bedrooms": "studio",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 1571,
+            "high_usd": 2126,
+            "lowest": false
+          },
+          {
+            "key": "container",
+            "low_usd": 2921,
+            "high_usd": 3952,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 1353,
+            "high_usd": 1830,
+            "lowest": true
+          }
+        ]
+      },
+      {
+        "bedrooms": "one",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 1622,
+            "high_usd": 2195,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 2972,
+            "high_usd": 4021,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 2029,
+            "high_usd": 2745,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "bedrooms": "two",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 1826,
+            "high_usd": 2471,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 3176,
+            "high_usd": 4297,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 3788,
+            "high_usd": 5125,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "bedrooms": "three",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 2030,
+            "high_usd": 2747,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 3380,
+            "high_usd": 4573,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 5862,
+            "high_usd": 7931,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "bedrooms": "four",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 2285,
+            "high_usd": 3092,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 3635,
+            "high_usd": 4918,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 8117,
+            "high_usd": 10981,
+            "lowest": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "miami-fl_atlanta-ga",
+    "origin": {
+      "city": "Miami",
+      "state": "FL",
+      "zip": "33130"
+    },
+    "destination": {
+      "city": "Atlanta",
+      "state": "GA",
+      "zip": "30303"
+    },
+    "distance_miles": 727.14,
+    "fuel_cost_usd": 241.41,
+    "costs": [
+      {
+        "bedrooms": "studio",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 1010,
+            "high_usd": 1367,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 1868,
+            "high_usd": 2528,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 1202,
+            "high_usd": 1627,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "bedrooms": "one",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 1061,
+            "high_usd": 1436,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 1919,
+            "high_usd": 2597,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 1804,
+            "high_usd": 2440,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "bedrooms": "two",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 1265,
+            "high_usd": 1712,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 2123,
+            "high_usd": 2873,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 3367,
+            "high_usd": 4555,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "bedrooms": "three",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 1469,
+            "high_usd": 1988,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 2327,
+            "high_usd": 3149,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 5210,
+            "high_usd": 7049,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "bedrooms": "four",
+        "options": [
+          {
+            "key": "diy",
+            "low_usd": 1724,
+            "high_usd": 2333,
+            "lowest": true
+          },
+          {
+            "key": "container",
+            "low_usd": 2582,
+            "high_usd": 3494,
+            "lowest": false
+          },
+          {
+            "key": "full_service",
+            "low_usd": 7214,
+            "high_usd": 9761,
+            "lowest": false
+          }
+        ]
+      }
+    ]
+  }
+]

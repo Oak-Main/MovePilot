@@ -6,7 +6,6 @@
 //   config:dim_divisors        <- seed/dim_divisors.json
 //   config:box_rates_per_bedroom <- seed/box_rates_per_bedroom.json
 //   config:ad_slots            <- seed/ad_slots.json
-//   geo:zip3:<prefix>          <- one key per entry in seed/zip3_centroids.json (§12.3)
 //
 // This is a BUILD/DEV script (runs under Node, not the Worker). It shells out to
 // `wrangler kv key put`. Pass --remote to target the deployed namespace; default is
@@ -50,26 +49,6 @@ for (const [key, rel] of Object.entries(MAP)) {
     continue;
   }
   console.log(`Seeding ${key} <- ${rel} (${scopeFlag})`);
-  const res = spawnSync(process.execPath, cmdArgs, { cwd: ROOT, stdio: 'inherit' });
-  if (res.status !== 0) {
-    console.error(`Failed to seed ${key} (exit ${res.status}).`);
-    process.exit(res.status || 1);
-  }
-}
-
-// §12.3: fan the ZIP-3 centroid table out into one KV key per prefix (geo:zip3:<prefix>)
-// so functions/lib/geo.js can resolve a lane endpoint edge-local without loading the
-// whole table. functions/lib/geo.js also bundles the same starter set as a fallback.
-const zip3 = JSON.parse(readFileSync(join(ROOT, 'seed/zip3_centroids.json'), 'utf8'));
-for (const [prefix, centroid] of Object.entries(zip3)) {
-  const key = `geo:zip3:${prefix}`;
-  const value = JSON.stringify(centroid);
-  const cmdArgs = [WRANGLER, 'kv', 'key', 'put', '--binding', BINDING, scopeFlag, key, value];
-  if (printOnly) {
-    console.log('node ' + cmdArgs.map((a) => (/\s|["{]/.test(a) ? JSON.stringify(a) : a)).join(' '));
-    continue;
-  }
-  console.log(`Seeding ${key} <- seed/zip3_centroids.json (${scopeFlag})`);
   const res = spawnSync(process.execPath, cmdArgs, { cwd: ROOT, stdio: 'inherit' });
   if (res.status !== 0) {
     console.error(`Failed to seed ${key} (exit ${res.status}).`);

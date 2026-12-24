@@ -39,7 +39,13 @@ export const BOX_RATES_PER_BEDROOM = Object.freeze({
 export const EARTH_RADIUS_MILES = 3958.8; // R
 export const CIRCUITY_FACTOR = 1.2; // road circuity factor (great-circle → driving)
 export const TRUCK_MPG = 10; // moving-truck fuel economy
-export const FUEL_PRICE_USD_PER_GAL = 3.5;
+// US average retail price, regular gasoline, from the EIA weekly survey. Update the price and
+// the date together, here and in src/lib/model.ts (test/cost-advice.test.js compares the two).
+export const FUEL_PRICE_USD_PER_GAL = 3.32;
+export const FUEL_PRICE_AS_OF = '2026-12-21';
+export const FUEL_PRICE_SOURCE = 'US Energy Information Administration';
+export const SAME_AREA_MILES = 5; // both ends in one ZIP: count a short local drive, not zero
+export const LOCAL_MOVE_MAX_MILES = 50; // below this, movers usually charge by the hour
 
 // --- §6.5 Quote normalization / anomaly detection ---
 export const DENSITY_BASELINE = 7.0; // lb/cu ft baseline household-goods density
@@ -53,7 +59,8 @@ export const TRUCK_MILEAGE_USD_PER_MI = 1.0;
 export const LABOR_RATE_USD_PER_HR = 60.0;
 export const CONTAINER_BASE_USD = 200.0;
 export const CONTAINER_MILEAGE_USD_PER_MI = 2.5;
-export const FULLSERVICE_USD_PER_LB = 0.7;
+// Full service is priced per pound with the §12.1 rate below, so the free estimate and the
+// Vault comparison can never disagree.
 
 // --- §7.3 / premium ---
 export const PREMIUM_MIN_USD = 19.99;
@@ -79,7 +86,8 @@ export const HHG_DENSITY_LB_PER_CUFT = 7.0;
 export const FS_BASE_USD_PER_LB = 0.55; // full-service base rate per lb
 export const FS_DIST_COEFF = 0.00017; // per-lb add-on per driving mile
 export const ESTIMATE_RANGE_PCT = 0.15; // ±15% → cost_low / cost_high
-export const FULLSERVICE_MIN_MILES = 150; // >= → recommend full_service, else diy
+export const LOADING_CUFT_PER_LABOR_HOUR = 105; // hired loading help: 840 cu ft → 8 hours
+export const CLOSE_CALL_PCT = 0.15; // two totals this close are reported as a tie
 
 // --- auth ---
 export const PBKDF2_ITERATIONS = 100000;
