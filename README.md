@@ -230,6 +230,8 @@ entity, postal address, contact email, governing law, effective date).
 
 ## Local dev & deploy quickstart
 
+Needs Node 22.19 or newer (Wrangler's minimum).
+
 ```bash
 # Install dependencies
 npm install

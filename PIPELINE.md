@@ -115,3 +115,12 @@ Not a pipeline stage. Pages answered a Markdown address that had no file with th
 labelled `text/markdown`. It now answers 404, so a missing copy shows as missing. The four city-pair
 Markdown copies were restored the same day by a separate change outside this repository; all eight of their
 addresses returned Markdown on the live site afterwards.
+
+## Post-launch change: dependency security updates (2026-12-25)
+
+Not a pipeline stage. `npm audit` reported 18 vulnerable packages (3 critical, 8 high), all build, test or
+local-dev tools; `npm audit --omit=dev` reported none. Moved Vite 5 to 6, Vitest 2 to 4 and Wrangler to
+4.177, and refreshed the lockfile. `npm audit` now reports none. Wrangler needs Node 22.19 or newer. Its
+Miniflare dropped the network allow-list, so `test/seo-runtime.test.js` now reaches its local fixture
+through an explicit binding and refuses all other outbound requests. The old and new builds showed the same
+text and pixels on every built page, desktop and phone width.
