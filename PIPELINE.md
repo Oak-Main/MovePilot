@@ -113,4 +113,5 @@ date.
 
 Not a pipeline stage. Pages answered a Markdown address that had no file with the app shell, status 200,
 labelled `text/markdown`. It now answers 404, so a missing copy shows as missing. The four city-pair
-Markdown copies are not restored by this change; that needs a separate change outside this repository.
+Markdown copies were restored the same day by a separate change outside this repository; all eight of their
+addresses returned Markdown on the live site afterwards.
