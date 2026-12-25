@@ -109,6 +109,37 @@ describe('addresses without their own HTML file', () => {
   });
 });
 
+describe('Markdown addresses', () => {
+  const type = 'text/markdown; charset=utf-8';
+  const env = (body) => ({ ASSETS: { fetch: async () => new Response(body) } });
+  const paths = ['/move/chicago-il_austin-tx.md', '/aeo/move-chicago-il_austin-tx.md', '/llms.txt'];
+
+  it('answer 404, not the app shell, when there is no file', async () => {
+    for (const path of paths) {
+      const response = await get(path, { type });
+      assert.equal(response.status, 404, path);
+      assert.equal(response.headers.get('content-type'), 'text/plain; charset=utf-8', path);
+      assert.equal(response.headers.get('x-robots-tag'), 'noindex', path);
+      assert.ok(!(await response.text()).includes('<html'), path);
+    }
+  });
+
+  it('answer 404 to HEAD too', async () => {
+    assert.equal((await get(paths[0], { type, method: 'HEAD', env: env(SHELL) })).status, 404);
+  });
+
+  it('pass a real file through unchanged', async () => {
+    const body = '---\ntitle: "Zz"\n---\n# Zz\n';
+    for (const path of paths) {
+      const response = await get(path, { type, body });
+      assert.equal(response.status, 200, path);
+      assert.equal(response.headers.get('content-type'), type, path);
+      assert.equal(await response.text(), body, path);
+      assert.equal((await get(path, { type, method: 'HEAD', env: env(body) })).status, 200, path);
+    }
+  });
+});
+
 describe('links inside the app', () => {
   it('point to pages the app has', () => {
     const dir = new URL('../src/', import.meta.url);

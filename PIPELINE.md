@@ -108,3 +108,10 @@ control is renamed from "Delete my data" to "Delete saved inventories"; `/privac
 the AI-visit and poll log, tracking across sites, who receives data and partner links; `/terms` covers FMCSA records. No API,
 database or analytics setting changed. Both legal pages already carried the December 24, 2026 effective
 date.
+
+## Post-launch change: missing Markdown addresses answer 404 (2026-12-25)
+
+Not a pipeline stage. Pages answered a Markdown address that had no file with the app shell, status 200,
+labelled `text/markdown`. It now answers 404, so a missing copy shows as missing. The four city-pair
+Markdown copies were restored the same day by a separate change outside this repository; all eight of their
+addresses returned Markdown on the live site afterwards.

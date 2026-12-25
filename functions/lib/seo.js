@@ -191,6 +191,32 @@ async function appShell(request, env) {
   return shell.status === 200 ? shell : null;
 }
 
+/** Addresses public/_headers labels as Markdown, whatever is in the body. */
+const MARKDOWN_PATH = /\.md$|^\/llms\.txt$/;
+
+/**
+ * A Markdown address with no file gets the home page from public/_redirects, labelled as
+ * Markdown by public/_headers. Say 404 instead. HEAD has no body, so read the file itself.
+ * @param {Request} request
+ * @param {Response} response
+ * @param {object} [env]
+ * @returns {Promise<Response>}
+ */
+async function withoutShellAsMarkdown(request, response, env) {
+  if ((request.method !== 'GET' && request.method !== 'HEAD') || response.status !== 200) return response;
+  const file = request.method === 'GET' ? response.clone() : await env?.ASSETS?.fetch(new Request(request.url));
+  if (!file || !/^\s*<(?:!doctype html|html)\b/i.test(await file.text())) return response;
+
+  const headers = new Headers(response.headers);
+  headers.set('Content-Type', 'text/plain; charset=utf-8');
+  headers.set('X-Robots-Tag', 'noindex');
+  headers.set('Cache-Control', 'no-store');
+  headers.delete('content-length');
+  headers.delete('content-encoding');
+  headers.delete('etag');
+  return new Response(request.method === 'HEAD' ? null : 'Not found\n', { status: 404, headers });
+}
+
 /**
  * public/_redirects answers every address that has no file with the home page and a 200.
  * Public pages have their own files. For the rest, send the bare app shell instead of the
@@ -201,6 +227,10 @@ async function appShell(request, env) {
  * @returns {Promise<{response: Response, noindex: boolean}>}
  */
 export async function withPageStatus(request, response, env) {
+  if (MARKDOWN_PATH.test(new URL(request.url).pathname)) {
+    return { response: await withoutShellAsMarkdown(request, response, env), noindex: true };
+  }
+
   const ctype = response.headers.get('content-type') || '';
   const isPage = (request.method === 'GET' || request.method === 'HEAD') && response.status === 200 && ctype.includes('text/html');
   if (!isPage) return { response, noindex: false };
