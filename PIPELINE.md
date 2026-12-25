@@ -100,3 +100,11 @@ Owner approval: "Yes please; continue end to end with all approvals given."
 Validation: 244 tests, typecheck, build, AEO linter, 35 accessibility scans with no violations, `npm audit --omit=dev` clean, and browser checks at 390 and 1440 px.
 
 Rollback: Pages deployment `0a8efbd4-8d34-481a-a63c-b3933c32ef39`, then revert the merge and re-upload the Markdown copies.
+
+## Post-launch change: privacy and terms wording (2026-12-24)
+
+Not a pipeline stage. On the owner's instruction: the reminder form says no text is sent; the Settings
+control is renamed from "Delete my data" to "Delete saved inventories"; `/privacy` covers Do Not Track,
+the AI-visit and poll log, tracking across sites, who receives data and partner links; `/terms` covers FMCSA records. No API,
+database or analytics setting changed. Both legal pages already carried the December 24, 2026 effective
+date.

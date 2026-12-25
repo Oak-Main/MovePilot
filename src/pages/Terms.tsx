@@ -13,8 +13,8 @@ import { LEGAL } from '@/lib/legal';
    /terms — Terms of Use.
 
    Wording source: the owner's legal kit v2 (terms template, no-affiliate variant since 2026-11-17),
-   used verbatim wherever it applies. The two sections marked NON-KIT (Accounts,
-   Payments) are additions for a site with accounts. Each sentence in them
+   used verbatim wherever it applies. The sections marked NON-KIT (FMCSA records,
+   Accounts, Payments) are additions for this site. Each sentence in them
    states only what the code and the live site do today and is awaiting owner
    review. If the behaviour changes, change the sentence and move
    LEGAL.effectiveDate.
@@ -38,6 +38,15 @@ export function Terms() {
       <LegalText>
         Some links take you to other websites. We are not responsible for the content, products or
         practices of other websites.
+      </LegalText>
+
+      {/* NON-KIT section */}
+      <LegalHeading>FMCSA records</LegalHeading>
+      <LegalText>
+        We link to mover records kept by the Federal Motor Carrier Safety Administration (FMCSA).
+        Those records may be out of date or incomplete. A record, or our link to it, is not an
+        endorsement of any mover by us or by FMCSA. Check a mover&apos;s current status with FMCSA
+        before you book.
       </LegalText>
 
       {/* NON-KIT section */}

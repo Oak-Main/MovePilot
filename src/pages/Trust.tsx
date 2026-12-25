@@ -98,7 +98,7 @@ export function Trust() {
           <h1 className="font-display text-h1 font-medium text-text">
             We built the opposite of a moving-lead broker.
           </h1>
-          <AeoFreshnessStamp note="The timeline no longer needs an account." />
+          <AeoFreshnessStamp note="Renamed the delete control in Settings to say what it deletes." />
           <p className="aeo-bluf max-w-prose text-body-lg text-text-muted">
             MovePilot (relocationstation.app) is the deliberate inverse of a moving-lead farm:
             every public calculator and the move timeline run without a phone number or email, contact
@@ -206,7 +206,7 @@ export function Trust() {
                   Your saved work, deleted when you say.
                 </h2>
                 <p className="mt-3 text-body text-text-muted">
-                  The &ldquo;Delete my data&rdquo; control in Settings deletes your saved
+                  The &ldquo;Delete saved inventories&rdquo; control in Settings deletes your saved
                   inventories and signs you out. To delete the account itself and everything saved
                   under it, email admin@oakandmain.dev. No retention games, no dark patterns, and
                   zero retention of public calculator entries.

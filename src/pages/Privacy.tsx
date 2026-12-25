@@ -45,6 +45,30 @@ export function Privacy() {
         Google Analytics 4 is loaded through Cloudflare Zaraz, which sets a cookie named
         cf_zaraz_client.
       </LegalText>
+      {/* NON-KIT: written by the site's edge Worker, which is not in this repository. */}
+      <LegalText>
+        We also keep a log of some visits: requests by AI crawlers and assistants, visits that
+        arrive from AI services, requests that ask for a page as plain text (Markdown) and answers
+        to the &ldquo;How did you find MovePilot?&rdquo; poll. Depending on the visit, an entry
+        holds the time, the page, your browser&apos;s identification text (user agent), the AI site
+        you came from or your poll answer. The log does not include your IP address.
+      </LegalText>
+
+      {/* NON-KIT section */}
+      <LegalHeading>Do Not Track and Global Privacy Control</LegalHeading>
+      <LegalText>
+        This site does not respond to Do Not Track or Global Privacy Control signals. The analytics
+        tools above run the same way whether or not your browser sends one.
+      </LegalText>
+
+      {/* NON-KIT section */}
+      <LegalHeading>Tracking across websites</LegalHeading>
+      <LegalText>
+        This site loads no advertising or social-media trackers. The cf_zaraz_client cookie is set
+        for this site only and lasts up to one year, so other websites cannot read it. Cloudflare
+        sends analytics data to Google from its own servers, including your IP address, your browser
+        type and the address of the page. Google handles that data under its own terms and settings.
+      </LegalText>
 
       {/* NON-KIT section */}
       <LegalHeading>Accounts</LegalHeading>
@@ -88,10 +112,17 @@ export function Privacy() {
       />
 
       {/* NON-KIT section */}
-      <LegalHeading>Who processes it</LegalHeading>
+      <LegalHeading>Who processes and receives it</LegalHeading>
       <LegalText>
         Account data and saved items are stored with Cloudflare, Inc., which hosts the site and its
         database.
+      </LegalText>
+      {/* NON-KIT */}
+      <LegalText>
+        Data is shared with two companies to run and measure the site: Cloudflare (hosting,
+        security, database and analytics) and Google (analytics). We do not pass it to movers or
+        brokers, and the site shows no advertising. If you open a mover&apos;s FMCSA record, your
+        browser sends the USDOT or MC number to FMCSA&apos;s website.
       </LegalText>
       <LegalText>
         The site does not send email or text messages today, and no email or text-message provider
@@ -101,15 +132,22 @@ export function Privacy() {
         No payment is taken on this site today: the Project Pass is a free preview, no payment processor is connected and the site does not ask for or store card details.
       </LegalText>
 
-      <LegalHeading>Affiliate links</LegalHeading>
+      <LegalHeading>Partner links</LegalHeading>
+      {/* NON-KIT */}
+      <LegalText>
+        A partner link, also called an affiliate link, is a link to another company that may pay us
+        when you use it, for example when you book its service. No company pays us for links or
+        referrals today.
+      </LegalText>
       <LegalText>
         This site carries no affiliate links. If that changes, this policy will say so before any
         such link appears.
       </LegalText>
       {/* NON-KIT */}
       <LegalText>
-        If you follow a partner link, we record which partner, the destination address, the page you
-        were on and the time, and then send you to the partner&apos;s site.
+        The site has a redirect address for partner links, but no page links to it. If you open it,
+        we record which partner, the destination address, any page label in the link and the time,
+        and then send you to that address.
       </LegalText>
 
       <LegalHeading>How we use information</LegalHeading>
@@ -134,9 +172,13 @@ export function Privacy() {
       </LegalText>
       <LegalText>
         In the app you can delete saved inventories from the dashboard and quotes from the
-        Relocation Vault. The &ldquo;Delete my data&rdquo; control in Settings deletes your saved
+        Relocation Vault. The &ldquo;Delete saved inventories&rdquo; control in Settings deletes your saved
         inventories and signs you out; it does not delete the account itself, Vault quotes
         or reminders.
+      </LegalText>
+      <LegalText>
+        Reminders, including the phone number on each, cannot be deleted in the app. To ask us to
+        delete them, email <LegalEmail />.
       </LegalText>
 
       <LegalHeading>Children</LegalHeading>
