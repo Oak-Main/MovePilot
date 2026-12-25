@@ -31,7 +31,7 @@ export default {
     const response = await onRequest({
       request,
       next: async () => {
-        const upstream = await fetch(env.FIXTURE_ORIGIN + '/' + encoding, {
+        const upstream = await env.FIXTURE.fetch('http://fixture.invalid/' + encoding, {
           headers: { 'Accept-Encoding': encoding },
         });
         upstreamEncoding = upstream.headers.get('content-encoding') || 'identity';
@@ -86,23 +86,31 @@ beforeAll(async () => {
     fixture.listen(0, '127.0.0.1', resolve);
   });
 
+  const paths = ['functions/_middleware.js', 'functions/lib/seo.js', 'functions/lib/public-routes.js', 'functions/lib/respond.js'];
   runtime = new Miniflare({
     host: '127.0.0.1',
     port: 0,
     cf: false,
-    compatibilityDate,
-    compatibilityFlags,
-    // Only the loopback fixture is reachable; no production API or account is used.
-    outboundService: { network: { allow: ['127.0.0.1/32'] } },
-    bindings: { FIXTURE_ORIGIN: `http://127.0.0.1:${fixture.address().port}` },
-    modulesRoot: root,
-    modules: [
-      { type: 'ESModule', path: join(root, '.seo-runtime-entry.js'), contents: entry },
-      ...['functions/_middleware.js', 'functions/lib/seo.js', 'functions/lib/public-routes.js', 'functions/lib/respond.js'].map((path) => ({
-        type: 'ESModule',
-        path: join(root, path),
-        contents: readFileSync(join(root, path), 'utf8'),
-      })),
+    workers: [
+      {
+        config: {
+          name: 'seo-runtime',
+          compatibilityDate,
+          compatibilityFlags,
+          manifest: {
+            mainModule: '.seo-runtime-entry.js',
+            modulesRoot: root,
+            modules: {
+              '.seo-runtime-entry.js': { type: 'esm', contents: entry },
+              ...Object.fromEntries(paths.map((path) => [path, { type: 'esm', contents: readFileSync(join(root, path), 'utf8') }])),
+            },
+          },
+          // The loopback fixture is the one thing this worker can reach.
+          env: { FIXTURE: { type: 'external', address: `127.0.0.1:${fixture.address().port}`, http: {} } },
+        },
+        // Any other outbound request is refused; no production API or account is used.
+        dev: { outboundService: { type: 'fetcher', handler: () => new Response('outbound blocked', { status: 599 }) } },
+      },
     ],
   });
   runtimeUrl = await runtime.ready;
