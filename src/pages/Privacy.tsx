@@ -45,6 +45,14 @@ export function Privacy() {
         Google Analytics 4 is loaded through Cloudflare Zaraz, which sets a cookie named
         cf_zaraz_client.
       </LegalText>
+      {/* NON-KIT: written by the site's edge Worker, which is not in this repository. */}
+      <LegalText>
+        We also keep a log of some visits: requests by AI crawlers and assistants, visits that
+        arrive from AI services, requests that ask for a page as plain text (Markdown) and answers
+        to the &ldquo;How did you find MovePilot?&rdquo; poll. Depending on the visit, an entry
+        holds the time, the page, your browser&apos;s identification text (user agent), the AI site
+        you came from or your poll answer. The log does not include your IP address.
+      </LegalText>
 
       {/* NON-KIT section */}
       <LegalHeading>Do Not Track and Global Privacy Control</LegalHeading>

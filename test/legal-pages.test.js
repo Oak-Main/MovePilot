@@ -196,6 +196,11 @@ describe('/privacy wording', () => {
     expect(text).not.toContain('Delete my data');
   });
 
+  it('discloses the AI-visit and poll log', () => {
+    expect(text).toContain('We also keep a log of some visits: requests by AI crawlers and assistants');
+    expect(text).toContain('The log does not include your IP address.');
+  });
+
   it('states how Do Not Track is treated, who receives data and who pays for partner links', () => {
     expect(text).toContain('This site does not respond to Do Not Track or Global Privacy Control signals.');
     expect(text).toContain('so other websites cannot read it');
