@@ -18,20 +18,18 @@ import {
 import { Button, Card, Input, Badge, Eyebrow, Skeleton } from '@/components/ui';
 import {
   SignInGate,
-  PremiumGate,
   isUnauth,
-  isPremiumRequired,
 } from '@/components/vault/VaultGate';
 
 /**
- * /dashboard/vault (§3.10) — the premium normalized-quote table. GET/POST
+ * /dashboard/vault (§3.10) — the normalized-quote table. GET/POST
  * /api/vault/quotes. Each row shows the backend-computed implied density and an
  * amber "⚠ Flagged" anomaly chip (never a bare red cell). The anomaly/density math
  * is the backend's — the client only submits the typed numbers (+ optional pasted
- * quote text) and renders what comes back. 402 → preview-with-sample + unlock.
+ * quote text) and renders what comes back. Free with an account.
  */
 
-type Gate = 'signin' | 'premium' | null;
+type Gate = 'signin' | null;
 
 function errMsg(e: unknown): string {
   return e instanceof ApiError ? e.message : 'Something went wrong — please try again.';
@@ -122,32 +120,6 @@ function QuoteTable({
   );
 }
 
-// Sample rows for the 402 preview — shown ONLY inside PremiumGate, which labels the
-// whole block "Sample data". These illustrate layout; they are never treated as real.
-const SAMPLE_QUOTES: VaultQuote[] = [
-  {
-    id: 's1',
-    mover_name: 'Summit Van Lines',
-    mover_usdot: '1523421',
-    quoted_price_usd: 4200,
-    quoted_weight_lbs: 5900,
-    quoted_volume_cuft: 840,
-    implied_density: 7.02,
-    is_anomalous: false,
-  },
-  {
-    id: 's2',
-    mover_name: 'BudgetHaul Movers',
-    mover_usdot: '2894110',
-    quoted_price_usd: 2650,
-    quoted_weight_lbs: 4100,
-    quoted_volume_cuft: 840,
-    implied_density: 4.88,
-    is_anomalous: true,
-    anomaly_reason: 'Implied density below expected range',
-  },
-];
-
 const emptyForm: VaultQuoteInput = { mover_name: '' };
 
 export function Vault() {
@@ -174,7 +146,6 @@ export function Vault() {
       .catch((e) => {
         if (ctrl.signal.aborted) return;
         if (isUnauth(e)) setGate('signin');
-        else if (isPremiumRequired(e)) setGate('premium');
         else setError(errMsg(e));
       })
       .finally(() => {
@@ -201,11 +172,11 @@ export function Vault() {
     setFormError(null);
     try {
       const created = await api.vault.createQuote(body);
-      setQuotes((prev) => [created, ...(prev ?? [])]);
+      setQuotes((prev) => [{ ...body, ...created }, ...(prev ?? [])]);
       setForm(emptyForm);
       setShowText(false);
     } catch (err) {
-      if (isPremiumRequired(err)) setGate('premium');
+      if (isUnauth(err)) setGate('signin');
       else setFormError(errMsg(err));
     } finally {
       setSubmitting(false);
@@ -232,15 +203,6 @@ export function Vault() {
     };
 
   if (gate === 'signin') return <SignInGate feature="The Relocation Vault" />;
-  if (gate === 'premium')
-    return (
-      <PremiumGate
-        title="Catch the quote that doesn't add up."
-        description="Drop in every mover's quote. We normalize price, weight, and volume to an implied density and flag any outlier — so a lowball with impossible math can't slip through."
-        onUnlocked={() => setReload((n) => n + 1)}
-        sample={<QuoteTable quotes={SAMPLE_QUOTES} />}
-      />
-    );
 
   return (
     <div className="container-mp py-12 md:py-20">

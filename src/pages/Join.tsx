@@ -7,7 +7,6 @@ import {
   ApiError,
   getAuthToken,
   setAuthToken,
-  setPremium,
 } from '@/lib/api';
 
 /* ==========================================================================
@@ -159,7 +158,6 @@ export function Join() {
       }
       const reg = await api.auth.register({ email, password });
       setAuthToken(reg.auth_token);
-      setPremium(false);
       navigate('/dashboard');
     } catch (err) {
       if (err instanceof ApiError && err.code === 'CONFLICT') {

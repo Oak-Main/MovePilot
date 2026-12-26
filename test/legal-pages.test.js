@@ -83,7 +83,7 @@ describe('legal facts (src/lib/legal.ts)', () => {
     expect(LEGAL.postalAddress).toBe(ADDRESS);
     expect(LEGAL.contactEmail).toBe(EMAIL);
     expect(LEGAL.governingLaw).toBe('California');
-    expect(LEGAL.effectiveDate).toBe('December 24, 2026');
+    expect(LEGAL.effectiveDate).toBe('December 25, 2026');
     expect(LEGAL.siteUrl).toBe('https://relocationstation.app');
   });
 });
@@ -131,7 +131,7 @@ describe.each([
   });
 
   it('states the effective date and the site it covers', () => {
-    expect(text).toContain('Effective December 24, 2026.');
+    expect(text).toContain('Effective December 25, 2026.');
     expect(text).toContain('MovePilot (https://relocationstation.app), operated by Oak and Main Developers LLC');
   });
 
@@ -142,7 +142,7 @@ describe.each([
 
   it('says no payment is taken and names no payment processor', () => {
     expect(text).toContain(
-      'No payment is taken on this site today: the Project Pass is a free preview, no payment processor is connected and the site does not ask for or store card details.',
+      'No payment is taken on this site: every tool, including the Relocation Vault, is free. No payment processor is connected and the site does not ask for or store card details.',
     );
     expect(text).not.toMatch(/Stripe|PayPal/i);
   });
@@ -192,7 +192,10 @@ describe('/privacy wording', () => {
     expect(text).toContain(`To ask us to delete your account and everything saved under it, email ${EMAIL}.`);
     expect(text).toContain('it does not delete the account itself, Vault quotes or reminders');
     expect(text).toContain('The \u201cDelete saved inventories\u201d control in Settings');
-    expect(text).toContain('Reminders, including the phone number on each, cannot be deleted in the app.');
+    expect(text).toContain('While signed in you can delete each saved reminder, including its phone number');
+    expect(text).not.toContain('cannot be deleted in the app');
+    expect(text).toContain('New reminders are turned off');
+    expect(text).toContain('It only sends you to destinations on a fixed list, which today holds one website, www.hireahelper.com.');
     expect(text).not.toContain('Delete my data');
   });
 
@@ -219,7 +222,7 @@ describe('/terms wording', () => {
   it('carries the legal-kit sentences verbatim', () => {
     for (const sentence of [
       'By using the site you agree to them.',
-      'Content on this site is provided for general information. It is not professional advice. Prices, availability and product details change, and you should confirm them with the seller before you buy.',
+      'Content on this site is provided for general information. It is not professional advice. Prices, availability and product details change. Calculator results are estimates, not quotes.',
       'Some links take you to other websites. We are not responsible for the content, products or practices of other websites.',
       'You may read and share links to our pages for personal, non-commercial use. You may not copy substantial parts of the site, scrape it in a way that disrupts it, or use it unlawfully.',
       'The site is provided "as is" without warranties of any kind, to the fullest extent permitted by law.',
@@ -313,6 +316,18 @@ describe('site claims match what the code does (2026-11-17)', () => {
   // live site: no account deletion exists in the app, no payment processor is
   // connected, and the only partner link pointed at a placeholder domain.
   const PLACEHOLDER = /example-partner\.com|\.example\//;
+
+  it('/terms no longer sends readers to a seller, and calls calculator results estimates', () => {
+    const text = textOf(renderPath('/terms'));
+    expect(text).not.toContain('confirm them with the seller');
+    expect(text).toContain('Calculator results are estimates, not quotes.');
+  });
+
+  it('/dashboard/alerts takes no phone number and offers no new reminder', () => {
+    const html = renderPath('/dashboard/alerts');
+    expect(textOf(html)).toContain('New reminders are turned off.');
+    expect(html).not.toMatch(/type="tel"|<form|Schedule reminder/);
+  });
 
   it('/trust promises no one-click account deletion', () => {
     const text = textOf(renderPath('/trust'));

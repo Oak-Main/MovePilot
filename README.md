@@ -55,11 +55,12 @@ The market is saturated with lead brokers, affiliate farms, and closed-ecosystem
 - **Timeline orchestration graph** — *Generates a week-by-week deadline checklist counting down to the move date.*
 - **NCOALink address standardization** — *Validates/standardizes a new address and produces a utility-transfer + change-of-address checklist.*
 
-### Premium Project Pass (Paid — $19.99–$29.99, one-time → "Relocation Vault")
+### Relocation Vault (free with an account; owner decision 2026-12-25)
 - **Relocation Vault** — *Stores the normalized numeric fields (price / weight / volume / implied density) of each mover estimate in D1; raw PDF bytes are never persisted — PDF text extraction happens client-side.*
 - **Quote normalization & anomaly detection** — *Normalizes weight-based vs volume-based quotes to a common density and flags any quote whose implied density deviates >15% from the 7.0 lb/cu ft baseline.*
 - **Multi-scenario financial modeling** — *Displays DIY-truck vs hybrid-container vs full-service costs side by side.*
 - **SMS deadline alerts** — *Sends automated SMS reminders for critical-path timeline items.*
+  *Status 2026-12-25: not built. No text is sent, new reminders are refused and no phone number is collected. Signed-in users can delete reminders saved earlier at `/dashboard/alerts`.*
 
 ### Admin Console (internal)
 - **Ingestion health dashboard** — *Surfaces FMCSA data-ingestion status and parsing error rates in real time.*
@@ -74,8 +75,9 @@ The market is saturated with lead brokers, affiliate farms, and closed-ecosystem
 - **Programmatic display ads** — non-intrusive placements on high-traffic city-pair route pages (modeled RPM $8 → $22 as authority grows).
 - **Affiliate / partner integrations** — HireAHelper API for booked loading/unloading labor; packaging-supplier links inside the box calculator; utility-transfer/setup partners (e.g., Citizen Home Solutions) earning commission when users transition utilities through the timeline dashboard.
   *Status 2026-11-17: no partner program is live. The partner registry in `functions/lib/affiliates.js` still holds placeholder bases, so no page renders a partner link, and the legal pages use the kit's no-affiliate wording. A partner link returns only with a real program, the affiliate wording in `/privacy` and `/terms`, and an update to the guard test in `test/legal-pages.test.js`.*
+  *Status 2026-12-25: the partner redirect only goes to hosts in `ALLOWED_DESTINATIONS` (today `www.hireahelper.com`). A new partner needs its real host added there, plus the matching Privacy Policy sentence.*
 
-**Phase 2 — Premium Project Pass** — one-time **$19.99–$29.99** unlock (no recurring subscription — aligned with the infrequency of moving). **Gating:** the Relocation Vault, quote-normalization anomaly detection, multi-scenario modeling, and SMS alerts are locked behind the pass; all Free MVP and Registered-Free features remain fully open.
+**Phase 2 — dropped (owner decision 2026-12-25):** the paid Project Pass will not be sold. The Relocation Vault stays free with an account. The unused `is_premium` columns remain in the database; nothing reads them.
 
 **Phase 3 — Validated lead generation (strictly controlled, post-scale)** — once organic volume is achieved, high-intent leads are forwarded **exclusively** to carriers the internal FMCSA parser confirms as "Authorized" with active insurance. Unlike incumbents, a lead is never sold to multiple brokers, and identity is masked until the user accepts a bid. Carriers pay a premium for algorithmically verified, low-acquisition-cost consumers.
 
@@ -105,7 +107,7 @@ This repo is produced by the Site Factory pipeline. **Stage 1 (Concept) is compl
 
 ## API Reference
 
-All endpoints are Cloudflare Pages Functions under `/api/*` (Workers runtime). Full request/response/error schemas live in [`docs/prompts/backend-build-prompt.md`](docs/prompts/backend-build-prompt.md) §5 & §12. Auth via `Authorization: Bearer <token>`; premium endpoints return **402** when the user isn't premium.
+All endpoints are Cloudflare Pages Functions under `/api/*` (Workers runtime). Full request/response/error schemas live in [`docs/prompts/backend-build-prompt.md`](docs/prompts/backend-build-prompt.md) §5 & §12. Auth via `Authorization: Bearer <token>`.
 
 **Calculators & estimate — no auth**
 
@@ -145,21 +147,21 @@ All endpoints are Cloudflare Pages Functions under `/api/*` (Workers runtime). F
 | GET/PUT/DELETE | `/api/inventory/[id]` | Load / update / delete a state |
 | POST/GET | `/api/timeline/generate` · `/api/timeline/[id]` | Generate a week-by-week timeline (no account needed, nothing stored without one) / fetch a saved one |
 
-**Relocation Vault & premium — Bearer premium (402 if not)**
+**Relocation Vault — Bearer (free account)**
 
 | Method | Path | Purpose |
 |---|---|---|
 | POST/GET | `/api/vault/quotes` | Create / list normalized mover quotes |
 | GET/PUT/DELETE | `/api/vault/quotes/[id]` | Load / update / delete a quote |
 | POST | `/api/vault/scenario` | Multi-scenario cost model (DIY / container / full-service) |
-| POST/GET | `/api/vault/alerts` | Schedule / list SMS deadline alerts |
-| POST | `/api/premium/purchase` | One-time Project Pass ($19.99–$29.99) → `is_premium` |
+| GET | `/api/vault/alerts` | (signed in) List your saved reminders; `POST` answers 403, new reminders are off |
+| DELETE | `/api/vault/alerts/[id]` | (signed in) Delete one of your saved reminders, phone number included |
 
 **Affiliate & admin**
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST/GET | `/api/affiliate/click` · `/api/affiliate/go` | Log click → tracked redirect |
+| POST/GET | `/api/affiliate/click` · `/api/affiliate/go` | Log click → tracked redirect to an allow-listed host; anything else 400 |
 | GET | `/api/admin/ingest-health` · `/api/admin/api-usage` · `/api/admin/noindex-audit` | (admin) Ops dashboards |
 | POST | `/api/admin/ingest/trigger` | (admin) Enqueue an FMCSA re-ingest batch |
 

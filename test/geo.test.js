@@ -70,10 +70,10 @@ describe('GET /api/catalog/items (§12.7)', () => {
   });
 });
 
-// --- Minimal D1 mock supporting the getSession → requirePremium → alerts SELECT chain ---
-function mockAuthEnv({ isPremium, alerts = [] }) {
+// --- Minimal D1 mock supporting the getSession → requireUser → alerts SELECT chain ---
+function mockAuthEnv({ alerts = [] } = {}) {
   const session = { id: 'sess1', token_hash: 'x', user_id: 'user1', revoked_at: null };
-  const user = { id: 'user1', is_premium: isPremium ? 1 : 0, is_admin: 0 };
+  const user = { id: 'user1', is_admin: 0 };
   const db = {
     prepare(sql) {
       let params = [];
@@ -109,8 +109,8 @@ function bearerRequest() {
   });
 }
 
-describe('GET /api/vault/alerts (§12.4, premium-gated)', () => {
-  it('premium user → 200 with their alerts', async () => {
+describe('GET /api/vault/alerts (§12.4, signed-in owner)', () => {
+  it('signed-in user → 200 with their alerts', async () => {
     const alerts = [
       {
         id: 'al1',
@@ -121,7 +121,7 @@ describe('GET /api/vault/alerts (§12.4, premium-gated)', () => {
         created_at: '2026-07-19T00:00:00.000Z',
       },
     ];
-    const env = mockAuthEnv({ isPremium: true, alerts });
+    const env = mockAuthEnv({ alerts });
     const res = await alertsGet({ request: bearerRequest(), env });
     expect(res.status).toBe(200);
     const body = await res.json();
@@ -129,11 +129,10 @@ describe('GET /api/vault/alerts (§12.4, premium-gated)', () => {
     expect(body.data.alerts).toEqual(alerts);
   });
 
-  it('non-premium user → 402 PREMIUM_REQUIRED', async () => {
-    const env = mockAuthEnv({ isPremium: false });
-    await expect(alertsGet({ request: bearerRequest(), env })).rejects.toMatchObject({
-      code: 'PREMIUM_REQUIRED',
-      status: 402,
-    });
+  it('no token → 401', async () => {
+    const env = mockAuthEnv();
+    await expect(
+      alertsGet({ request: new Request('https://x/api/vault/alerts'), env }),
+    ).rejects.toMatchObject({ code: 'UNAUTHENTICATED', status: 401 });
   });
 });

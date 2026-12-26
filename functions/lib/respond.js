@@ -15,7 +15,6 @@ export const CORS_HEADERS = Object.freeze({
 export const STATUS_BY_CODE = Object.freeze({
   VALIDATION: 400,
   UNAUTHENTICATED: 401,
-  PREMIUM_REQUIRED: 402,
   FORBIDDEN: 403,
   NOT_FOUND: 404,
   CONFLICT: 409,

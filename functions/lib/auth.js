@@ -5,7 +5,7 @@
 //   • Bearer tokens: an opaque random token is minted for the client; the DB stores
 //        only hashToken(token) = HMAC-SHA256(token, AUTH_TOKEN_SECRET) in
 //        sessions.token_hash so a DB leak cannot reveal usable tokens.
-//   • Session/auth resolution: getSession → requireUser → requirePremium / requireAdmin.
+//   • Session/auth resolution: getSession → requireUser / requireAdmin.
 
 import { PBKDF2_ITERATIONS, PBKDF2_KEYLEN_BITS } from './constants.js';
 import { HttpError } from './respond.js';
@@ -169,20 +169,6 @@ export async function requireUser(request, env) {
   const ctx = await getSession(request, env);
   if (!ctx || !ctx.user) {
     throw new HttpError('UNAUTHENTICATED', 'Valid user authentication is required.');
-  }
-  return ctx;
-}
-
-/**
- * Require a valid session whose user is premium (is_premium===1).
- * @param {Request} request @param {object} env
- * @returns {Promise<{session:object, user:object, token:string, tokenHash:string}>}
- * @throws {HttpError} 401 UNAUTHENTICATED / 402 PREMIUM_REQUIRED
- */
-export async function requirePremium(request, env) {
-  const ctx = await requireUser(request, env);
-  if (Number(ctx.user.is_premium) !== 1) {
-    throw new HttpError('PREMIUM_REQUIRED', 'This feature requires a MovePilot Premium pass.');
   }
   return ctx;
 }

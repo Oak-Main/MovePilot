@@ -1,11 +1,11 @@
 // functions/api/vault/quotes/[id].js  →  GET/PUT/DELETE /api/vault/quotes/:id
-// SPEC §3 feature 14, §5 (Vault). PREMIUM-gated (requirePremium → 402). Every op is
+// SPEC §3 feature 14, §5 (Vault). Free, needs a signed-in account (401). Every op is
 // scoped to the authenticated user's id: a row owned by another user resolves to 404
 // (not 403) so ownership is never disclosed. PUT recomputes density/anomaly (§6.5).
 
 import { ok, HttpError } from '../../../lib/respond.js';
 import { readJson } from '../../../_middleware.js';
-import { requirePremium } from '../../../lib/auth.js';
+import { requireUser } from '../../../lib/auth.js';
 import { getDb, now } from '../../../lib/db.js';
 import { normalizeQuote, serializeQuote } from '../quotes.js';
 
@@ -21,13 +21,13 @@ async function getOwnedQuote(env, userId, quoteId) {
 }
 
 export async function onRequestGet({ request, env, params }) {
-  const { user } = await requirePremium(request, env);
+  const { user } = await requireUser(request, env);
   const row = await getOwnedQuote(env, user.id, params.id);
   return ok(serializeQuote(row), 200);
 }
 
 export async function onRequestPut({ request, env, params }) {
-  const { user } = await requirePremium(request, env);
+  const { user } = await requireUser(request, env);
   const row = await getOwnedQuote(env, user.id, params.id); // 404 if not owned
   const body = await readJson(request);
 
@@ -109,7 +109,7 @@ export async function onRequestPut({ request, env, params }) {
 }
 
 export async function onRequestDelete({ request, env, params }) {
-  const { user } = await requirePremium(request, env);
+  const { user } = await requireUser(request, env);
   await getOwnedQuote(env, user.id, params.id); // 404 if not owned
   const db = getDb(env);
   await db.prepare(`DELETE FROM vault_quotes WHERE id = ? AND user_id = ?`).bind(params.id, user.id).run();

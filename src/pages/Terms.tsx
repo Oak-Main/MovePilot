@@ -13,7 +13,9 @@ import { LEGAL } from '@/lib/legal';
    /terms — Terms of Use.
 
    Wording source: the owner's legal kit v2 (terms template, no-affiliate variant since 2026-11-17),
-   used verbatim wherever it applies. The sections marked NON-KIT (FMCSA records,
+   used verbatim wherever it applies, except that the kit's "confirm them with the seller before
+   you buy" clause is replaced by the estimates line (owner, 2026-12-25). The sections marked
+   NON-KIT (FMCSA records,
    Accounts, Payments) are additions for this site. Each sentence in them
    states only what the code and the live site do today and is awaiting owner
    review. If the behaviour changes, change the sentence and move
@@ -30,8 +32,8 @@ export function Terms() {
       <LegalHeading>Information only</LegalHeading>
       <LegalText>
         Content on this site is provided for general information. It is not professional advice.
-        Prices, availability and product details change, and you should confirm them with the seller
-        before you buy.
+        Prices, availability and product details change. Calculator results are estimates, not
+        quotes.
       </LegalText>
 
       <LegalHeading>Third-party sites</LegalHeading>
@@ -53,18 +55,19 @@ export function Terms() {
       <LegalHeading>Accounts</LegalHeading>
       <LegalText>
         You can use the calculators, the carrier check and the timeline without an account. An
-        account is optional; it is needed for the Relocation Vault and reminders, and you sign in
-        with an email address and a password. What an account stores is set out in the{' '}
+        account is optional; it is needed for the Relocation Vault, and you sign in with an email
+        address and a password. What an account stores is set out in the{' '}
         <Link to="/privacy" className={legalLinkClass}>
           Privacy Policy
         </Link>
-        . To close your account, email <LegalEmail />.
+        . New reminders are turned off; while signed in you can delete reminders you saved earlier.
+        To close your account, email <LegalEmail />.
       </LegalText>
 
       {/* NON-KIT section */}
       <LegalHeading>Payments</LegalHeading>
       <LegalText>
-        No payment is taken on this site today: the Project Pass is a free preview, no payment processor is connected and the site does not ask for or store card details.
+        No payment is taken on this site: every tool, including the Relocation Vault, is free. No payment processor is connected and the site does not ask for or store card details.
       </LegalText>
 
       <LegalHeading>Use of the site</LegalHeading>

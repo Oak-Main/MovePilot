@@ -2,11 +2,11 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, Lock, Mail, PackageCheck, ShieldCheck } from 'lucide-react';
 import { Button, Eyebrow, Input, RouteLine } from '@/components/ui';
-import { api, ApiError, setAuthToken, setPremium } from '@/lib/api';
+import { api, ApiError, setAuthToken } from '@/lib/api';
 
 /* ==========================================================================
    /login — "Save your work" framing (§3.9). Minimal fields (email + password).
-   POST /api/auth/login → persist auth_token + is_premium. Split cockpit panel
+   POST /api/auth/login → persist auth_token. Split cockpit panel
    + form. 401 bad-creds surfaces inline; format validation is client-side only.
    ========================================================================== */
 
@@ -122,7 +122,6 @@ export function Login() {
     try {
       const res = await api.auth.login({ email, password });
       setAuthToken(res.auth_token);
-      setPremium(Boolean(res.is_premium));
       navigate('/dashboard');
     } catch (err) {
       if (err instanceof ApiError && (err.code === 'UNAUTHENTICATED' || err.status === 401)) {

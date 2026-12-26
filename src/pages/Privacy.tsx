@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import {
   LegalContact,
   LegalEmail,
@@ -5,6 +6,7 @@ import {
   LegalList,
   LegalPage,
   LegalText,
+  legalLinkClass,
 } from '@/components/legal/LegalPage';
 import { LEGAL } from '@/lib/legal';
 
@@ -85,8 +87,7 @@ export function Privacy() {
       </LegalText>
       <LegalText>
         If you save an inventory without an account, the site issues the same kind of token with no
-        email address attached. Your browser&apos;s local storage also holds your theme choice and
-        whether the Project Pass is unlocked.
+        email address attached. Your browser&apos;s local storage also holds your theme choice.
       </LegalText>
       <LegalText>
         If you use the timeline, your move date is sent to our server to work out the task dates and
@@ -106,10 +107,13 @@ export function Privacy() {
         items={[
           'Inventories: the name of the inventory, the items and quantities in it, and the calculated volume totals.',
           'Relocation Vault quotes: the mover’s name, its USDOT number if you enter one, the quoted price, weight and volume, and any quote text you paste in.',
-          'Reminders: the reminder text, the phone number you enter and the time you choose.',
-          'Project Pass: whether the pass is unlocked on your account and when it was unlocked.',
+          'Reminders saved earlier: the reminder text, the phone number you entered and the time you chose. We keep them until you delete them or ask us to.',
         ]}
       />
+      {/* NON-KIT */}
+      <LegalText>
+        New reminders are turned off, so the site no longer asks for your phone number.
+      </LegalText>
 
       {/* NON-KIT section */}
       <LegalHeading>Who processes and receives it</LegalHeading>
@@ -129,7 +133,7 @@ export function Privacy() {
         receives your data.
       </LegalText>
       <LegalText>
-        No payment is taken on this site today: the Project Pass is a free preview, no payment processor is connected and the site does not ask for or store card details.
+        No payment is taken on this site: every tool, including the Relocation Vault, is free. No payment processor is connected and the site does not ask for or store card details.
       </LegalText>
 
       <LegalHeading>Partner links</LegalHeading>
@@ -145,9 +149,11 @@ export function Privacy() {
       </LegalText>
       {/* NON-KIT */}
       <LegalText>
-        The site has a redirect address for partner links, but no page links to it. If you open it,
-        we record which partner, the destination address, any page label in the link and the time,
-        and then send you to that address.
+        The site has a redirect address for partner links, but no page links to it. It only sends
+        you to destinations on a fixed list, which today holds one website, www.hireahelper.com. If
+        you open it for that website, we record which partner, the destination address, any page
+        label in the link and the time, and then send you there. A request for any other
+        destination is refused and is not added to that record.
       </LegalText>
 
       <LegalHeading>How we use information</LegalHeading>
@@ -177,8 +183,11 @@ export function Privacy() {
         or reminders.
       </LegalText>
       <LegalText>
-        Reminders, including the phone number on each, cannot be deleted in the app. To ask us to
-        delete them, email <LegalEmail />.
+        While signed in you can delete each saved reminder, including its phone number, on the{' '}
+        <Link to="/dashboard/alerts" className={legalLinkClass}>
+          saved reminders page
+        </Link>
+        . You can also ask us to delete them by emailing <LegalEmail />.
       </LegalText>
 
       <LegalHeading>Children</LegalHeading>

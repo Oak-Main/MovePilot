@@ -1,12 +1,11 @@
 // functions/api/vault/quotes.js  →  POST/GET /api/vault/quotes  (collection)
-// SPEC §3 feature 14, §5 (Vault), §7.3. PREMIUM-gated: requirePremium → 402 if the
-// authenticated user is not is_premium. Stores normalized numeric fields only — no
+// SPEC §3 feature 14, §5 (Vault), §7.3. Free, needs a signed-in account (401). Stores normalized numeric fields only — no
 // raw PDF bytes (R2 not provisioned in v1; §2). Each stored quote is normalized to
 // implied density + anomaly flag per §6.5.
 
 import { ok, HttpError } from '../../lib/respond.js';
 import { readJson } from '../../_middleware.js';
-import { requirePremium } from '../../lib/auth.js';
+import { requireUser } from '../../lib/auth.js';
 import { getDb, id, now } from '../../lib/db.js';
 import { round } from '../../lib/round.js';
 import { quoteAnomaly } from '../../lib/quote.js';
@@ -49,7 +48,7 @@ export function serializeQuote(row) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const { user } = await requirePremium(request, env); // 401/402 gate
+  const { user } = await requireUser(request, env); // 401 gate
   const body = await readJson(request);
 
   const moverName = typeof body.mover_name === 'string' ? body.mover_name.trim() : '';
@@ -107,7 +106,7 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestGet({ request, env }) {
-  const { user } = await requirePremium(request, env); // 401/402 gate
+  const { user } = await requireUser(request, env); // 401 gate
   const db = getDb(env);
   const res = await db
     .prepare(`SELECT * FROM vault_quotes WHERE user_id = ? ORDER BY created_at DESC`)

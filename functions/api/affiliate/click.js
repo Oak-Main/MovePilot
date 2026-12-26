@@ -2,7 +2,8 @@
 // SPEC §3 feature 18, §5 (Affiliate & ad), §7.2. Optional Bearer. Generates a
 // click_id, builds the tracked partner URL (functions/lib/affiliates.js — single
 // source of truth), logs an affiliate_clicks row (with the owner if a bearer token
-// is present), and returns { click_id, redirect_url }. Unknown partner → 400.
+// is present), and returns { click_id, redirect_url }. Unknown partner, or a destination
+// outside ALLOWED_DESTINATIONS, → 400.
 
 import { ok, HttpError } from '../../lib/respond.js';
 import { readJson } from '../../_middleware.js';
@@ -23,6 +24,8 @@ export async function logAffiliateClick(env, request, partner, context) {
   if (!isValidPartner(partner)) throw new HttpError('VALIDATION', `Unknown affiliate partner: ${partner}`);
   const clickId = id();
   const redirectUrl = buildAffiliateUrl(partner, clickId, context);
+  // Refused before anything is logged: the destination is not on the allow-list.
+  if (!redirectUrl) throw new HttpError('VALIDATION', 'That partner link is not available.');
   const owner = await resolveOptionalOwner(request, env);
   const db = getDb(env);
   await db

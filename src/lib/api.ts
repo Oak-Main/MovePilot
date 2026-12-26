@@ -20,7 +20,6 @@
 export type ApiErrorCode =
   | 'VALIDATION'
   | 'UNAUTHENTICATED'
-  | 'PREMIUM_REQUIRED'
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'CONFLICT'
@@ -47,7 +46,6 @@ export class ApiError extends Error {
 // ---------------------------------------------------------------------------
 
 const TOKEN_KEY = 'mp-auth-token';
-const PREMIUM_KEY = 'mp-is-premium';
 
 let bearer: string | null = readStored(TOKEN_KEY);
 
@@ -71,18 +69,6 @@ export function setAuthToken(token: string | null): void {
 
 export function getAuthToken(): string | null {
   return bearer;
-}
-
-export function setPremium(isPremium: boolean): void {
-  try {
-    localStorage.setItem(PREMIUM_KEY, isPremium ? '1' : '0');
-  } catch {
-    /* ignore */
-  }
-}
-
-export function getPremium(): boolean {
-  return readStored(PREMIUM_KEY) === '1';
 }
 
 // ---------------------------------------------------------------------------
@@ -324,7 +310,6 @@ export interface RegisterResult {
 export interface LoginResult {
   user_id: string;
   auth_token: string;
-  is_premium: boolean;
 }
 export interface UpgradeResult {
   user_id: string;
@@ -403,17 +388,7 @@ export interface VaultAlert {
   status: 'scheduled' | 'sent' | 'failed' | 'cancelled';
   created_at: string;
 }
-export interface VaultAlertInput {
-  timeline_id?: string;
-  task_title: string;
-  phone: string;
-  send_at: string;
-}
 
-export interface PremiumPurchaseResult {
-  is_premium: true;
-  premium_purchased_at: string;
-}
 
 export interface AffiliateClickResult {
   click_id: string;
@@ -559,7 +534,7 @@ export const api = {
       apiFetch<Timeline>('/api/timeline/generate', { method: 'POST', body }),
   },
 
-  // --- Vault (PREMIUM-gated; 402 -> preview-with-sample-data) ---
+  // --- Vault (free, Bearer: user) ---
   vault: {
     listQuotes: () => apiFetch<{ quotes: VaultQuote[] }>('/api/vault/quotes', { auth: true }),
     createQuote: (body: VaultQuoteInput) =>
@@ -572,22 +547,8 @@ export const api = {
     scenario: (body: { distance_miles: number; labor_hours: number; weight_lbs: number }) =>
       apiFetch<ScenarioResult>('/api/vault/scenario', { method: 'POST', body, auth: true }),
     listAlerts: () => apiFetch<{ alerts: VaultAlert[] }>('/api/vault/alerts', { auth: true }),
-    createAlert: (body: VaultAlertInput) =>
-      apiFetch<{ alert_id: string; status: 'scheduled' }>('/api/vault/alerts', {
-        method: 'POST',
-        body,
-        auth: true,
-      }),
-  },
-
-  // --- Premium purchase (Bearer: user) ---
-  premium: {
-    purchase: (amount_usd: number) =>
-      apiFetch<PremiumPurchaseResult>('/api/premium/purchase', {
-        method: 'POST',
-        body: { amount_usd },
-        auth: true,
-      }),
+    deleteAlert: (id: string) =>
+      apiFetch<{ deleted: boolean }>(`/api/vault/alerts/${id}`, { method: 'DELETE', auth: true }),
   },
 
   // --- Affiliate & ad config ---

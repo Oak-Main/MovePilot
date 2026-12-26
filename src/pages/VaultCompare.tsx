@@ -4,9 +4,7 @@ import { api, ApiError, type ScenarioResult } from '@/lib/api';
 import { Button, Card, Input, Badge, Eyebrow, Skeleton } from '@/components/ui';
 import {
   SignInGate,
-  PremiumGate,
   isUnauth,
-  isPremiumRequired,
 } from '@/components/vault/VaultGate';
 
 /**
@@ -16,7 +14,7 @@ import {
  * row is bold + sticky; currency is right-aligned tabular. Every number is fetched.
  */
 
-type Gate = 'signin' | 'premium' | null;
+type Gate = 'signin' | null;
 
 function errMsg(e: unknown): string {
   return e instanceof ApiError ? e.message : 'Something went wrong — please try again.';
@@ -129,39 +127,6 @@ function ScenarioTable({ data }: { data: ScenarioResult }) {
   );
 }
 
-// Sample — rendered ONLY inside PremiumGate (labelled "Sample data").
-const SAMPLE: ScenarioResult = {
-  scenarios: [
-    {
-      name: 'DIY truck',
-      line_items: [
-        { label: 'Truck rental', amount_usd: 1150 },
-        { label: 'Fuel', amount_usd: 430 },
-        { label: 'Labor', amount_usd: 600 },
-      ],
-      total_usd: 2180,
-    },
-    {
-      name: 'Container',
-      line_items: [
-        { label: 'Container', amount_usd: 2100 },
-        { label: 'Fuel', amount_usd: 0 },
-        { label: 'Labor', amount_usd: 950 },
-      ],
-      total_usd: 3050,
-    },
-    {
-      name: 'Full-service',
-      line_items: [
-        { label: 'Transport', amount_usd: 3200 },
-        { label: 'Labor', amount_usd: 1220 },
-      ],
-      total_usd: 4420,
-    },
-  ],
-  ranked: ['DIY truck', 'Container', 'Full-service'],
-};
-
 export function VaultCompare() {
   const [distance, setDistance] = useState('');
   const [labor, setLabor] = useState('');
@@ -193,7 +158,6 @@ export function VaultCompare() {
       setData(r);
     } catch (err) {
       if (isUnauth(err)) setGate('signin');
-      else if (isPremiumRequired(err)) setGate('premium');
       else setError(errMsg(err));
     } finally {
       setLoading(false);
@@ -201,15 +165,6 @@ export function VaultCompare() {
   };
 
   if (gate === 'signin') return <SignInGate feature="Scenario comparison" />;
-  if (gate === 'premium')
-    return (
-      <PremiumGate
-        title="DIY, container, or full-service — priced side by side."
-        description="Enter your distance, weight, and labor hours. We break every scenario into its cost drivers and highlight the cheapest, so the trade-off is a table, not a guess."
-        onUnlocked={() => setGate(null)}
-        sample={<ScenarioTable data={SAMPLE} />}
-      />
-    );
 
   return (
     <div className="container-mp py-12 md:py-20">

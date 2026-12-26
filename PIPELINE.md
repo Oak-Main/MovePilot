@@ -124,3 +124,24 @@ local-dev tools; `npm audit --omit=dev` reported none. Moved Vite 5 to 6, Vitest
 Miniflare dropped the network allow-list, so `test/seo-runtime.test.js` now reaches its local fixture
 through an explicit binding and refuses all other outbound requests. The old and new builds showed the same
 text and pixels on every built page, desktop and phone width.
+
+## Post-launch change: reminders off, partner allow-list, estimates wording (2026-12-25)
+
+Not a pipeline stage. On the owner's instruction:
+
+- **Reminders:** `POST /api/vault/alerts` answers 403 and the form is gone. A signed-in user can list and
+  delete saved reminders (`DELETE /api/vault/alerts/[id]`) without the Project Pass. No migration; the change
+  itself alters no stored row.
+- **Partner redirect:** only hosts in `ALLOWED_DESTINATIONS` (`www.hireahelper.com`). The placeholder
+  partners answer 400 and are not logged.
+- **Legal pages:** `/terms` replaces "confirm them with the seller before you buy" with "Calculator results
+  are estimates, not quotes."; `/privacy` and `/terms` describe the above. Effective date December 25, 2026.
+
+## Post-launch change: the Vault is simply free (2026-12-25)
+
+Owner decision: "Vault will stay free."
+
+- Any signed-in account opens the Relocation Vault. The "open the free preview" step, the mock purchase
+  endpoint (`POST /api/premium/purchase`) and all Project Pass wording are gone.
+- `/pricing`, `/privacy`, `/terms`, the home page answer and the comparison page say so.
+- No migration: the `is_premium` columns stay in the database, unused.

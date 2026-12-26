@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ShieldCheck,
   Trash2,
@@ -7,7 +7,6 @@ import {
   AlertTriangle,
   Sun,
   Moon,
-  Lock,
   LogIn,
   ArrowRight,
 } from 'lucide-react';
@@ -15,9 +14,7 @@ import {
   api,
   ApiError,
   getAuthToken,
-  getPremium,
   setAuthToken,
-  setPremium,
   type InventorySummary,
 } from '@/lib/api';
 import { Button, Card, Input, Badge, Eyebrow, Skeleton } from '@/components/ui';
@@ -68,7 +65,6 @@ function SignInGate() {
 
 export function Settings() {
   const signedIn = Boolean(getAuthToken());
-  const premium = getPremium();
   const navigate = useNavigate();
   const { theme, toggle } = useTheme();
 
@@ -102,7 +98,6 @@ export function Settings() {
 
   const clearLocalAndLeave = () => {
     setAuthToken(null);
-    setPremium(false);
     navigate('/');
   };
 
@@ -160,25 +155,14 @@ export function Settings() {
           <h2 className="text-h4 font-semibold text-text">Account</h2>
           <div className="flex items-center justify-between gap-3">
             <span className="text-body text-text-muted">Plan</span>
-            {premium ? (
-              <Badge tone="copper" icon={<ShieldCheck />}>
-                Project Pass · Preview
-              </Badge>
-            ) : (
-              <Badge tone="neutral">Free</Badge>
-            )}
+            <Badge tone="neutral">Free</Badge>
           </div>
-          {!premium && (
-            <div className="flex items-center justify-between gap-3 rounded-md border border-copper/40 bg-[color:var(--copper-tint)]/60 p-3 dark:bg-[rgba(183,121,63,0.12)]">
-              <span className="flex items-center gap-2 text-body-sm text-text-muted">
-                <Lock size={16} aria-hidden="true" className="text-copper" />
-                Try the Relocation Vault
-              </span>
-              <Button to="/pricing" variant="copper" size="sm">
-                View the Pass
-              </Button>
-            </div>
-          )}
+          <div className="flex items-center justify-between gap-3 rounded-md border border-copper/40 bg-[color:var(--copper-tint)]/60 p-3 dark:bg-[rgba(183,121,63,0.12)]">
+            <span className="text-body-sm text-text-muted">The Relocation Vault is included.</span>
+            <Button to="/dashboard/vault" variant="copper" size="sm">
+              Open the Vault
+            </Button>
+          </div>
           <div className="border-t border-[color:var(--border)] pt-4">
             <Button variant="secondary" loading={signingOut} onClick={signOut}>
               <LogOut size={16} aria-hidden="true" />
@@ -245,7 +229,12 @@ export function Settings() {
               and signs you out. This can&apos;t be undone.
             </p>
             <p className="text-body-sm text-text-muted">
-              Your account, Vault quotes and reminders are not deleted. To delete those, email{' '}
+              Your account, Vault quotes and reminders are not deleted. You can delete quotes in the
+              Relocation Vault and reminders on your{' '}
+              <Link to="/dashboard/alerts" className="underline underline-offset-4">
+                saved reminders
+              </Link>{' '}
+              page. To delete your account, email{' '}
               <a href={`mailto:${LEGAL.contactEmail}`} className="underline underline-offset-4">
                 {LEGAL.contactEmail}
               </a>
