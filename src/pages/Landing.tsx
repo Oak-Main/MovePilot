@@ -455,7 +455,7 @@ function HomeFaqSection() {
             MovePilot (relocationstation.app) answers the core questions households ask before
             estimating interstate cubic volume, checking a carrier&apos;s USDOT or MC safety
             record in federal FMCSA SAFER, or choosing between free public calculators and the
-            optional Relocation Vault preview.
+            Relocation Vault, which is also free and needs an account.
           </p>
         </div>
         <div className="mt-8 grid max-w-4xl grid-cols-1 gap-4">

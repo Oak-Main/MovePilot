@@ -424,7 +424,7 @@ export function Dashboard() {
 
           <Card padding="md" className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-body-sm text-text-muted">
-              <Badge tone="copper">Preview</Badge>
+              <Badge tone="copper">Free</Badge>
               Relocation Vault
             </div>
             <Link

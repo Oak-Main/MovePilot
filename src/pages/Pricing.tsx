@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Boxes,
   Check,
-  Lock,
   PackageCheck,
   Radar,
   ShieldCheck,
@@ -12,7 +11,7 @@ import { m } from 'framer-motion';
 import { AeoFreshnessStamp } from '@/components/AeoBlocks';
 import { PUBLIC_ROUTES, routeName } from '@/lib/public-routes';
 import { Badge, Button, Card, Eyebrow } from '@/components/ui';
-import { getAuthToken, getPremium } from '@/lib/api';
+import { getAuthToken } from '@/lib/api';
 import { inViewOnce, revealUp, usePrefersReducedMotion } from '@/lib/motion';
 
 /** Scroll-reveal wrapper (reduced-motion safe; final position => CLS 0). */
@@ -33,11 +32,10 @@ function Reveal({ children, className }: { children: ReactNode; className?: stri
 }
 
 /* ==========================================================================
-   Pricing — Free vs Project Pass (Blueprint §3.6). Light ivory, calm. The Pass
-   column carries the copper gradient border + copper-tint header band. Locked
-   features are shown as previews-with-sample-data + ONE button. No payment exists
-   yet, so no price is shown anywhere: the Vault is a free preview. No dark patterns.
-   Static page: reads local auth/premium state only (no fetch on mount).
+   Pricing — everything is free (owner decision, 2026-12-25). Left column: the tools that
+   need no account. Right column: the Relocation Vault, which needs a free account and
+   carries the copper treatment. Nothing is sold, so there is no price and no unlock step.
+   Static page: reads local sign-in state only (no fetch on mount).
    ========================================================================== */
 
 const FREE_FEATURES = [
@@ -50,8 +48,8 @@ const FREE_FEATURES = [
   'No account, email, or phone required for any of these',
 ];
 
-const PASS_FEATURES = [
-  'Everything in Free',
+const VAULT_FEATURES = [
+  'Everything that needs no account',
   'Relocation Vault — quote normalization & anomaly flags',
   'Cost comparison with your own weight, distance, and labor hours',
   'Quote text kept with each saved quote',
@@ -63,13 +61,13 @@ const SAMPLE_COSTS =
   SAMPLE_ROUTE.costs.find((c) => c.bedrooms === 'two') ?? SAMPLE_ROUTE.costs[0];
 const SAMPLE_LABEL = { diy: 'Truck', container: 'Container', full_service: 'Full service' };
 
-interface GatedPreview {
+interface VaultSample {
   icon: ReactNode;
   title: string;
   sample: ReactNode;
 }
 
-const GATED: GatedPreview[] = [
+const SAMPLES: VaultSample[] = [
   {
     icon: <Radar />,
     title: 'Quote anomaly radar',
@@ -115,12 +113,8 @@ const GATED: GatedPreview[] = [
 
 export function Pricing() {
   const signedIn = Boolean(getAuthToken());
-  const premium = getPremium();
-
-  // Unlock routes to purchase; the actual POST /api/premium/purchase happens on the
-  // signed-in purchase flow. Anonymous users are sent to save-your-work first.
-  const unlockTo = premium ? '/dashboard/vault' : signedIn ? '/dashboard/vault' : '/join';
-  const unlockLabel = premium ? 'Open the Vault' : 'Open the free preview';
+  const vaultTo = signedIn ? '/dashboard/vault' : '/join';
+  const vaultLabel = signedIn ? 'Open the Vault' : 'Create a free account';
 
   return (
     <article id="pricing" className="relative">
@@ -128,21 +122,21 @@ export function Pricing() {
         <header className="mx-auto flex max-w-2xl flex-col items-center text-center">
           <Eyebrow>Pricing</Eyebrow>
           <h1 className="mt-3 font-display text-h1 font-medium text-text">
-            Free calculators. A free preview of the Vault.
+            Everything on MovePilot is free.
           </h1>
           <p className="aeo-bluf mb-4 mt-4 text-body text-text-muted md:text-body-lg">
             MovePilot&apos;s calculators and week-by-week timeline are free and need no account. The
-            Relocation Vault, which stores and compares written quotes, needs a free account and is a
-            free preview while we build it. No payment is taken anywhere on the site.
+            Relocation Vault, which stores and compares written quotes, is free too and
+            only needs an account. No payment is taken anywhere on the site.
           </p>
-          <AeoFreshnessStamp note="The timeline no longer needs an account." />
+          <AeoFreshnessStamp note="The Relocation Vault is free, with nothing to unlock." />
         </header>
 
-        {/* Free vs Project Pass */}
+        {/* No account vs free account */}
         <div className="mx-auto mt-8 grid md:mt-14 max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
           <Reveal>
             <Card padding="lg" className="flex h-full flex-col">
-              <Eyebrow tone="muted">Free</Eyebrow>
+              <Eyebrow tone="muted">No account</Eyebrow>
               <p className="mt-3 flex items-baseline gap-1">
                 <span className="font-display text-h1 font-medium text-text">$0</span>
                 <span className="text-body text-text-muted">/ always</span>
@@ -178,24 +172,24 @@ export function Pricing() {
             >
               <div className="bg-[color:var(--copper-tint)] px-8 pb-5 pt-6 dark:bg-[rgba(183,121,63,0.14)]">
                 <div className="flex items-center justify-between gap-3">
-                  <Eyebrow className="!text-copper-ink">Project Pass</Eyebrow>
+                  <Eyebrow className="!text-copper-ink">Free account</Eyebrow>
                   <Badge tone="copper" icon={<ShieldCheck />}>
-                    Preview
+                    Relocation Vault
                   </Badge>
                 </div>
                 <p className="mt-3 font-display text-h1 font-medium text-text">
                   $0
                 </p>
                 <p className="text-body font-semibold text-copper-ink">
-                  free preview — no payment taken
+                  free with an account
                 </p>
               </div>
               <div className="flex flex-1 flex-col px-8 pb-8 pt-6">
                 <p className="text-body text-text-muted">
-                  Open the Relocation Vault for your move. There is nothing to buy and no card to enter.
+                  Store and compare the written quotes you get. There is nothing to buy and no card to enter.
                 </p>
                 <ul className="mt-6 flex-1 space-y-3">
-                  {PASS_FEATURES.map((f) => (
+                  {VAULT_FEATURES.map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-body text-text">
                       <Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-copper" />
                       {f}
@@ -203,15 +197,13 @@ export function Pricing() {
                   ))}
                 </ul>
                 <div className="mt-8">
-                  <Button to={unlockTo} variant="copper" block>
-                    {unlockLabel}
+                  <Button to={vaultTo} variant="copper" block>
+                    {vaultLabel}
                     <ArrowRight size={16} aria-hidden="true" />
                   </Button>
-                  {!premium && (
+                  {!signedIn && (
                     <p className="mt-3 text-center text-caption text-text-faint">
-                      {signedIn
-                        ? 'No payment is taken.'
-                        : 'Create a free account first — your inventory comes with you.'}
+                      Your saved inventory comes with you.
                     </p>
                   )}
                 </div>
@@ -220,7 +212,7 @@ export function Pricing() {
           </Reveal>
         </div>
 
-        {/* Gated-feature previews with sample data */}
+        {/* Vault features with sample data */}
         <div className="mx-auto mt-14 max-w-4xl">
           <Reveal className="mb-8 text-center">
             <Eyebrow className="!text-copper-ink">Inside the Vault</Eyebrow>
@@ -228,12 +220,12 @@ export function Pricing() {
               What the Vault does.
             </h2>
             <p className="mx-auto mt-3 max-w-prose text-body text-text-muted">
-              Sample data shown for layout — your real quotes and scenarios appear once you open it.
+              Sample data shown for layout — your real quotes and scenarios appear in your account.
             </p>
           </Reveal>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {GATED.map((g) => (
+            {SAMPLES.map((g) => (
               <Reveal key={g.title}>
                 <Card padding="md" className="relative h-full overflow-hidden">
                   <div className="flex items-center gap-2.5">
@@ -244,14 +236,12 @@ export function Pricing() {
                       {g.icon}
                     </span>
                     <h3 className="font-sans text-h5 font-semibold text-text">{g.title}</h3>
+                    <Badge tone="copper" className="ml-auto">
+                      Sample
+                    </Badge>
                   </div>
                   <div className="relative mt-4">
                     <div className="pointer-events-none select-none opacity-90">{g.sample}</div>
-                    <span className="absolute right-0 top-0">
-                      <Badge tone="copper" icon={<Lock />}>
-                        Sample
-                      </Badge>
-                    </span>
                   </div>
                 </Card>
               </Reveal>
@@ -259,12 +249,9 @@ export function Pricing() {
           </div>
 
           <div className="mt-8 flex flex-col items-center gap-2">
-            <Button to={unlockTo} variant="copper">
-              {unlockLabel}
+            <Button to={vaultTo} variant="copper">
+              {vaultLabel}
             </Button>
-            <span className="text-body-sm font-semibold text-copper-ink">
-              Free preview — no payment taken
-            </span>
           </div>
         </div>
 

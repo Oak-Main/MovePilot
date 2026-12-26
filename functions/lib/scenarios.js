@@ -1,5 +1,5 @@
 // functions/lib/scenarios.js
-// SPEC §6.6 Multi-scenario cost modeling (premium; §3 feature 15, §5 /api/vault/scenario).
+// SPEC §6.6 Multi-scenario cost modeling (free account; §3 feature 15, §5 /api/vault/scenario).
 // Fixed constants (functions/lib/constants.js):
 //   TRUCK_BASE_USD=40.00, TRUCK_MILEAGE_USD_PER_MI=1.00, LABOR_RATE_USD_PER_HR=60.00,
 //   CONTAINER_BASE_USD=200.00, CONTAINER_MILEAGE_USD_PER_MI=2.50,

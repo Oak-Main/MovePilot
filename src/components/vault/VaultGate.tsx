@@ -1,23 +1,14 @@
-import { useState, type ReactNode } from 'react';
-import { Lock, ShieldCheck, LogIn, ArrowRight, AlertTriangle } from 'lucide-react';
-import { api, ApiError, getAuthToken, setPremium } from '@/lib/api';
-import { Button, Card, Badge, Eyebrow } from '@/components/ui';
+import { LogIn, ArrowRight } from 'lucide-react';
+import { ApiError } from '@/lib/api';
+import { Button, Card } from '@/components/ui';
 
 /**
- * Shared premium/auth gate states for the Vault routes (§3.10). A 401 renders the
- * sign-in gate; a 402 PREMIUM_REQUIRED renders the feature preview-with-sample-data
- * plus a SINGLE copper unlock button (POST /api/premium/purchase when signed in, or
- * route to save-your-work first). Never a hard wall, never fabricated real data.
+ * Sign-in gate for the Vault routes (§3.10). The Vault is free: a signed-in account opens
+ * it, and nothing is sold.
  */
-
-// The purchase endpoint is a mock that still requires an amount. No money is taken.
-const UNLOCK_AMOUNT = 19.99;
 
 export function isUnauth(e: unknown): boolean {
   return e instanceof ApiError && (e.status === 401 || e.code === 'UNAUTHENTICATED');
-}
-export function isPremiumRequired(e: unknown): boolean {
-  return e instanceof ApiError && (e.status === 402 || e.code === 'PREMIUM_REQUIRED');
 }
 
 export function SignInGate({ feature }: { feature: string }) {
@@ -38,96 +29,6 @@ export function SignInGate({ feature }: { feature: string }) {
           <Button to="/join">
             Save your work — free
             <ArrowRight size={16} aria-hidden="true" />
-          </Button>
-        </div>
-      </Card>
-    </div>
-  );
-}
-
-/**
- * PremiumGate — the 402 preview. Renders the caller's `sample` block (labelled
- * "Sample"), then a single copper unlock. When signed in, the unlock performs the
- * real POST /api/premium/purchase and calls `onUnlocked` on success; otherwise it
- * routes to /join.
- */
-export function PremiumGate({
-  title,
-  description,
-  sample,
-  onUnlocked,
-}: {
-  title: string;
-  description: string;
-  sample: ReactNode;
-  onUnlocked: () => void;
-}) {
-  const signedIn = Boolean(getAuthToken());
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const unlock = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      await api.premium.purchase(UNLOCK_AMOUNT);
-      setPremium(true);
-      onUnlocked();
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Unlock failed — please try again.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="container-mp py-12 md:py-20">
-      <header className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
-        <Eyebrow className="!text-copper-ink">Relocation Vault · Free preview</Eyebrow>
-        <h1 className="font-display text-h2 font-medium text-text">{title}</h1>
-        <p className="max-w-prose text-body-lg text-text-muted">{description}</p>
-      </header>
-
-      <Card
-        variant="copper"
-        padding="lg"
-        className="relative mx-auto mt-10 max-w-3xl overflow-hidden border-copper/60"
-      >
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-body-sm font-semibold text-copper-ink">
-            <ShieldCheck size={18} aria-hidden="true" />
-            Preview
-          </div>
-          <Badge tone="copper" icon={<Lock />}>
-            Sample data
-          </Badge>
-        </div>
-
-        <div className="pointer-events-none select-none opacity-95">{sample}</div>
-
-        <div className="mt-8 flex flex-col items-center gap-2 border-t border-copper/30 pt-6">
-          {signedIn ? (
-            <Button variant="copper" loading={busy} onClick={unlock}>
-              <Lock size={16} aria-hidden="true" />
-              Open the free preview
-            </Button>
-          ) : (
-            <Button variant="copper" to="/join">
-              Create a free account to open it
-              <ArrowRight size={16} aria-hidden="true" />
-            </Button>
-          )}
-          <span className="text-body-sm font-semibold text-copper-ink">
-            No payment is taken
-          </span>
-          {error && (
-            <p className="flex items-center gap-1.5 text-body-sm text-[color:var(--danger)]">
-              <AlertTriangle size={15} aria-hidden="true" />
-              {error}
-            </p>
-          )}
-          <Button variant="link" to="/pricing" className="text-copper-ink">
-            See everything in the Vault
           </Button>
         </div>
       </Card>
