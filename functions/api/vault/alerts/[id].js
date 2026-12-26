@@ -1,6 +1,5 @@
 // functions/api/vault/alerts/[id].js  →  DELETE /api/vault/alerts/:id
-// Removes one saved reminder, phone number included. Needs a signed-in account but not the
-// Project Pass: removing your own data is never locked. Scoped to the caller's user id, so
+// Removes one saved reminder, phone number included. Needs a signed-in account. Scoped to the caller's user id, so
 // another user's reminder resolves to 404 (not 403) and ownership is never disclosed.
 
 import { ok, HttpError } from '../../../lib/respond.js';

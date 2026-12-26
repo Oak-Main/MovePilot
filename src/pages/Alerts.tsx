@@ -8,7 +8,7 @@ import { SignInGate, isUnauth } from '@/components/vault/VaultGate';
  * /dashboard/alerts (§3.10) — saved reminders. New reminders are switched off because the site
  * sends no text messages. GET /api/vault/alerts lists the signed-in user's reminders (status as
  * an icon+label chip) and DELETE /api/vault/alerts/:id removes one, phone number included.
- * Neither needs the Project Pass. Loading skeleton / empty / error states.
+ * Loading skeleton / empty / error states.
  */
 
 function errMsg(e: unknown): string {

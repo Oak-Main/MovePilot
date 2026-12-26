@@ -45,7 +45,7 @@ export async function onRequestPost({ request, env }) {
     .run();
 
   return ok(
-    { user_id: user.id, auth_token: token, is_premium: Number(user.is_premium) === 1 },
+    { user_id: user.id, auth_token: token },
     200
   );
 }

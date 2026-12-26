@@ -56,7 +56,7 @@ const COMPARISON_ROWS: ReadonlyArray<{
   },
   {
     dimension: 'Pricing & business model',
-    movepilot: '$0 public tools; the Relocation Vault is a free preview.',
+    movepilot: '$0 public tools; the Relocation Vault is free with an account.',
     brokers: 'Monetizes shopper contact leads sold per referral or per call.',
     fmcsaRule: 'Written estimates and Your Rights and Responsibilities booklet are free.',
   },

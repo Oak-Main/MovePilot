@@ -137,3 +137,12 @@ Not a pipeline stage. On the owner's instruction:
 - **Legal pages:** `/terms` replaces "confirm them with the seller before you buy" with "Calculator results
   are estimates, not quotes."; `/privacy` and `/terms` describe the above. The effective date is set on
   the publish day with `npm run legal:date`.
+
+## Post-launch change: the Vault is simply free (2026-12-25)
+
+Owner decision: "Vault will stay free."
+
+- Any signed-in account opens the Relocation Vault. The "open the free preview" step, the mock purchase
+  endpoint (`POST /api/premium/purchase`) and all Project Pass wording are gone.
+- `/pricing`, `/privacy`, `/terms`, the home page answer and the comparison page say so.
+- No migration: the `is_premium` columns stay in the database, unused.

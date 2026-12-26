@@ -9,7 +9,7 @@ import { onRequestGet as go } from '../functions/api/affiliate/go.js';
 import { onRequestPost as click } from '../functions/api/affiliate/click.js';
 import { PARTNERS, PARTNER_KEYS, hasLivePartner } from '../functions/lib/affiliates.js';
 
-/** One signed-in user without the Project Pass, two reminders, and a log of every write. */
+/** One signed-in user, two reminders, and a log of every write. */
 function mockEnv() {
   const alerts = [
     { id: 'mine', user_id: 'user1' },
@@ -65,7 +65,7 @@ describe('DELETE /api/vault/alerts/:id', () => {
   const run = (env, alertId, request = signedIn(`https://x/api/vault/alerts/${alertId}`, { method: 'DELETE' })) =>
     alertDelete({ request, env, params: { id: alertId } });
 
-  it('removes the caller’s own reminder, with or without the Project Pass', async () => {
+  it('removes the caller’s own reminder', async () => {
     const { env, alerts } = mockEnv();
     const res = await run(env, 'mine');
     expect(res.status).toBe(200);

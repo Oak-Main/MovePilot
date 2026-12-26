@@ -2,7 +2,7 @@
 // SPEC §12.5 (§6.10) Anonymous move estimate. Cloudflare Workers runtime only.
 // A deliberately simple, transparent top-of-funnel estimate for an UNauthenticated
 // visitor — no fake precision beyond the documented §12.1 constants. Detailed
-// multi-scenario modeling / PDF normalization / anomaly detection stay premium (§6.6).
+// multi-scenario modeling / PDF normalization / anomaly detection live in the Vault, which needs a free account (§6.6).
 //
 // Formula (§12.5), all rounding round-half-up via round():
 //   total_cuft     = total_cuft (if given) else BEDROOM_CUFT[bedrooms]

@@ -50,7 +50,7 @@ describe('Master AEO CITABLE & WebMCP guardrails', () => {
     const route = '/vs/moving-lead-brokers-vs-fmcsa-cubic-volume-math';
     const html = renderPath(route);
     expect(html).toContain('id="moving-lead-brokers-vs-fmcsa-cubic-volume-math"');
-    expect(html).toContain('Last updated: 2026-12-24');
+    expect(html).toContain('Last updated: 2026-12-25');
     expect(html).toContain('id="fmcsa-carrier-verification-vs-lead-brokers"');
     expect(html).toContain('id="when-to-use-movepilot"');
     expect(html).toContain('<caption');

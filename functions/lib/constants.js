@@ -62,10 +62,6 @@ export const CONTAINER_MILEAGE_USD_PER_MI = 2.5;
 // Full service is priced per pound with the §12.1 rate below, so the free estimate and the
 // Vault comparison can never disagree.
 
-// --- §7.3 / premium ---
-export const PREMIUM_MIN_USD = 19.99;
-export const PREMIUM_MAX_USD = 29.99;
-
 // --- FMCSA ---
 export const FMCSA_LIABILITY_MINIMUM_USD = 750000; // federal $750k HHG liability minimum
 export const FMCSA_KV_TTL_SECONDS = 604800; // 7 days

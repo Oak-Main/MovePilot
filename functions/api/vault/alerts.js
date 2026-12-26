@@ -13,8 +13,7 @@ export async function onRequestPost() {
   throw new HttpError('FORBIDDEN', 'New reminders are turned off. MovePilot does not send text messages.');
 }
 
-// Lists the signed-in user's own saved reminders. No Project Pass needed, so anyone with a
-// saved reminder can reach it to delete it. The phone number is never returned.
+// Lists the signed-in user's own saved reminders. The phone number is never returned.
 export async function onRequestGet({ request, env }) {
   const { user } = await requireUser(request, env); // 401 gate
   const rows = await getDb(env)

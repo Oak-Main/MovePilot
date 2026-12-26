@@ -3,7 +3,7 @@ import { FUEL_PRICE_TEXT } from '@/lib/model';
 import { PUBLIC_ROUTES, routeName, type PublicRoute } from '@/lib/public-routes';
 
 export const AEO_ORIGIN = 'https://relocationstation.app';
-export const AEO_LAST_UPDATED = '2026-12-24';
+export const AEO_LAST_UPDATED = '2026-12-25';
 export const AEO_BRAND_NAME = 'MovePilot';
 export const AEO_PUBLISHER_NAME = 'Oak and Main Developers LLC';
 
@@ -85,9 +85,9 @@ export const HOME_FAQS: readonly FaqItem[] = [
       'No. MovePilot does not hold carrier records or rate movers. The carrier check page opens a mover’s official FMCSA SAFER record by USDOT or MC number and explains what to read there: active status, household-goods authority, and the link to licensing and insurance filings.',
   },
   {
-    question: 'What is included free versus in the optional Relocation Vault?',
+    question: 'What is free without an account, and what does the Relocation Vault add?',
     answer:
-      'All public calculators (Inventory to Volume, Dimensional Weight, Distance and Fuel, and Instant Estimate) and the move timeline are free and need no account. The Relocation Vault needs a free account. The Vault adds quote normalization, density anomaly flags, and multi-scenario cost comparisons, and is a free preview: no payment is taken.',
+      'All public calculators (Inventory to Volume, Dimensional Weight, Distance and Fuel, and Instant Estimate) and the move timeline are free and need no account. The Relocation Vault needs a free account. The Vault adds quote normalization, density anomaly flags, and multi-scenario cost comparisons, and is also free: no payment is taken.',
   },
 ];
 
