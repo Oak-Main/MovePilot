@@ -75,7 +75,7 @@ The market is saturated with lead brokers, affiliate farms, and closed-ecosystem
 - **Programmatic display ads** — non-intrusive placements on high-traffic city-pair route pages (modeled RPM $8 → $22 as authority grows).
 - **Affiliate / partner integrations** — HireAHelper API for booked loading/unloading labor; packaging-supplier links inside the box calculator; utility-transfer/setup partners (e.g., Citizen Home Solutions) earning commission when users transition utilities through the timeline dashboard.
   *Status 2026-11-17: no partner program is live. The partner registry in `functions/lib/affiliates.js` still holds placeholder bases, so no page renders a partner link, and the legal pages use the kit's no-affiliate wording. A partner link returns only with a real program, the affiliate wording in `/privacy` and `/terms`, and an update to the guard test in `test/legal-pages.test.js`.*
-  *Status 2026-12-25: the partner redirect only goes to hosts in `ALLOWED_DESTINATIONS` (today `www.hireahelper.com`). A new partner needs its real host added there, plus the matching Privacy Policy sentence.*
+  *Status 2026-12-25: the three placeholder partners are removed. `functions/lib/affiliates.js` lists only HireAHelper with `live: false`, so `/api/affiliate/go` and `/api/affiliate/click` answer 404. Turning a partner on means setting `live: true` once an agreement exists, plus the matching Privacy Policy wording.*
 
 **Phase 2 — Premium Project Pass** — one-time **$19.99–$29.99** unlock (no recurring subscription — aligned with the infrequency of moving). **Gating:** the Relocation Vault, quote-normalization anomaly detection, multi-scenario modeling, and SMS alerts are locked behind the pass; all Free MVP and Registered-Free features remain fully open.
 
@@ -162,7 +162,7 @@ All endpoints are Cloudflare Pages Functions under `/api/*` (Workers runtime). F
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST/GET | `/api/affiliate/click` · `/api/affiliate/go` | Log click → tracked redirect to an allow-listed host; anything else 400 |
+| POST/GET | `/api/affiliate/click` · `/api/affiliate/go` | Answer 404 while no partner is live; then log the click and redirect |
 | GET | `/api/admin/ingest-health` · `/api/admin/api-usage` · `/api/admin/noindex-audit` | (admin) Ops dashboards |
 | POST | `/api/admin/ingest/trigger` | (admin) Enqueue an FMCSA re-ingest batch |
 
@@ -267,4 +267,5 @@ Task D1 corrected semantic list markup, meter required attributes, visible-label
 - **Fuel price:** change `FUEL_PRICE_USD_PER_GAL` and `FUEL_PRICE_AS_OF` in both `functions/lib/constants.js` and `src/lib/model.ts`, using the [EIA weekly U.S. regular gasoline price](https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_nus_w.htm), then run `node scripts/build-public-routes.mjs`.
 - **City-pair pages:** the published list is `functions/lib/public-routes.js`. After a change, run `node scripts/build-public-routes.mjs`, then add the page to `aeo.config.json` and `public/sitemap.xml`. Any other `/move/*` address answers 404, or is served `noindex` when the pair exists in D1.
 - **Prerendering:** the build writes one HTML file per public page and a bare `app-shell.html` that serves account pages (`noindex`) and unknown addresses (404).
+- **Legal effective date:** on the day a change to `/privacy` or `/terms` is published, run `npm run legal:date`, commit and then merge.
 - **Markdown copies:** `/*.md`, `/aeo/*.md` and `/llms.txt` come from the `AEO_MD_KV` namespace, not from the Pages deployment. After a text change, upload `dist/_aeo_kv/kv_upload.json`; the namespace is shared, so write only keys that start with `relocationstation.app/`. A Markdown address that reaches Pages with no file answers 404, not the app shell.

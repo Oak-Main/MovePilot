@@ -413,7 +413,7 @@ export interface AffiliateClickResult {
   click_id: string;
   redirect_url: string;
 }
-export type AffiliatePartner = 'hireahelper' | 'packaging' | 'utility' | 'truck';
+export type AffiliatePartner = 'hireahelper';
 export interface AdSlot {
   id: string;
   placement: string;

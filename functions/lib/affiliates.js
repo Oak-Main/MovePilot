@@ -4,61 +4,31 @@
 // generated click_id; the partner params, click_id, and the caller context (as
 // mp_ctx) are appended to the base URL. Bases end with "?" so the query string is
 // concatenated directly.
+//
+// This registry is the allow-list of destinations. A partner is served only when `live` is
+// true, and while none is, the redirect endpoints answer 404.
 
-/** @type {Record<string,{base:string, params:Record<string,string>, note:string}>} */
+/** @type {Record<string,{live:boolean, base:string, params:Record<string,string>, note:string}>} */
 export const PARTNERS = Object.freeze({
   hireahelper: {
+    live: false, // no partner agreement yet: set true only once one is signed
     base: 'https://www.hireahelper.com/?',
     params: { aff_id: 'movepilot', utm_source: 'movepilot', utm_medium: 'affiliate', utm_campaign: 'labor' },
     note: 'Commission on booked labor via HireAHelper API.',
   },
-  packaging: {
-    base: 'https://packaging.example-partner.com/?',
-    params: { ref: 'movepilot', utm_source: 'movepilot', utm_medium: 'affiliate', utm_campaign: 'boxes' },
-    note: 'Packing-supplies partner.',
-  },
-  utility: {
-    base: 'https://citizenhomesolutions.example/?',
-    params: { partner: 'movepilot', utm_source: 'movepilot', utm_medium: 'affiliate', utm_campaign: 'utilities' },
-    note: 'Citizen Home Solutions utility transfer.',
-  },
-  truck: {
-    base: 'https://trucks.example-partner.com/?',
-    params: { ref: 'movepilot', utm_source: 'movepilot', utm_medium: 'affiliate', utm_campaign: 'truck' },
-    note: 'Truck-rental partner.',
-  },
 });
-
-/**
- * The only hosts the partner redirect may send a visitor to. The entries above with
- * placeholder bases are deliberately absent, so they are refused until a real partner host
- * replaces the placeholder and is added here.
- */
-export const ALLOWED_DESTINATIONS = Object.freeze(['www.hireahelper.com']);
-
-/** @param {string} target absolute URL @returns {boolean} https on an allow-listed host */
-export function isAllowedDestination(target) {
-  let url;
-  try {
-    url = new URL(target);
-  } catch {
-    return false;
-  }
-  return (
-    url.protocol === 'https:' &&
-    !url.username &&
-    !url.password &&
-    !url.port &&
-    ALLOWED_DESTINATIONS.includes(url.hostname)
-  );
-}
 
 /** The set of valid partner keys. */
 export const PARTNER_KEYS = Object.freeze(Object.keys(PARTNERS));
 
-/** @param {string} partner @returns {boolean} */
+/** @param {string} partner @returns {boolean} true only for a registered partner that is live */
 export function isValidPartner(partner) {
-  return Object.prototype.hasOwnProperty.call(PARTNERS, partner);
+  return Object.prototype.hasOwnProperty.call(PARTNERS, partner) && PARTNERS[partner].live === true;
+}
+
+/** @returns {boolean} true once any partner is live */
+export function hasLivePartner() {
+  return PARTNER_KEYS.some(isValidPartner);
 }
 
 /**
@@ -66,8 +36,7 @@ export function isValidPartner(partner) {
  * @param {string} partner one of PARTNER_KEYS
  * @param {string} clickId generated tracking id (crypto.randomUUID())
  * @param {string} [context] caller context, appended as mp_ctx
- * @returns {string|null} the full URL, or null for an unknown partner or a destination that
- *   is not on the allow-list
+ * @returns {string|null} the full URL, or null for an unknown partner
  */
 export function buildAffiliateUrl(partner, clickId, context) {
   const p = PARTNERS[partner];
@@ -76,6 +45,5 @@ export function buildAffiliateUrl(partner, clickId, context) {
   for (const [k, v] of Object.entries(p.params)) usp.set(k, v);
   usp.set('click_id', clickId);
   if (context) usp.set('mp_ctx', context);
-  const target = p.base + usp.toString();
-  return isAllowedDestination(target) ? target : null;
+  return p.base + usp.toString();
 }

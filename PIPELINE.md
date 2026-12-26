@@ -132,7 +132,8 @@ Not a pipeline stage. On the owner's instruction:
 - **Reminders:** `POST /api/vault/alerts` answers 403 and the form is gone. A signed-in user can list and
   delete saved reminders (`DELETE /api/vault/alerts/[id]`) without the Project Pass. No migration; the change
   itself alters no stored row.
-- **Partner redirect:** only hosts in `ALLOWED_DESTINATIONS` (`www.hireahelper.com`). The placeholder
-  partners answer 400 and are not logged.
+- **Partner redirect:** the placeholder partners are removed. HireAHelper stays listed but not live, so
+  `/api/affiliate/go` and `/api/affiliate/click` answer 404 and log nothing. Earlier click rows are kept.
 - **Legal pages:** `/terms` replaces "confirm them with the seller before you buy" with "Calculator results
-  are estimates, not quotes."; `/privacy` and `/terms` describe the above. Effective date December 25, 2026.
+  are estimates, not quotes."; `/privacy` and `/terms` describe the above. The effective date is set on
+  the publish day with `npm run legal:date`.
