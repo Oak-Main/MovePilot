@@ -29,6 +29,30 @@ export const PARTNERS = Object.freeze({
   },
 });
 
+/**
+ * The only hosts the partner redirect may send a visitor to. The entries above with
+ * placeholder bases are deliberately absent, so they are refused until a real partner host
+ * replaces the placeholder and is added here.
+ */
+export const ALLOWED_DESTINATIONS = Object.freeze(['www.hireahelper.com']);
+
+/** @param {string} target absolute URL @returns {boolean} https on an allow-listed host */
+export function isAllowedDestination(target) {
+  let url;
+  try {
+    url = new URL(target);
+  } catch {
+    return false;
+  }
+  return (
+    url.protocol === 'https:' &&
+    !url.username &&
+    !url.password &&
+    !url.port &&
+    ALLOWED_DESTINATIONS.includes(url.hostname)
+  );
+}
+
 /** The set of valid partner keys. */
 export const PARTNER_KEYS = Object.freeze(Object.keys(PARTNERS));
 
@@ -42,7 +66,8 @@ export function isValidPartner(partner) {
  * @param {string} partner one of PARTNER_KEYS
  * @param {string} clickId generated tracking id (crypto.randomUUID())
  * @param {string} [context] caller context, appended as mp_ctx
- * @returns {string|null} the full URL, or null for an unknown partner
+ * @returns {string|null} the full URL, or null for an unknown partner or a destination that
+ *   is not on the allow-list
  */
 export function buildAffiliateUrl(partner, clickId, context) {
   const p = PARTNERS[partner];
@@ -51,5 +76,6 @@ export function buildAffiliateUrl(partner, clickId, context) {
   for (const [k, v] of Object.entries(p.params)) usp.set(k, v);
   usp.set('click_id', clickId);
   if (context) usp.set('mp_ctx', context);
-  return p.base + usp.toString();
+  const target = p.base + usp.toString();
+  return isAllowedDestination(target) ? target : null;
 }

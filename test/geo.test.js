@@ -109,7 +109,7 @@ function bearerRequest() {
   });
 }
 
-describe('GET /api/vault/alerts (§12.4, premium-gated)', () => {
+describe('GET /api/vault/alerts (§12.4, signed-in owner)', () => {
   it('premium user → 200 with their alerts', async () => {
     const alerts = [
       {
@@ -129,11 +129,16 @@ describe('GET /api/vault/alerts (§12.4, premium-gated)', () => {
     expect(body.data.alerts).toEqual(alerts);
   });
 
-  it('non-premium user → 402 PREMIUM_REQUIRED', async () => {
+  it('a user without the Project Pass can still list their own saved reminders', async () => {
     const env = mockAuthEnv({ isPremium: false });
-    await expect(alertsGet({ request: bearerRequest(), env })).rejects.toMatchObject({
-      code: 'PREMIUM_REQUIRED',
-      status: 402,
-    });
+    const res = await alertsGet({ request: bearerRequest(), env });
+    expect(res.status).toBe(200);
+  });
+
+  it('no token → 401', async () => {
+    const env = mockAuthEnv({ isPremium: false });
+    await expect(
+      alertsGet({ request: new Request('https://x/api/vault/alerts'), env }),
+    ).rejects.toMatchObject({ code: 'UNAUTHENTICATED', status: 401 });
   });
 });

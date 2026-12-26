@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ShieldCheck,
   Trash2,
@@ -245,7 +245,12 @@ export function Settings() {
               and signs you out. This can&apos;t be undone.
             </p>
             <p className="text-body-sm text-text-muted">
-              Your account, Vault quotes and reminders are not deleted. To delete those, email{' '}
+              Your account, Vault quotes and reminders are not deleted. You can delete quotes in the
+              Relocation Vault and reminders on your{' '}
+              <Link to="/dashboard/alerts" className="underline underline-offset-4">
+                saved reminders
+              </Link>{' '}
+              page. To delete your account, email{' '}
               <a href={`mailto:${LEGAL.contactEmail}`} className="underline underline-offset-4">
                 {LEGAL.contactEmail}
               </a>

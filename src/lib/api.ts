@@ -403,12 +403,6 @@ export interface VaultAlert {
   status: 'scheduled' | 'sent' | 'failed' | 'cancelled';
   created_at: string;
 }
-export interface VaultAlertInput {
-  timeline_id?: string;
-  task_title: string;
-  phone: string;
-  send_at: string;
-}
 
 export interface PremiumPurchaseResult {
   is_premium: true;
@@ -572,12 +566,8 @@ export const api = {
     scenario: (body: { distance_miles: number; labor_hours: number; weight_lbs: number }) =>
       apiFetch<ScenarioResult>('/api/vault/scenario', { method: 'POST', body, auth: true }),
     listAlerts: () => apiFetch<{ alerts: VaultAlert[] }>('/api/vault/alerts', { auth: true }),
-    createAlert: (body: VaultAlertInput) =>
-      apiFetch<{ alert_id: string; status: 'scheduled' }>('/api/vault/alerts', {
-        method: 'POST',
-        body,
-        auth: true,
-      }),
+    deleteAlert: (id: string) =>
+      apiFetch<{ deleted: boolean }>(`/api/vault/alerts/${id}`, { method: 'DELETE', auth: true }),
   },
 
   // --- Premium purchase (Bearer: user) ---
