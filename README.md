@@ -60,6 +60,7 @@ The market is saturated with lead brokers, affiliate farms, and closed-ecosystem
 - **Quote normalization & anomaly detection** — *Normalizes weight-based vs volume-based quotes to a common density and flags any quote whose implied density deviates >15% from the 7.0 lb/cu ft baseline.*
 - **Multi-scenario financial modeling** — *Displays DIY-truck vs hybrid-container vs full-service costs side by side.*
 - **SMS deadline alerts** — *Sends automated SMS reminders for critical-path timeline items.*
+  *Status 2026-12-25: not built. No text is sent, new reminders are refused and no phone number is collected. Signed-in users can delete reminders saved earlier at `/dashboard/alerts`.*
 
 ### Admin Console (internal)
 - **Ingestion health dashboard** — *Surfaces FMCSA data-ingestion status and parsing error rates in real time.*
@@ -74,6 +75,7 @@ The market is saturated with lead brokers, affiliate farms, and closed-ecosystem
 - **Programmatic display ads** — non-intrusive placements on high-traffic city-pair route pages (modeled RPM $8 → $22 as authority grows).
 - **Affiliate / partner integrations** — HireAHelper API for booked loading/unloading labor; packaging-supplier links inside the box calculator; utility-transfer/setup partners (e.g., Citizen Home Solutions) earning commission when users transition utilities through the timeline dashboard.
   *Status 2026-11-17: no partner program is live. The partner registry in `functions/lib/affiliates.js` still holds placeholder bases, so no page renders a partner link, and the legal pages use the kit's no-affiliate wording. A partner link returns only with a real program, the affiliate wording in `/privacy` and `/terms`, and an update to the guard test in `test/legal-pages.test.js`.*
+  *Status 2026-12-25: the partner redirect only goes to hosts in `ALLOWED_DESTINATIONS` (today `www.hireahelper.com`). A new partner needs its real host added there, plus the matching Privacy Policy sentence.*
 
 **Phase 2 — Premium Project Pass** — one-time **$19.99–$29.99** unlock (no recurring subscription — aligned with the infrequency of moving). **Gating:** the Relocation Vault, quote-normalization anomaly detection, multi-scenario modeling, and SMS alerts are locked behind the pass; all Free MVP and Registered-Free features remain fully open.
 
@@ -152,14 +154,15 @@ All endpoints are Cloudflare Pages Functions under `/api/*` (Workers runtime). F
 | POST/GET | `/api/vault/quotes` | Create / list normalized mover quotes |
 | GET/PUT/DELETE | `/api/vault/quotes/[id]` | Load / update / delete a quote |
 | POST | `/api/vault/scenario` | Multi-scenario cost model (DIY / container / full-service) |
-| POST/GET | `/api/vault/alerts` | Schedule / list SMS deadline alerts |
+| GET | `/api/vault/alerts` | (signed in) List your saved reminders; `POST` answers 403, new reminders are off |
+| DELETE | `/api/vault/alerts/[id]` | (signed in) Delete one of your saved reminders, phone number included |
 | POST | `/api/premium/purchase` | One-time Project Pass ($19.99–$29.99) → `is_premium` |
 
 **Affiliate & admin**
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST/GET | `/api/affiliate/click` · `/api/affiliate/go` | Log click → tracked redirect |
+| POST/GET | `/api/affiliate/click` · `/api/affiliate/go` | Log click → tracked redirect to an allow-listed host; anything else 400 |
 | GET | `/api/admin/ingest-health` · `/api/admin/api-usage` · `/api/admin/noindex-audit` | (admin) Ops dashboards |
 | POST | `/api/admin/ingest/trigger` | (admin) Enqueue an FMCSA re-ingest batch |
 

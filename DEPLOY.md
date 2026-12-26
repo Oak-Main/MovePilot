@@ -61,7 +61,7 @@ the wrong field and would call authorized movers unauthorized. Release the key a
 ```bash
 npx wrangler pages secret put NCOA_PROVIDER_KEY    # address standardization (Lob/Smarty/Melissa)
 # npx wrangler pages secret put FMCSA_WEBKEY       # only together with the parser fix, see above
-npx wrangler pages secret put SMS_PROVIDER_KEY      # premium SMS alerts
+# Do not set SMS_PROVIDER_KEY: new reminders are off and the privacy policy says no text is sent.
 npx wrangler pages secret put ADMIN_API_KEY         # admin console bearer
 npx wrangler pages secret put AUTH_TOKEN_SECRET     # HMAC signing key (set a strong random value)
 # HIREAHELPER_API_KEY is reserved for a future live-quote integration (v1 = affiliate links only).
