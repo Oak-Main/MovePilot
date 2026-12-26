@@ -10,6 +10,7 @@
     "build": "vite build && vite build --ssr src/entry-server.tsx --outDir .ssr-tmp && node scripts/prerender-aeo.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "legal:date": "node scripts/stamp-legal-date.mjs",
     "test": "vitest run",
     "a11y:check": "node scripts/a11y-check.mjs",
     "migrate": "wrangler d1 migrations apply MP_DB --local",

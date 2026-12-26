@@ -83,7 +83,8 @@ describe('legal facts (src/lib/legal.ts)', () => {
     expect(LEGAL.postalAddress).toBe(ADDRESS);
     expect(LEGAL.contactEmail).toBe(EMAIL);
     expect(LEGAL.governingLaw).toBe('California');
-    expect(LEGAL.effectiveDate).toBe('December 25, 2026');
+    // Set on the publish day by `npm run legal:date`, so only its form is fixed here.
+    expect(LEGAL.effectiveDate).toMatch(/^(January|February|March|April|May|June|July|August|September|October|November|December) [1-9]\d?, 20\d\d$/);
     expect(LEGAL.siteUrl).toBe('https://relocationstation.app');
   });
 });
@@ -131,7 +132,7 @@ describe.each([
   });
 
   it('states the effective date and the site it covers', () => {
-    expect(text).toContain('Effective December 25, 2026.');
+    expect(text).toContain(`Effective ${LEGAL.effectiveDate}.`);
     expect(text).toContain('MovePilot (https://relocationstation.app), operated by Oak and Main Developers LLC');
   });
 
@@ -195,7 +196,9 @@ describe('/privacy wording', () => {
     expect(text).toContain('While signed in you can delete each saved reminder, including its phone number');
     expect(text).not.toContain('cannot be deleted in the app');
     expect(text).toContain('New reminders are turned off');
-    expect(text).toContain('It only sends you to destinations on a fixed list, which today holds one website, www.hireahelper.com.');
+    expect(text).toContain('it is switched off and no page links to it');
+    expect(text).toContain('we still hold those records');
+    expect(text).not.toMatch(/send you there|send you to that address/);
     expect(text).not.toContain('Delete my data');
   });
 

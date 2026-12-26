@@ -2,7 +2,8 @@
  * Legal facts shared by /privacy and /terms — the single place the operating entity,
  * postal address, contact email, governing law and effective date are written down.
  * These are owner-supplied facts: change them here only on the owner's instruction,
- * and move EFFECTIVE_DATE whenever the wording of either page changes.
+ * and whenever the wording of either page changes, set effectiveDate on the day the change is
+ * published by running `npm run legal:date`.
  */
 export const LEGAL = {
   siteName: 'MovePilot',

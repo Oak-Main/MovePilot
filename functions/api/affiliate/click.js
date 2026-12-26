@@ -2,14 +2,14 @@
 // SPEC §3 feature 18, §5 (Affiliate & ad), §7.2. Optional Bearer. Generates a
 // click_id, builds the tracked partner URL (functions/lib/affiliates.js — single
 // source of truth), logs an affiliate_clicks row (with the owner if a bearer token
-// is present), and returns { click_id, redirect_url }. Unknown partner, or a destination
-// outside ALLOWED_DESTINATIONS, → 400.
+// is present), and returns { click_id, redirect_url }. A partner that is not live → 404,
+// and while none is live every request here and on /api/affiliate/go answers 404.
 
 import { ok, HttpError } from '../../lib/respond.js';
 import { readJson } from '../../_middleware.js';
 import { getSession } from '../../lib/auth.js';
 import { getDb, id, now } from '../../lib/db.js';
-import { isValidPartner, buildAffiliateUrl } from '../../lib/affiliates.js';
+import { isValidPartner, hasLivePartner, buildAffiliateUrl } from '../../lib/affiliates.js';
 
 /** Resolve optional owner from a (possibly absent) bearer token. */
 export async function resolveOptionalOwner(request, env) {
@@ -21,11 +21,10 @@ export async function resolveOptionalOwner(request, env) {
 
 /** Log a click row and return the generated click_id + tracked redirect URL. */
 export async function logAffiliateClick(env, request, partner, context) {
-  if (!isValidPartner(partner)) throw new HttpError('VALIDATION', `Unknown affiliate partner: ${partner}`);
+  // Refused before anything is logged.
+  if (!isValidPartner(partner)) throw new HttpError('NOT_FOUND', 'Not found.');
   const clickId = id();
   const redirectUrl = buildAffiliateUrl(partner, clickId, context);
-  // Refused before anything is logged: the destination is not on the allow-list.
-  if (!redirectUrl) throw new HttpError('VALIDATION', 'That partner link is not available.');
   const owner = await resolveOptionalOwner(request, env);
   const db = getDb(env);
   await db
@@ -40,6 +39,7 @@ export async function logAffiliateClick(env, request, partner, context) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!hasLivePartner()) throw new HttpError('NOT_FOUND', 'Not found.'); // before the body is read
   const body = await readJson(request);
   const partner = typeof body.partner === 'string' ? body.partner : '';
   const context = typeof body.context === 'string' ? body.context : undefined;

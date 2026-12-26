@@ -1,5 +1,5 @@
 // test/reminders-and-redirect.test.js — new reminders are refused, a saved one can be deleted by
-// its owner only, and the partner redirect sends visitors to allow-listed destinations only.
+// its owner only, and the partner redirect answers 404 while no partner is live.
 // No network and no real database: D1 is a small in-memory mock.
 
 import { describe, it, expect } from 'vitest';
@@ -7,12 +7,7 @@ import { onRequestPost as alertsPost } from '../functions/api/vault/alerts.js';
 import { onRequestDelete as alertDelete } from '../functions/api/vault/alerts/[id].js';
 import { onRequestGet as go } from '../functions/api/affiliate/go.js';
 import { onRequestPost as click } from '../functions/api/affiliate/click.js';
-import {
-  ALLOWED_DESTINATIONS,
-  PARTNER_KEYS,
-  buildAffiliateUrl,
-  isAllowedDestination,
-} from '../functions/lib/affiliates.js';
+import { PARTNERS, PARTNER_KEYS, hasLivePartner } from '../functions/lib/affiliates.js';
 
 /** One signed-in user, two reminders, and a log of every write. */
 function mockEnv() {
@@ -91,58 +86,55 @@ describe('DELETE /api/vault/alerts/:id', () => {
   });
 });
 
-describe('partner redirect allow-list', () => {
+describe('partner redirect', () => {
   const redirect = (env, query) => go({ request: new Request(`https://x/api/affiliate/go?${query}`), env });
+  const post = (env, body) =>
+    click({
+      request: new Request('https://x/api/affiliate/click', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+      }),
+      env,
+    });
 
-  it('holds only https://www.hireahelper.com', () => {
-    expect(ALLOWED_DESTINATIONS).toEqual(['www.hireahelper.com']);
-    expect(isAllowedDestination('https://www.hireahelper.com/?a=1')).toBe(true);
-    for (const target of [
-      'http://www.hireahelper.com/',
-      'https://hireahelper.com.example.net/',
-      'https://evil-hireahelper.com/',
-      'https://www.hireahelper.com@example.net/',
-      'https://www.hireahelper.com:8443/',
-      '//www.hireahelper.com/',
-      'javascript:alert(1)',
-      '',
-    ]) {
-      expect(isAllowedDestination(target), target).toBe(false);
-    }
+  it('lists only HireAHelper, switched off', () => {
+    expect(PARTNER_KEYS).toEqual(['hireahelper']);
+    expect(new URL(PARTNERS.hireahelper.base).origin).toBe('https://www.hireahelper.com');
+    expect(hasLivePartner()).toBe(false);
   });
 
-  it('builds a URL only for a partner whose destination is on the list', () => {
-    const built = PARTNER_KEYS.filter((key) => buildAffiliateUrl(key, 'click-1'));
-    expect(built).toEqual(['hireahelper']);
-  });
-
-  it('redirects to the listed destination whatever the page label says', async () => {
-    const { env, writes } = mockEnv();
-    const res = await redirect(env, 'partner=hireahelper&context=%40evil.example%2F&url=https%3A%2F%2Fevil.example');
-    expect(res.status).toBe(302);
-    expect(new URL(res.headers.get('Location')).hostname).toBe('www.hireahelper.com');
-    expect(writes).toHaveLength(1);
-  });
-
-  it.each(['packaging', 'utility', 'truck', 'nobody', '__proto__'])(
-    'refuses %s with 400 and logs nothing',
-    async (partner) => {
+  it.each(['partner=hireahelper', 'partner=packaging', 'partner=utility', 'partner=truck', 'partner=__proto__', ''])(
+    'GET go?%s answers 404 and logs nothing',
+    async (query) => {
       const { env, writes } = mockEnv();
-      const res = await redirect(env, `partner=${partner}`);
-      expect(res.status).toBe(400);
+      const res = await redirect(env, query);
+      expect(res.status).toBe(404);
       expect(res.headers.get('Location')).toBeNull();
       expect(writes).toEqual([]);
     },
   );
 
-  it('applies the same list to POST /api/affiliate/click', async () => {
-    const { env, writes } = mockEnv();
-    const request = new Request('https://x/api/affiliate/click', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ partner: 'truck' }),
-    });
-    await expect(click({ request, env })).rejects.toMatchObject({ code: 'VALIDATION', status: 400 });
-    expect(writes).toEqual([]);
+  it.each(['{"partner":"hireahelper"}', '{"partner":"truck"}', 'not json'])(
+    'POST click with %s answers 404 and logs nothing',
+    async (body) => {
+      const { env, writes } = mockEnv();
+      await expect(post(env, body)).rejects.toMatchObject({ code: 'NOT_FOUND', status: 404 });
+      expect(writes).toEqual([]);
+    },
+  );
+
+  it('once a partner is switched on, only its own destination is served', async () => {
+    PARTNERS.hireahelper.live = true;
+    try {
+      const { env, writes } = mockEnv();
+      const res = await redirect(env, 'partner=hireahelper&context=%40evil.example%2F&url=https%3A%2F%2Fevil.example');
+      expect(res.status).toBe(302);
+      expect(new URL(res.headers.get('Location')).origin).toBe('https://www.hireahelper.com');
+      expect((await redirect(env, 'partner=truck')).status).toBe(404);
+      expect(writes).toHaveLength(1);
+    } finally {
+      PARTNERS.hireahelper.live = false;
+    }
   });
 });

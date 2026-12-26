@@ -149,11 +149,10 @@ export function Privacy() {
       </LegalText>
       {/* NON-KIT */}
       <LegalText>
-        The site has a redirect address for partner links, but no page links to it. It only sends
-        you to destinations on a fixed list, which today holds one website, www.hireahelper.com. If
-        you open it for that website, we record which partner, the destination address, any page
-        label in the link and the time, and then send you there. A request for any other
-        destination is refused and is not added to that record.
+        The site has a redirect address for partner links, but it is switched off and no page links
+        to it. If you open it, you get a &ldquo;not found&rdquo; answer and no click is recorded.
+        While it was on, we recorded which partner, the destination address, any page label in the
+        link and the time, and we still hold those records.
       </LegalText>
 
       <LegalHeading>How we use information</LegalHeading>
