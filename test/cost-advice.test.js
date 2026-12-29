@@ -70,6 +70,18 @@ describe('ZIP codes', () => {
 });
 
 describe('what the pages say about the model', () => {
+  it('keeps the 2027 IRS moving deduction note separate from actual cost assumptions', () => {
+    const page = readFileSync('src/pages/tools/Distance.tsx', 'utf8');
+    expect(page).toContain('From January 1, 2027');
+    expect(page).toContain('22.5¢ per mile');
+    expect(page).toContain('permanent change of station');
+    expect(page).toContain('intelligence-community relocations');
+    expect(page).toContain('Most personal moves do not qualify');
+    expect(page).toContain('not a rental-truck rate');
+    expect(page).toContain('https://www.irs.gov/pub/irs-drop/n-27-02.pdf');
+    expect(constants.TRUCK_MILEAGE_USD_PER_MI).toBe(1.0);
+    expect(constants.CONTAINER_MILEAGE_USD_PER_MI).toBe(2.5);
+  });
   it('the browser and the server use the same fuel price and date', () => {
     expect(model.FUEL_PRICE_USD_PER_GAL).toBe(constants.FUEL_PRICE_USD_PER_GAL);
     expect(model.FUEL_PRICE_AS_OF).toBe(constants.FUEL_PRICE_AS_OF);

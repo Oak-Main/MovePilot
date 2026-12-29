@@ -422,6 +422,11 @@ export function Distance() {
         average for regular gasoline.
       </p>
 
+      <aside className="mt-6 max-w-4xl rounded-md border border-[color:var(--border)] p-4 text-body-sm text-text-muted" aria-label="2027 IRS moving mileage note">
+        <p className="font-semibold text-text">2027 IRS moving mileage — eligible moves only</p>
+        <p className="mt-2">Last updated: 2026-12-29. From January 1, 2027, the optional IRS moving mileage rate is 22.5¢ per mile for qualifying active-duty military moves under military orders incident to a permanent change of station, and certain intelligence-community relocations required by a change in assignment. It is a tax deduction benchmark, not a rental-truck rate, reimbursement promise, or fuel-cost estimate. Most personal moves do not qualify. Check <a className="underline underline-offset-4" href="https://www.irs.gov/pub/irs-drop/n-27-02.pdf">IRS Notice 2027-2</a> for eligibility and consult a tax professional as needed.</p>
+      </aside>
+
       <div className="mt-10 max-w-4xl">
         <AeoCredibilityRecap />
         <AeoAttributionPoll />
