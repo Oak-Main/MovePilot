@@ -68,7 +68,11 @@ async function main() {
 
   // The app without a page drawn into it. functions/lib/seo.js serves it for account pages and
   // unknown addresses, which would otherwise get the home page's HTML.
-  await writeFile(path.join(distDir, 'app-shell.html'), shell, 'utf8');
+  const noindexShell = shell.replace(
+    /<\/head>/i,
+    '    <meta name="robots" content="noindex" />\n  </head>',
+  );
+  await writeFile(path.join(distDir, 'app-shell.html'), noindexShell, 'utf8');
 
   const routesToRender = Object.keys(ROUTE_AEO_MAP);
   for (const routePath of routesToRender) {

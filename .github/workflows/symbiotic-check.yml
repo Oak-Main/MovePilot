@@ -1,0 +1,54 @@
+name: Symbiotic AEO + GEO Lint
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: symbiotic-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  symbiotic-aeo-geo-lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies and build
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Capture PR diff
+        run: |
+          if [ -n "${{ github.base_ref }}" ]; then
+            git diff --unified=0 "origin/${{ github.base_ref }}...HEAD" > /tmp/caller-pr.diff
+          else
+            : > /tmp/caller-pr.diff
+          fi
+
+      - name: Run Symbiotic AEO + GEO Linter (AGL-001..AGL-006)
+        run: |
+          node scripts/aeo-geo-lint.mjs \
+            --workspace-dir . \
+            --dist-dir dist \
+            --domain-id dom_movepilot \
+            --canonical-origin https://relocationstation.app \
+            --vertical CALCULATOR_UTILITY \
+            --layout-lock-status STANDARD \
+            --diff-file /tmp/caller-pr.diff \
+            --report-out /tmp/aeo-geo-lint-report.json
