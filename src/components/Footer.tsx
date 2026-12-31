@@ -84,6 +84,9 @@ export function Footer() {
         <p className="mt-3 text-body-sm text-[#8193A8]">
           MovePilot is not a moving broker or lead-generation service.
         </p>
+        <p data-geo-methodology="true" className="mt-2 text-body-sm text-[#8193A8]">
+          Methodology: cubic volume sums furniture and box dimensions (L &times; W &times; H &divide; 1,728) at 7 lb/cu ft; dimensional weight applies 139/166/194 divisors; interstate rules reference FMCSA 49 CFR Part 375.
+        </p>
       </div>
     </footer>
   );
