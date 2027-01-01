@@ -213,20 +213,23 @@ export function MoveEstimator({
         {/* Home size: options come from /api/catalog/items bedroom_presets */}
         <div className="mt-4">
           <label
-            htmlFor="estimate-bedrooms"
+            htmlFor={sizeOptions.length ? undefined : "estimate-bedrooms"}
             className="mb-2 block text-body-sm font-medium text-[#A6B6C9]"
           >
             Home size
           </label>
           <select
             id="estimate-bedrooms"
+            hidden={sizeOptions.length > 0}
+            tabIndex={sizeOptions.length ? -1 : undefined}
+            aria-hidden={sizeOptions.length ? true : undefined}
             name="bedrooms"
             value={bedrooms}
             onChange={(e) => setBedrooms(e.target.value as BedroomKey)}
             toolparamdescription="Home size preset for cubic volume lookup: studio (300 cu ft), one (450 cu ft), two (840 cu ft), three (1300 cu ft), or four (1800 cu ft)."
             className={
               sizeOptions.length > 0
-                ? 'sr-only'
+                ? 'hidden'
                 : 'w-full rounded-sm border border-white/20 bg-[#0F1A2C] px-3 py-2 text-body-sm text-[#EAF1F7]'
             }
           >
