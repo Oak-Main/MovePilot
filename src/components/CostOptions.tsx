@@ -3,6 +3,8 @@ import type { EstimateResult } from '@/lib/api';
 
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
+const breakdownMoney = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
 /**
  * The three ways to move, side by side: same distance, same weight, same rates. The
  * "Lowest estimate" mark follows the computed totals, so it can never disagree with them.
@@ -64,12 +66,12 @@ export function CostOptions({ result }: { result: EstimateResult }) {
                 {o.line_items.map((li) => (
                   <div key={li.label} className="flex justify-between gap-3">
                     <dt>{li.label}</dt>
-                    <dd className="tabular">{money(li.amount_usd)}</dd>
+                    <dd className="tabular whitespace-nowrap">{breakdownMoney.format(li.amount_usd)}</dd>
                   </div>
                 ))}
                 <div className="flex justify-between gap-3 font-semibold text-[#EAF1F7]">
                   <dt>Total</dt>
-                  <dd className="tabular">{money(o.total_usd)}</dd>
+                  <dd className="tabular whitespace-nowrap">{breakdownMoney.format(o.total_usd)}</dd>
                 </div>
               </dl>
             </div>
@@ -79,7 +81,8 @@ export function CostOptions({ result }: { result: EstimateResult }) {
             {assumptions.labor_rate_usd_per_hr} an hour. Fuel uses $
             {assumptions.fuel_price_usd_per_gal.toFixed(2)} a gallon, the US average for regular on{' '}
             {formatDay(assumptions.fuel_price_as_of)} ({assumptions.fuel_price_source}), at 10 miles
-            per gallon. Each range is the total plus or minus {assumptions.range_pct}%.
+            per gallon. Each range is the total plus or minus {assumptions.range_pct}%, rounded to
+            whole dollars. The breakdown shows cents so you can check the total.
           </p>
         </div>
       </details>
